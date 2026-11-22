@@ -1891,7 +1891,7 @@ window.SmartScheduleManager = {
     this.state = { shiftStart: 0, tagged: null, done: [] }; this.saveState(); this.draft = null; this._bl = null; this._bk = ''; this.acked = ''; this.autoFor = ''; if (this.open !== 'edit') this.open = 'panel'; persistLocal();
   },
   askHTML() { /* paste box shown while there is no schedule at all */
-    const SI = window.ScheduleImporter, cur = this.cfg().importTz || SI.DEFAULT_TZ;
+    const SI = window.ScheduleImporter, cur = SI.normTz(this.cfg().importTz);
     return '<p class="isl-p">' + escAttr(ISLAND_UI.askWeekMsg) + '</p><textarea class="isl-inp" id="isl-paste" placeholder="Paste all your day blocks here" spellcheck="false" aria-label="Pasted schedule"></textarea>' +
       '<select class="isl-inp" id="isl-ptz" style="width:100%" aria-label="Scheduler time zone">' + SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + escAttr(t.short) + '</option>').join('') + '</select>' +
       '<button class="isl-btn pri" data-a="import">Import Schedule</button>';
@@ -1916,7 +1916,7 @@ window.SmartScheduleManager = {
     const pv = this.pv, c = this.cfg(), SI = window.ScheduleImporter, T = ISLAND_UI.types, e = escAttr, sp = x => String(x).replace(/[\u202f\u00a0]/g, ' ');
     const wkd = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' }), lab = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
     if (pv.mode === 'paste') {
-      const cur = c.importTz || SI.DEFAULT_TZ;
+      const cur = SI.normTz(c.importTz);
       return '<div class="isl-in"><b>Paste new schedule</b><p class="isl-p" style="font-size:12px">This replaces every day that is loaded now.</p><textarea class="isl-inp" id="pv-paste" placeholder="Paste all your day blocks here" spellcheck="false" aria-label="Pasted schedule"></textarea>' +
         '<select class="isl-inp" id="pv-ptz" style="width:100%" aria-label="Scheduler time zone">' + SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + e(t.short) + '</option>').join('') + '</select>' +
         '<div class="isl-row sp"><button class="isl-btn" data-pv="back">Back</button><button class="isl-btn pri" data-pv="import">Import Schedule</button></div></div>';
@@ -2105,7 +2105,7 @@ window.SmartScheduleManager = {
   /* ---- build the view-model (what the island should show right now) ---- */
   evaluate() {
     if (typeof appData === 'undefined' || !appData) return; // data not loaded yet
-    this.sync(); const now = Date.now(); if (this.weekInfo(now).done && !this.loadState().tagged && !this.loadState().shiftStart) this.finishWeek(); // every imported day is over (and the shift is ended, overtime included) -> ask for the next week
+    this.sync(); if (!this._fx) { this._fx = 1; try { window.ScheduleImporter.fixDst(); } catch (e) {} } const now = Date.now(); if (this.weekInfo(now).done && !this.loadState().tagged && !this.loadState().shiftStart) this.finishWeek(); // every imported day is over (and the shift is ended, overtime included) -> ask for the next week
     if (!this._looking && !this.cfg().days.length && !(this.cfg().items || []).length && now - (this._lk || 0) > 5000) { /* before asking: does the Schedule Import widget already hold a schedule? */
       this._lk = now; const SI = window.ScheduleImporter, sv = SI && SI.findSaved(); if (sv) { this._looking = true; try { SI.sendToIsland(sv.blocks, sv.tz); } finally { this._looking = false; } return; } }
     const cfg = this.config, st = this.loadState(), U = ISLAND_UI, wk = this.weekInfo(now);
@@ -2805,10 +2805,9 @@ function schedTZList(base){
 window.ScheduleImporter = {
   PH: 'Asia/Manila',
   DEFAULT_TZ: 'America/New_York',
+  normTz(tz) { return tz === 'Etc/GMT+4' || tz === 'Etc/GMT+5' ? 'America/New_York' : (tz || this.DEFAULT_TZ); }, /* the old fixed UTC-4 / UTC-5 choices never followed the clock change, so they now mean Eastern with daylight saving */
   TZ: schedTZList([ // where the scheduler's clock is. Eastern follows daylight saving, so the gap to PH is 12 h now and 13 h after the clocks go back
-    { id: 'America/New_York', label: 'Eastern (EST/EDT, follows daylight saving)', short: 'Eastern (auto daylight saving)' },
-    { id: 'Etc/GMT+4', label: 'UTC-4 fixed (always 12 h behind PH: AM becomes PM)', short: 'UTC-4 fixed (12 h flip)' },
-    { id: 'Etc/GMT+5', label: 'UTC-5 fixed (always 13 h behind PH)', short: 'UTC-5 fixed (13 h gap)' }
+    { id: 'America/New_York', label: 'Eastern (EST/EDT, follows daylight saving)', short: 'Eastern (auto daylight saving)' }
   ]),
   TYPES: [ // how an entry is classified (first match wins). hide = the filler "SHIFT: CHAT AUX" blocks that just fill the gaps, not a specific schedule
     { re: /^SHIFT:/i, hide: true }, { re: /^break\b/i, type: 'break' }, { re: /^lunch\b/i, type: 'lunch' }
@@ -2848,7 +2847,7 @@ window.ScheduleImporter = {
   mins(str) { const m = String(str).match(/(\d{1,2}):(\d{2})\s*([AP])M/i); return ((+m[1] % 12) + (m[3].toUpperCase() === 'P' ? 12 : 0)) * 60 + +m[2]; },
   at(date, min, tz) { /* scheduler clock time (minutes after midnight of `date`, may run past 24 h) -> real instant */
     const [y, mo, d] = date.split('-').map(Number), dt = new Date(Date.UTC(y, mo - 1, d + Math.floor(min / 1440))), tod = min % 1440, q = n => String(n).padStart(2, '0');
-    return wallToUtc(dt.getUTCFullYear() + '-' + q(dt.getUTCMonth() + 1) + '-' + q(dt.getUTCDate()) + 'T' + q(Math.floor(tod / 60)) + ':' + q(tod % 60), tz);
+    return wallToUtc(dt.getUTCFullYear() + '-' + q(dt.getUTCMonth() + 1) + '-' + q(dt.getUTCDate()) + 'T' + q(Math.floor(tod / 60)) + ':' + q(tod % 60), this.normTz(tz));
   },
   ph(ts) { /* PH calendar + clock parts of an instant */
     const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: this.PH, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ts)).forEach(x => { p[x.type] = x.value; });
@@ -2878,13 +2877,19 @@ window.ScheduleImporter = {
     let ch = false; this.pagesList().forEach(p => { const tz = p.importData.tz || this.DEFAULT_TZ, keep = p.importData.blocks.filter(b => { try { return !gone.includes(this.convert(b, tz).iso); } catch (e) { return true; } }); if (keep.length !== p.importData.blocks.length) { ch = true; if (keep.length) p.importData.blocks = keep; else delete p.importData; } });
     if (ch) { persistLocal(); if (typeof renderPages === 'function') renderPages(); }
   },
+  fixDst() { /* a schedule imported with a fixed UTC-4/-5 zone is off by an hour since the clocks changed: switch it to Eastern and re-send it to the island once */
+    const M = window.SmartScheduleManager, bad = t => t === 'Etc/GMT+4' || t === 'Etc/GMT+5'; if (!M) return;
+    let blocks = null, ch = false; this.pagesList().forEach(p => { if (bad(p.importData.tz)) { p.importData.tz = this.DEFAULT_TZ; blocks = p.importData.blocks; ch = true; } });
+    const c = M.cfg(); if (bad(c.importTz)) { c.importTz = this.DEFAULT_TZ; ch = true; }
+    if (blocks && (c.days || []).length) this.sendToIsland(blocks, this.DEFAULT_TZ); else if (ch) persistLocal();
+  },
   syncWidgets(blocks, tz) { /* a schedule pasted into the island also fills the Schedule Import widget */
     const D = typeof appData !== 'undefined' ? appData : window.appData; let ch = false; ((D && D.pages) || []).forEach(p => { if (p.isWidget && p.widgetType === 'scheduleimport') { p.importData = { tz, blocks }; ch = true; } });
     if (ch) { persistLocal(); if (typeof renderPages === 'function') renderPages(); }
   },
   status(days, now) { /* per day (same order): 'finished' once its shift has ended, 'active' for the current one (today's, or the overnight shift still running), else 'upcoming' */
-    const today = this.ph(now).iso; let found = false;
-    return (days || []).map(d => { if (now >= d.end) return 'finished'; if (!found && (now >= d.start || d.iso === today)) { found = true; return 'active'; } return 'upcoming'; });
+    let found = false;
+    return (days || []).map(d => { if (now >= d.end) return 'finished'; if (!found && now >= d.start - 6 * 3600000) { found = true; return 'active'; } return 'upcoming'; });
   },
   stLabel(st) { return st === 'active' ? ' - Active' : st === 'finished' ? ' - Finished' : ''; }, // "Wednesday - Active"
   /* CONNECTED TO THE ISLAND: converts the parsed blocks and hands every day that is not finished yet to SmartScheduleManager (this replaces the island's schedule).
@@ -2905,7 +2910,7 @@ window.ScheduleImporter = {
 function buildScheduleImportWidget(ui, p) {
   const SI = window.ScheduleImporter, esc = escAttr; let pasting = false;
   const has = () => !!(p.importData && p.importData.blocks && p.importData.blocks.length);
-  const tzOpts = cur => SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('');
+  const tzOpts = cur => (cur = SI.normTz(cur), SI.TZ).map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('');
   const refit = () => setTimeout(() => fitPageHeight(p.id), 0);
   let cur = [], stat = [];
   const otRow = d => { const M = window.SmartScheduleManager, o = M && (M.cfg().ot || {})[d.iso]; return o && o.end > o.start ? '<div class="si-ev ot si-ot"><span class="t">' + esc(SI.range(o.start, o.end)) + '</span><span class="n"><b>Overtime</b></span><span class="d">' + esc(SI.ph(o.start).weekday) + '</span></div>' : ''; }; /* overtime logged by the island, shown under the finished day */
@@ -7908,7 +7913,7 @@ window.SmartScheduleManager = {
     this.state = { shiftStart: 0, tagged: null, done: [] }; this.saveState(); this.draft = null; this._bl = null; this._bk = ''; this.acked = ''; this.autoFor = ''; if (this.open !== 'edit') this.open = 'panel'; persistLocal();
   },
   askHTML() { /* paste box shown while there is no schedule at all */
-    const SI = window.ScheduleImporter, cur = this.cfg().importTz || SI.DEFAULT_TZ;
+    const SI = window.ScheduleImporter, cur = SI.normTz(this.cfg().importTz);
     return '<p class="isl-p">' + escAttr(ISLAND_UI.askWeekMsg) + '</p><textarea class="isl-inp" id="isl-paste" placeholder="Paste all your day blocks here" spellcheck="false" aria-label="Pasted schedule"></textarea>' +
       '<select class="isl-inp" id="isl-ptz" style="width:100%" aria-label="Scheduler time zone">' + SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + escAttr(t.short) + '</option>').join('') + '</select>' +
       '<button class="isl-btn pri" data-a="import">Import Schedule</button>';
@@ -7933,7 +7938,7 @@ window.SmartScheduleManager = {
     const pv = this.pv, c = this.cfg(), SI = window.ScheduleImporter, T = ISLAND_UI.types, e = escAttr, sp = x => String(x).replace(/[\u202f\u00a0]/g, ' ');
     const wkd = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' }), lab = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
     if (pv.mode === 'paste') {
-      const cur = c.importTz || SI.DEFAULT_TZ;
+      const cur = SI.normTz(c.importTz);
       return '<div class="isl-in"><b>Paste new schedule</b><p class="isl-p" style="font-size:12px">This replaces every day that is loaded now.</p><textarea class="isl-inp" id="pv-paste" placeholder="Paste all your day blocks here" spellcheck="false" aria-label="Pasted schedule"></textarea>' +
         '<select class="isl-inp" id="pv-ptz" style="width:100%" aria-label="Scheduler time zone">' + SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + e(t.short) + '</option>').join('') + '</select>' +
         '<div class="isl-row sp"><button class="isl-btn" data-pv="back">Back</button><button class="isl-btn pri" data-pv="import">Import Schedule</button></div></div>';
@@ -8111,7 +8116,7 @@ window.SmartScheduleManager = {
   /* ---- build the view-model (what the island should show right now) ---- */
   evaluate() {
     if (typeof appData === 'undefined' || !appData) return; // data not loaded yet
-    this.sync(); const now = Date.now(); if (this.weekInfo(now).done && !this.loadState().tagged && !this.loadState().shiftStart) this.finishWeek(); // every imported day is over (and the shift is ended, overtime included) -> ask for the next week
+    this.sync(); if (!this._fx) { this._fx = 1; try { window.ScheduleImporter.fixDst(); } catch (e) {} } const now = Date.now(); if (this.weekInfo(now).done && !this.loadState().tagged && !this.loadState().shiftStart) this.finishWeek(); // every imported day is over (and the shift is ended, overtime included) -> ask for the next week
     if (!this._looking && !this.cfg().days.length && !(this.cfg().items || []).length && now - (this._lk || 0) > 5000) { /* before asking: does the Schedule Import widget already hold a schedule? */
       this._lk = now; const SI = window.ScheduleImporter, sv = SI && SI.findSaved(); if (sv) { this._looking = true; try { SI.sendToIsland(sv.blocks, sv.tz); } finally { this._looking = false; } return; } }
     const cfg = this.config, st = this.loadState(), U = ISLAND_UI, wk = this.weekInfo(now);
@@ -8811,10 +8816,9 @@ function schedTZList(base){
 window.ScheduleImporter = {
   PH: 'Asia/Manila',
   DEFAULT_TZ: 'America/New_York',
+  normTz(tz) { return tz === 'Etc/GMT+4' || tz === 'Etc/GMT+5' ? 'America/New_York' : (tz || this.DEFAULT_TZ); }, /* the old fixed UTC-4 / UTC-5 choices never followed the clock change, so they now mean Eastern with daylight saving */
   TZ: schedTZList([ // where the scheduler's clock is. Eastern follows daylight saving, so the gap to PH is 12 h now and 13 h after the clocks go back
-    { id: 'America/New_York', label: 'Eastern (EST/EDT, follows daylight saving)', short: 'Eastern (auto daylight saving)' },
-    { id: 'Etc/GMT+4', label: 'UTC-4 fixed (always 12 h behind PH: AM becomes PM)', short: 'UTC-4 fixed (12 h flip)' },
-    { id: 'Etc/GMT+5', label: 'UTC-5 fixed (always 13 h behind PH)', short: 'UTC-5 fixed (13 h gap)' }
+    { id: 'America/New_York', label: 'Eastern (EST/EDT, follows daylight saving)', short: 'Eastern (auto daylight saving)' }
   ]),
   TYPES: [ // how an entry is classified (first match wins). hide = the filler "SHIFT: CHAT AUX" blocks that just fill the gaps, not a specific schedule
     { re: /^SHIFT:/i, hide: true }, { re: /^break\b/i, type: 'break' }, { re: /^lunch\b/i, type: 'lunch' }
@@ -8854,7 +8858,7 @@ window.ScheduleImporter = {
   mins(str) { const m = String(str).match(/(\d{1,2}):(\d{2})\s*([AP])M/i); return ((+m[1] % 12) + (m[3].toUpperCase() === 'P' ? 12 : 0)) * 60 + +m[2]; },
   at(date, min, tz) { /* scheduler clock time (minutes after midnight of `date`, may run past 24 h) -> real instant */
     const [y, mo, d] = date.split('-').map(Number), dt = new Date(Date.UTC(y, mo - 1, d + Math.floor(min / 1440))), tod = min % 1440, q = n => String(n).padStart(2, '0');
-    return wallToUtc(dt.getUTCFullYear() + '-' + q(dt.getUTCMonth() + 1) + '-' + q(dt.getUTCDate()) + 'T' + q(Math.floor(tod / 60)) + ':' + q(tod % 60), tz);
+    return wallToUtc(dt.getUTCFullYear() + '-' + q(dt.getUTCMonth() + 1) + '-' + q(dt.getUTCDate()) + 'T' + q(Math.floor(tod / 60)) + ':' + q(tod % 60), this.normTz(tz));
   },
   ph(ts) { /* PH calendar + clock parts of an instant */
     const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: this.PH, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ts)).forEach(x => { p[x.type] = x.value; });
@@ -8884,13 +8888,19 @@ window.ScheduleImporter = {
     let ch = false; this.pagesList().forEach(p => { const tz = p.importData.tz || this.DEFAULT_TZ, keep = p.importData.blocks.filter(b => { try { return !gone.includes(this.convert(b, tz).iso); } catch (e) { return true; } }); if (keep.length !== p.importData.blocks.length) { ch = true; if (keep.length) p.importData.blocks = keep; else delete p.importData; } });
     if (ch) { persistLocal(); if (typeof renderPages === 'function') renderPages(); }
   },
+  fixDst() { /* a schedule imported with a fixed UTC-4/-5 zone is off by an hour since the clocks changed: switch it to Eastern and re-send it to the island once */
+    const M = window.SmartScheduleManager, bad = t => t === 'Etc/GMT+4' || t === 'Etc/GMT+5'; if (!M) return;
+    let blocks = null, ch = false; this.pagesList().forEach(p => { if (bad(p.importData.tz)) { p.importData.tz = this.DEFAULT_TZ; blocks = p.importData.blocks; ch = true; } });
+    const c = M.cfg(); if (bad(c.importTz)) { c.importTz = this.DEFAULT_TZ; ch = true; }
+    if (blocks && (c.days || []).length) this.sendToIsland(blocks, this.DEFAULT_TZ); else if (ch) persistLocal();
+  },
   syncWidgets(blocks, tz) { /* a schedule pasted into the island also fills the Schedule Import widget */
     const D = typeof appData !== 'undefined' ? appData : window.appData; let ch = false; ((D && D.pages) || []).forEach(p => { if (p.isWidget && p.widgetType === 'scheduleimport') { p.importData = { tz, blocks }; ch = true; } });
     if (ch) { persistLocal(); if (typeof renderPages === 'function') renderPages(); }
   },
   status(days, now) { /* per day (same order): 'finished' once its shift has ended, 'active' for the current one (today's, or the overnight shift still running), else 'upcoming' */
-    const today = this.ph(now).iso; let found = false;
-    return (days || []).map(d => { if (now >= d.end) return 'finished'; if (!found && (now >= d.start || d.iso === today)) { found = true; return 'active'; } return 'upcoming'; });
+    let found = false;
+    return (days || []).map(d => { if (now >= d.end) return 'finished'; if (!found && now >= d.start - 6 * 3600000) { found = true; return 'active'; } return 'upcoming'; });
   },
   stLabel(st) { return st === 'active' ? ' - Active' : st === 'finished' ? ' - Finished' : ''; }, // "Wednesday - Active"
   /* CONNECTED TO THE ISLAND: converts the parsed blocks and hands every day that is not finished yet to SmartScheduleManager (this replaces the island's schedule).
@@ -8911,7 +8921,7 @@ window.ScheduleImporter = {
 function buildScheduleImportWidget(ui, p) {
   const SI = window.ScheduleImporter, esc = escAttr; let pasting = false;
   const has = () => !!(p.importData && p.importData.blocks && p.importData.blocks.length);
-  const tzOpts = cur => SI.TZ.map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('');
+  const tzOpts = cur => (cur = SI.normTz(cur), SI.TZ).map(t => '<option value="' + t.id + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('');
   const refit = () => setTimeout(() => fitPageHeight(p.id), 0);
   let cur = [], stat = [];
   const otRow = d => { const M = window.SmartScheduleManager, o = M && (M.cfg().ot || {})[d.iso]; return o && o.end > o.start ? '<div class="si-ev ot si-ot"><span class="t">' + esc(SI.range(o.start, o.end)) + '</span><span class="n"><b>Overtime</b></span><span class="d">' + esc(SI.ph(o.start).weekday) + '</span></div>' : ''; }; /* overtime logged by the island, shown under the finished day */
