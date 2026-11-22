@@ -7276,14 +7276,22 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    </div></details>
   </div>
   <div class="tp" data-t="data">
-   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Your data (local txt file)<small>Encrypted save file, import, empty base HTML</small></span></summary><div class="acc-b">
+   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Your data<small>Saved inside this HTML file</small></span></summary><div class="acc-b">
     <div><div class="seg">
-      <button class="btn tone" id="bk-save" type="button">Save user data (.txt)</button>
+      <button class="btn tone" id="fs-save" type="button" title="Save the whole app, with your data, over your HTML file (Ctrl+S)">Save to file</button>
+      <button class="btn out" id="fs-as" type="button" title="Pick a different file to save to">Choose save file</button>
+     </div>
+     <p class="hint" id="fs-st" style="margin-top:8px"></p>
+     <button type="button" class="snapsw on" id="fs-auto" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Auto-save to this file</span></button>
+     <p class="hint">Save to file rewrites this whole HTML with your data inside it, so the file is your backup. Pick this file once (same name) and let Windows replace it. After that, Save to file, the round button at the bottom left and Ctrl+S all save in one click. Auto-save writes it a moment after you stop editing. A small dot on the button means unsaved changes. Your data stays encrypted with your password if you set one. Customer chats are never saved.</p>
+     <p class="hint" style="margin-bottom:6px">Other ways to move your data</p>
+     <div class="seg">
+      <button class="btn out" id="bk-save" type="button" title="Download an encrypted txt copy of your data">Export data (.txt)</button>
       <button class="btn out" id="bk-imp" type="button">Import user data</button>
       <button class="btn out" id="bk-base" type="button" title="Download the app with no data in it">Download base HTML</button>
      </div>
      <input type="file" id="bk-file" accept=".txt" style="display:none">
-     <p class="hint">Everything lives on this device. The txt file holds your profile picture, theme, password check, schedule, widget histories and all books, chapters and pages. A password protects the file only if you set one. Save it whenever you see the reminder, so nothing is lost if the browser data is cleared. When importing, enter the password that file was saved with, or leave it blank if none was set. Customer chats are never saved.</p></div>
+     <p class="hint">The txt is only for moving your data to another device or back online. Importing replaces everything on this device with the file.</p></div>
    </div></details>
   </div>
   <p class="credit">ataraxia</p>
@@ -10529,7 +10537,7 @@ function pageKeyList(){const a=[];appData.pages.forEach(p=>{if(p.isWidget)return
   if(k==='ws')closeTools();else if(k==='tools')openTools();else if(!isDoc(appData.activeChapterId))openDocs()},true);
  paint()})();
 /* save */
-function generateUpdatedHtmlString(){const c=document.documentElement.cloneNode(true);if(window.lockClean)window.lockClean(c);/* strip transient UI so the saved file reopens clean */
+function generateUpdatedHtmlString(embed){const c=document.documentElement.cloneNode(true);{const eb=c.querySelector('#ATX_USERDATA');if(eb)eb.textContent=embed||''}/* embed = your data; empty for the base copy */if(window.lockClean)window.lockClean(c);/* strip transient UI so the saved file reopens clean */
  c.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));c.querySelectorAll('.menu.show').forEach(m=>m.classList.remove('show'));c.querySelectorAll('.ghost,.copy-pop,#menu-context').forEach(n=>n.remove());c.querySelector('body').classList.remove('edit','dragging-page','rszing');c.classList.remove('lite','flat-isl');['books','chs','wsc','hacts','chats','isl-fx','isl-chats','isl-body','thwheel'].forEach(i=>{const n=c.querySelector('#'+i);if(n)n.innerHTML=''});
  /* ==== MAIL+CHAT REMOVED [6/6 SAVE CLEANUP] - two cleanup lines for the mail and chat panels were here (the page-image cleanup below stays). Replace this comment line with block 6a, and the next comment line with block 6b. ==== */
  ['page-image-preview','page-image-library','page-image-status'].forEach(id=>c.querySelector('#'+id)?.replaceChildren());
@@ -11204,13 +11212,14 @@ renderPages();
 
 <\!-- ==== MAIL+CHAT REMOVED [5/6 MAIL SCRIPT] - <\script id="mail-script"> was here (after the global chat script, before lock-script). Paste block "5/6 MAIL SCRIPT" in this spot. ==== -->
 
+<\script type="text/plain" id="ATX_USERDATA"><\/script>
 <\script id="lock-script">
 /* Local-only profile, password lock and encrypted txt backup. No network access of any kind. */
 (function(){
 'use strict';
 const G=id=>document.getElementById(id);
-const AUTH='ataraxia_auth',KA='ataraxia_avatar',KL='ataraxia_last',IMG='ataraxia_images',KDATA='paano_ba_yan_data',KSIG='ataraxia_savedsig';
-const SKIP=new Set([AUTH,KSIG,'ataraxia_chats','ataraxia_chat_trash','ataraxia_fx_ok']);
+const AUTH='ataraxia_auth',KA='ataraxia_avatar',KL='ataraxia_last',IMG='ataraxia_images',KDATA='paano_ba_yan_data',KSIG='ataraxia_savedsig',KFS='ataraxia_filestamp';
+const SKIP=new Set([AUTH,KSIG,KFS,'ataraxia_chats','ataraxia_chat_trash','ataraxia_fx_ok']);
 const te=new TextEncoder(),td=new TextDecoder(),ITER=310000;
 const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const wr=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
@@ -11256,7 +11265,7 @@ async function attempt(e){e.preventDefault();if(busy)return;busy=true;G('lk-card
   }
  }finally{busy=false;G('lk-card').classList.remove('busy')}}
 function unlock(){clearFields();setLocked(false);paint();
- if(sessionStorage.getItem('ataraxia_imp')){sessionStorage.removeItem('ataraxia_imp');wr(KSIG,sig())}paintDirty();paintAcct()}
+ if(sessionStorage.getItem('ataraxia_imp')){sessionStorage.removeItem('ataraxia_imp');wr(KSIG,sig())}paintDirty();paintAcct();fsAfterUnlock()}
 function lockNow(){if(locked)return;document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));if(typeof closeMenus==='function')closeMenus();
  PW='';setMode(getAuth()?'login':'signup');setLocked(true)}
 window.lockNow=lockNow;
@@ -11301,14 +11310,14 @@ function luhn(d){let s=0,a=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(a
 function hasPan(s){const m=String(s).match(/(?<!\w)(?:\d[ -]?){12,18}\d(?!\d)/g)||[];return m.some(x=>{const d=x.replace(/\D/g,'');return d.length>=13&&d.length<=19&&luhn(d)&&!/^(\d)\1+$/.test(d)})}
 function cardHits(){let n=0,first='';const walk=(o,t,d)=>{if(d>12||o==null)return;if(typeof o==='string'){if(o.length<100000&&hasPan(o)){n++;if(!first)first=t||''}}else if(Array.isArray(o))o.forEach(x=>walk(x,t,d+1));else if(typeof o==='object')for(const k in o)walk(o[k],o.title&&typeof o.title==='string'?o.title:t,d+1)};
  const b=body();walk(b.appData,'',0);for(const k in b.store){let v=b.store[k];try{v=JSON.parse(v)}catch(e){}walk(v,k,0)}return{n,first}}
-async function makeFile(){const salt=b64(rnd(16)),iv=rnd(12),key=await akey(PW,salt,ITER),p=Object.assign({v:1,saved:Date.now()},body());
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(p))));
- return JSON.stringify({app:'ataraxia-userdata',v:1,kdf:'PBKDF2-SHA256',iter:ITER,salt,iv:b64(iv),ct:b64(ct)},null,1)}
-async function saveFile(){if(locked){toast('Unlock first.');return}
+async function makeFile(snap,stamp){stamp=stamp||Date.now();const plain=te.encode(JSON.stringify(Object.assign({v:1,saved:stamp},snap||body())));/* snapshot taken before any await */
+ const salt=b64(rnd(16)),iv=rnd(12),key=await akey(PW,salt,ITER);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
+ return JSON.stringify({app:'ataraxia-userdata',v:1,saved:stamp,kdf:'PBKDF2-SHA256',iter:ITER,salt,iv:b64(iv),ct:b64(ct)},null,1)}
+async function exportTxt(){if(locked){toast('Unlock first.');return}
  if(typeof flushLocal==='function')flushLocal();
- 
  try{const txt=await makeFile(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='Ataraxia_userdata.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  wr(KSIG,sig());paintDirty();toast(PW?'Saved Ataraxia_userdata.txt. It is encrypted with your password.':'Saved Ataraxia_userdata.txt without password protection.')}catch(e){toast('Could not create the data file.')}}
+  toast(PW?'Exported Ataraxia_userdata.txt. It is encrypted with your password.':'Exported Ataraxia_userdata.txt without password protection.')}catch(e){toast('Could not create the data file.')}}
 async function decryptFile(txt,pw){let h;try{h=JSON.parse(txt)}catch(e){throw 'That is not an Ataraxia data file.'}
  if(!h||h.app!=='ataraxia-userdata'||typeof h.salt!=='string'||typeof h.iv!=='string'||typeof h.ct!=='string')throw 'That is not an Ataraxia data file.';
  const it=Math.min(Math.max(+h.iter||ITER,100000),2000000);
@@ -11319,18 +11328,103 @@ function applyPayload(p){const a=p&&p.auth;
  const st=p.store&&typeof p.store==='object'?p.store:{};for(const k in st){if(/^ataraxia_[a-z0-9_]{1,60}$/.test(k)&&!SKIP.has(k)&&typeof st[k]==='string')localStorage.setItem(k,st[k])}
  localStorage.setItem(KDATA,JSON.stringify(p.appData));
  localStorage.setItem(AUTH,JSON.stringify({u:String(a.u||'user').slice(0,40),s:a.s,i:+a.i||ITER,v:a.v}));localStorage.setItem(KL,String(a.u||'user').slice(0,40));
+ try{localStorage.setItem(KFS,String(Math.max(+p.saved||0,(embedded()||{}).saved||0)))}catch(e){}
  try{sessionStorage.clear();sessionStorage.setItem('ataraxia_imp','1')}catch(e){}
  location.reload()}
 function pickImport(file){if(!file)return;if(file.size>40*1048576){toast('That file is too large.');return}
  const r=new FileReader();r.onload=()=>{pendTxt=String(r.result);if(!locked){document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));PW='';setLocked(true)}setMode('import')};r.readAsText(file)}
 
-/* ---------- fixed save button (bottom left): one click downloads the txt copy of your user data ---------- */
+/* ---------- fixed save button (bottom left): one click saves the whole app, with your data inside, over your HTML file ---------- */
 const pill=document.createElement('button');pill.type='button';pill.id='bk-pill';pill.hidden=true;
-pill.title='Save user data (.txt)';pill.setAttribute('aria-label','Save user data (.txt)');
+pill.title='Save to file (Ctrl+S)';pill.setAttribute('aria-label','Save to file');
 pill.style.cssText='position:fixed;left:14px;bottom:14px;z-index:70;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--tx,inherit);cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.18)';
 pill.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>';
-pill.onclick=saveFile;document.body.appendChild(pill);
-function paintDirty(){pill.hidden=locked||!getAuth()}
+pill.onclick=()=>saveHtml();document.body.appendChild(pill);
+const dot=document.createElement('i');dot.style.cssText='position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;display:none;box-shadow:0 0 0 2px var(--surf)';pill.appendChild(dot);
+function paintDirty(){pill.hidden=locked||!getAuth();paintFs()}
+
+/* ---------- Save to file: the whole app is rewritten as one HTML file with your data embedded (same format as the txt, so it stays encrypted) ---------- */
+const curName=()=>{try{const n=decodeURIComponent((location.pathname.split('/').pop()||'').trim());return /\.html?$/i.test(n)?n:'Ataraxia.html'}catch(e){return 'Ataraxia.html'}};
+const EMBED_MARK='id="ATX_'+'USERDATA">';
+const canFS=()=>typeof window.showSaveFilePicker==='function';
+let link={h:null,auto:true,ready:null},saving=false,again=false,fsState='',lastTick='',dirtyNow=false;
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('ataraxia_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const idbSet=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})};
+function loadLink(){return link.ready||(link.ready=(async()=>{try{const r=await idbGet('h:'+curName());if(r&&r.h)link.h=r.h}catch(e){}try{if(await idbGet('auto')===false)link.auto=false}catch(e){}paintFs()})())}
+async function fsPerm(h,ask){const o={mode:'readwrite'};try{if(await h.queryPermission(o)==='granted')return true;return ask?await h.requestPermission(o)==='granted':false}catch(e){return false}}
+/* the stamp of the data inside a file, read without decrypting it (0 = base copy / no data) */
+async function fileStamp(h){try{const f=await h.getFile();if(!f.size)return 0;const x=await f.text(),i=x.indexOf(EMBED_MARK);if(i<0)return 0;const t=x.slice(i+EMBED_MARK.length,i+EMBED_MARK.length+900);if(t.trimStart()[0]!=='{')return 0;const m=/"saved":\s*(\d+)/.exec(t);return m?+m[1]:0}catch(e){return 0}}
+const pickHandle=()=>showSaveFilePicker({id:'ataraxia-save',suggestedName:curName(),types:[{description:'HTML file',accept:{'text/html':['.html','.htm']}}]});
+function dlHtml(html){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download=curName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function saveHtml(o){o=o||{};
+ if(locked){if(!o.auto)toast('Unlock first.');return false}
+ if(saving){again=true;return false}
+ saving=true;
+ try{
+  if(typeof flushLocal==='function')flushLocal();
+  let h=null;
+  if(canFS()){
+   await loadLink();
+   h=o.as?null:link.h;
+   if(h&&!await fsPerm(h,!o.auto)){if(o.auto){fsState='perm';return false}h=null}
+   if(!h){
+    if(o.auto){fsState='nolink';return false}
+    try{h=await pickHandle()}catch(e){if(e&&e.name==='AbortError')return false;throw e}
+    link.h=h;fsState='';try{await idbSet('h:'+curName(),{h})}catch(e){}
+   }
+   const t=await fileStamp(h);
+   if(t>(+rd(KFS)||0)){
+    if(o.auto){fsState='conflict';return false}
+    if(!await askConfirm('This file holds newer saved data than this browser has ('+new Date(t).toLocaleString()+'). Saving now replaces it with what is on screen.','Replace file','Replace newer file?'))return false
+   }
+  }
+  const snap=body(),s=hash(JSON.stringify(snap)),stamp=Date.now();
+  const txt=await makeFile(snap,stamp),html=generateUpdatedHtmlString(txt);
+  if(h){const w=await h.createWritable();try{await w.write(html);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}}
+  else dlHtml(html);
+  wr(KFS,String(stamp));wr(KSIG,s);fsState='ok';dirtyNow=sig()!==s;
+  if(!o.auto)toast(h?'Saved to '+h.name+'.':'Downloaded '+curName()+'. Replace your old copy with it.');
+  return true
+ }catch(e){
+  const nf=e&&e.name==='NotFoundError';if(nf){link.h=null;try{await idbSet('h:'+curName(),{h:null})}catch(_){}}
+  fsState=nf?'nolink':'err';
+  if(!o.auto)toast(nf?'That file is gone. Click Save to file and pick it again.':'Could not save the file ('+((e&&e.name)||'error')+'). Try Choose save file.');
+  return false
+ }finally{saving=false;paintFs();if(again){again=false;setTimeout(tick,300)}}
+}
+const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+function paintFs(){
+ const t=+rd(KFS)||0,bad=fsState==='perm'||fsState==='conflict'||fsState==='err'||fsState==='nolink'&&!!link.h;
+ let s;
+ if(!canFS())s='This browser cannot write straight into a file, so Save to file downloads a fresh '+curName()+'. Replace your old copy with it. Chrome or Edge can save in place.';
+ else if(!link.h)s='No save file chosen yet. Click Save to file and pick this file ('+curName()+') to replace it. After that, saving is one click.';
+ else s='Saving to '+link.h.name+'.'+(t?' Last saved '+fmtT(t)+'.':'');
+ if(fsState==='perm')s+=' Click Save to file once so the browser lets this page write to it again.';
+ if(fsState==='conflict')s+=' That file has newer data than this browser. Click Save to file to choose.';
+ if(fsState==='err')s+=' The last save failed.';
+ if(dirtyNow)s+=' You have unsaved changes.';
+ const st=G('fs-st');if(st)st.textContent=s;
+ const sw=G('fs-auto');if(sw){sw.disabled=!canFS();sw.classList.toggle('on',link.auto&&canFS());sw.setAttribute('aria-checked',String(link.auto&&canFS()))}
+ dot.style.display=dirtyNow?'block':'none';dot.style.background=bad?'#ff453a':'#ff9f0a';
+ pill.title=dirtyNow?(bad?'Unsaved. Click to save (needs your OK once)':'Unsaved changes. Click to save (Ctrl+S)'):'Saved. Click to save again (Ctrl+S)'
+}
+/* every few seconds: refresh the unsaved dot, and auto-save once you stop editing */
+async function tick(){if(locked||!getAuth())return;
+ const cur=sig();dirtyNow=cur!==rd(KSIG);
+ if(dirtyNow&&link.auto&&link.h&&canFS()&&cur===lastTick&&!saving&&(fsState===''||fsState==='ok'))await saveHtml({auto:true});
+ lastTick=cur;paintFs()}
+async function fsAfterUnlock(){await loadLink();if(link.h&&!await fsPerm(link.h,false)){fsState='perm'}tick()}
+setInterval(tick,3000);
+G('fs-save').onclick=()=>saveHtml();
+G('fs-as').onclick=()=>saveHtml({as:true});
+G('fs-auto').onclick=()=>{if(!canFS())return;link.auto=!link.auto;idbSet('auto',link.auto).catch(()=>{});paintFs();toast(link.auto?'Auto-save on.':'Auto-save off.')};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='s'&&!locked){e.preventDefault();saveHtml()}},true);
+/* a file that carries data: load it when this browser has none, or has older data */
+function embedded(){const e=G('ATX_USERDATA'),t=e?e.textContent.trim():'';if(!t)return null;try{const h=JSON.parse(t);return h&&h.app==='ataraxia-userdata'?{txt:t,saved:+h.saved||0}:null}catch(x){return null}}
+function bootFromFile(){const E=embedded();if(!E)return;
+ if(!getAuth()){pendTxt=E.txt;setMode('import');msg('This file has your saved data. Enter its password to load it, or leave it blank if none was set.')}
+ else if(E.saved>(+rd(KFS)||0)){pendTxt=E.txt;setMode('import');msg('This file has newer saved data than this browser. Enter its password to load it. Cancel keeps what this browser has.')}}
 window.onPersist=()=>{};
 setInterval(paintDirty,15000);addEventListener('storage',paintDirty);
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
@@ -11343,7 +11437,7 @@ window.lockClean=c=>{c.classList.remove('unlocked');c.removeAttribute('style');c
  ['lk-av','set-av'].forEach(id=>{const n=c.querySelector('#'+id);if(n)n.textContent=''});{const n=c.querySelector('#bk-pill');if(n)n.remove()}
  const k=c.querySelector('#lk-card');if(k){k.dataset.m='login';k.classList.remove('err','busy')}
  const m=c.querySelector('#lk-msg');if(m){m.textContent='';m.className='lk-msg'}
- ['acct-st'].forEach(id=>{const n=c.querySelector('#'+id);if(n)n.textContent=''});
+ ['acct-st','fs-st'].forEach(id=>{const n=c.querySelector('#'+id);if(n)n.textContent=''});
  c.querySelectorAll('input').forEach(n=>{n.removeAttribute('value');n.removeAttribute('checked')})};
 G('lk-card').addEventListener('submit',attempt);
 G('lk-imp').onclick=()=>G('lk-impf').click();
@@ -11353,15 +11447,15 @@ G('av-up').onclick=()=>G('av-file').click();
 G('av-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await saveAvatar(await fit(f));toast('Profile picture updated.')}catch(x){toast('That file could not be read as an image.')}};
 G('av-rm').onclick=async()=>{await saveAvatar('');toast('Profile picture removed.')};
 G('set-lock').onclick=()=>{closeModal('settings-modal');lockNow()};
-G('bk-save').onclick=saveFile;
+G('bk-save').onclick=exportTxt;
 G('bk-imp').onclick=()=>G('bk-file').click();
 G('bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!await askConfirm('Importing replaces everything on this device with the contents of the file. Continue?','Choose password','Import user data'))return;pickImport(f)};
 G('bk-base').onclick=()=>{if(typeof exportUpdatedHtmlFile==='function')exportUpdatedHtmlFile()};
 G('st-pwgo').onclick=async()=>{const a=getAuth(),o=G('st-pw0').value,n=G('st-pw1').value,n2=G('st-pw2').value;
  if(!a||!(await verif(o,a.s,a.i||ITER)===a.v)){toast('Current password is incorrect.');return}
  if(n!==n2){toast("New passwords don't match.");return}
- const salt=b64(rnd(16));wr(AUTH,JSON.stringify({u:a.u,s:salt,i:ITER,v:await verif(n,salt,ITER)}));PW=n;['st-pw0','st-pw1','st-pw2'].forEach(i=>G(i).value='');paintDirty();toast('Password changed. Save your data (.txt) again so the file uses the new password.')};
-setMode(getAuth()?'login':'signup');setLocked(true);paintAcct();
+ const salt=b64(rnd(16));wr(AUTH,JSON.stringify({u:a.u,s:salt,i:ITER,v:await verif(n,salt,ITER)}));PW=n;['st-pw0','st-pw1','st-pw2'].forEach(i=>G(i).value='');paintDirty();toast('Password changed. The next save to file uses the new password.')};
+setMode(getAuth()?'login':'signup');bootFromFile();setLocked(true);paintAcct();paintFs();
 })();
 <\/script>
 <\script>
