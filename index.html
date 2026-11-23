@@ -1198,8 +1198,8 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
      <p class="hint">Export your workspace data to continue on another device, then import it back. For easy transferring of your JSON, you can use rentry.co to save your json there and access it later.</p></div>
    </div></details>
    <details class="sec acc" data-k="localcopy" open><summary><span class="acc-t">Legal na copy<small>Encrypted txt file and the offline base HTML</small></span></summary><div class="acc-b">
-    <div><p class="hint" style="margin-top:0">Choose an optional password for the txt file, or leave both fields blank for no password. When importing in the offline base HTML, enter the same password or leave it blank and continue. This is separate from your account password.</p>
-    <div style="display:grid;gap:6px"><input type="password" id="bk-pw1" placeholder="File password (optional)" autocomplete="off"><input type="password" id="bk-pw2" placeholder="Confirm file password" autocomplete="off"></div>
+    <div><p class="hint" style="margin-top:0">Pick a password just for this txt file, or leave both fields blank for none. This is NOT your account password. In the offline HTML you type this exact file password to import, and it also becomes your login there. If you leave it blank, leave it blank there too.</p>
+    <div style="display:grid;gap:6px"><input type="password" id="bk-pw1" name="ataraxia-file-pw" placeholder="File password (optional, not your account password)" autocomplete="new-password"><input type="password" id="bk-pw2" name="ataraxia-file-pw2" placeholder="Confirm file password" autocomplete="new-password"><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;opacity:.85"><input type="checkbox" id="bk-show"> Show the password so I can check it</label></div>
     <div class="seg" style="margin-top:8px"><button class="btn tone" id="bk-save" type="button">Save user data (.txt)</button><button class="btn out" id="bk-base" type="button" title="Download the offline app with no data in it">Download base HTML</button></div>
     <p class="hint">Uploaded images are not included in the txt file.</p></div>
    </div></details>
@@ -6085,12 +6085,13 @@ async function saveLocal(){
   const auth={u:user,s:salt,i:ITER,v:await verif(p1,salt)};
   const payload={v:1,saved:Date.now(),user,auth,appData,store};
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await akey(p1,fsalt),te.encode(JSON.stringify(payload))));
-  download(new Blob([JSON.stringify({app:'ataraxia-userdata',v:1,kdf:'PBKDF2-SHA256',iter:ITER,salt:fsalt,iv:b64(iv),ct:b64(ct)},null,1)],{type:'text/plain;charset=utf-8'}),'Ataraxia_userdata.txt');
-  G('bk-pw1').value='';G('bk-pw2').value='';toast(p1?'Saved Ataraxia_userdata.txt, encrypted with your file password.':'Saved Ataraxia_userdata.txt without password protection.')}
+  download(new Blob([JSON.stringify({app:'ataraxia-userdata',v:1,saved:payload.saved,kdf:'PBKDF2-SHA256',iter:ITER,salt:fsalt,iv:b64(iv),ct:b64(ct)},null,1)],{type:'text/plain;charset=utf-8'}),'Ataraxia_userdata.txt');
+  G('bk-pw1').value='';G('bk-pw2').value='';G('bk-show').checked=false;G('bk-pw1').type=G('bk-pw2').type='password';toast(p1?'Saved Ataraxia_userdata.txt. Import it with the file password you just typed.':'Saved Ataraxia_userdata.txt with no password. Leave the password blank when importing.')}
  catch(e){toast('Could not create the data file.')}}
 function downloadBase(){const el=G('BASE_HTML_EDIT_HERE');if(!el){toast('Base HTML block not found.');return}
  download(new Blob([el.textContent.replace(/^\n/,'').replace(/\n$/,'').replace(/<\\(!--|script|\/script)/g,'<$1')],{type:'text/html;charset=utf-8'}),'Ataraxia_base.html');toast('Downloaded the offline base HTML.')}
 G('bk-save').onclick=saveLocal;G('bk-base').onclick=downloadBase;
+G('bk-show').onchange=e=>{['bk-pw1','bk-pw2'].forEach(id=>G(id).type=e.target.checked?'text':'password')};
 })();
 </script>
 
@@ -7140,6 +7141,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
   <div class="lk-msg" id="lk-msg" role="alert"></div>
   <div class="lk-links">
    <button type="button" class="lk-lnk" id="lk-imp" data-for="login signup">Import user data (.txt)</button>
+   <button type="button" class="lk-lnk" id="lk-show" data-for="login signup import">Show password</button>
    <button type="button" class="lk-lnk" id="lk-cancel" data-for="import">Cancel</button>
   </div>
   <input type="file" id="lk-impf" accept=".txt" hidden>
@@ -7296,7 +7298,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
       <button class="btn out" id="bk-base" type="button" title="Download the app with no data in it">Download base HTML</button>
      </div>
      <input type="file" id="bk-file" accept=".txt" style="display:none">
-     <p class="hint">The txt is only for moving your data to another device or back online. Importing replaces everything on this device with the file.</p></div>
+     <p class="hint">The txt is only for moving your data to another device or back online. The file counts as the newer copy and replaces what is on this device. Before that, you are shown any pages or books that only exist here, or that were edited, and can tick the ones to keep.</p></div>
    </div></details>
   </div>
   <p class="credit">ataraxia</p>
@@ -11243,7 +11245,7 @@ async function verif(pw,salt,it){return b64(new Uint8Array(await crypto.subtle.d
 async function akey(pw,salt,it){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unb64(salt),iterations:it},await base(pw),{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 const getAuth=()=>{try{const a=JSON.parse(rd(AUTH)||'null');return a&&a.s&&a.v?a:null}catch(e){return null}};
 let mode='login',PW='',busy=false,fails=0,until=0,pendTxt=null,timer=0,locked=true,nextWarn=0;
-const DEF={login:'Enter your password, or leave it blank if none was set',signup:'Choose an optional password for this device and your saved data file. Leave both password fields blank for no password.',import:'Enter the password this data file was saved with, or leave it blank if none was set'};
+const DEF={login:'Enter your password, or leave it blank if none was set',signup:'Choose an optional password for this device and your saved data file. Leave both password fields blank for no password.',import:'Enter the file password you typed when you downloaded this txt (not your account password), or leave it blank if you set none'};
 
 /* ---------- lock screen ---------- */
 function msg(t,bad){const m=G('lk-msg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -11254,7 +11256,7 @@ function setLocked(on){locked=on;if(on)window.dispatchEvent(new Event('app-locke
  clearInterval(timer);paintDirty();
  if(on){tick();timer=setInterval(tick,5000)}else if(document.activeElement)document.activeElement.blur()}
 function clearFields(){['lk-pass','lk-pass2'].forEach(id=>G(id).value='')}
-function setMode(m){mode=m;G('lk-card').dataset.m=m;clearFields();if(m==='signup')G('lk-user').value='';msg(DEF[m]);paint();
+function setMode(m){mode=m;G('lk-card').dataset.m=m;clearFields();['lk-pass','lk-pass2'].forEach(id=>G(id).type='password');G('lk-show').textContent='Show password';G('lk-pass').setAttribute('autocomplete',m==='import'?'new-password':'off');if(m==='signup')G('lk-user').value='';msg(DEF[m]);paint();
  setTimeout(()=>(m==='signup'?G('lk-user'):G('lk-pass')).focus(),60)}
 function fail(t){msg(t,true);const c=G('lk-card');c.classList.remove('err');void c.offsetWidth;c.classList.add('err');clearFields()}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -11271,7 +11273,11 @@ async function attempt(e){e.preventDefault();if(busy)return;busy=true;G('lk-card
    if(await verif(pw,a.s,a.i||ITER)===a.v){fails=0;PW=pw;unlock()}
    else{fails++;if(fails>=5){until=Date.now()+30000;fails=0}fail('Incorrect password.')}
   }else if(mode==='import'){
-   try{applyPayload(await decryptFile(pendTxt,pw))}catch(x){fail(typeof x==='string'?x:'Could not import that file.')}
+   let p;try{p=await decryptFile(pendTxt,pw)}catch(x){return fail(x==='Wrong password, or the file is damaged.'?'That is not this file\u2019s password. Use the file password from when you downloaded the txt, not your account password. Leave it blank if you set none.':(typeof x==='string'?x:'Could not import that file.'))}
+   try{if(typeof validAppData!=='function'||!validAppData(p&&p.appData))throw 0}catch(x){return fail('The data file is not valid.')}
+   const L=getAuth()?localData():null,D=L?diffData(L,p.appData):null;
+   if(D&&(D.pages.length||D.chapters.length||D.books.length||D.edited.length||D.renamed.length)){showReview(p,L,D);return}
+   try{applyPayload(p)}catch(x){fail(typeof x==='string'?x:'Could not import that file.')}
   }
  }finally{busy=false;G('lk-card').classList.remove('busy')}}
 function unlock(){clearFields();setLocked(false);paint();
@@ -11332,6 +11338,63 @@ async function decryptFile(txt,pw){let h;try{h=JSON.parse(txt)}catch(e){throw 'T
  if(!h||h.app!=='ataraxia-userdata'||typeof h.salt!=='string'||typeof h.iv!=='string'||typeof h.ct!=='string')throw 'That is not an Ataraxia data file.';
  const it=Math.min(Math.max(+h.iter||ITER,100000),2000000);
  try{return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(h.iv)},await akey(pw,h.salt,it),unb64(h.ct))))}catch(e){throw 'Wrong password, or the file is damaged.'}}
+/* ---------- importing a file over data that is already on this device: the file wins, but you see what would go and can keep it ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+function localData(){try{const d=JSON.parse(rd(KDATA)||'null');return validAppData(d)?d:null}catch(e){return null}}
+const seeds=()=>[window.EMPTY_DATA,typeof INITIAL_DATA!=='undefined'?INITIAL_DATA:null].filter(Boolean); /* the starter spiels every new copy begins with */
+function docSeed(pg){try{const m=/^p_doc(\d+)_(\d+)$/.exec(pg.id),d=m&&DOC_BOOK.chapters[+m[1]].pages[+m[2]];return !!(d&&d.title===pg.title&&d.content===pg.content)}catch(e){return false}} /* the Documentation templates, until you edit them */
+function untouched(pg){return docSeed(pg)||seeds().some(E=>(E.pages||[]).some(x=>x.id===pg.id&&x.title===pg.title&&x.content===pg.content))}
+const seedBook=b=>seeds().some(E=>(E.books||[]).some(x=>x.id===b.id&&x.name===b.name)),seedChap=c=>seeds().some(E=>(E.chapters||[]).some(x=>x.id===c.id&&x.name===c.name));
+function diffData(L,I){
+ const ib=new Set(I.books.map(x=>x.id)),ic=new Set(I.chapters.map(x=>x.id)),ip=new Map(I.pages.map(x=>[x.id,x])),
+  lb=new Map(L.books.map(x=>[x.id,x])),lc=new Map(L.chapters.map(x=>[x.id,x])),bn=id=>(lb.get(id)||{}).name||'Book',
+  path=pg=>{if(pg.chapterId==='__tools__')return 'Tools \u203a '+(pg.title||'Widget');if(/^__doc/.test(pg.chapterId))return 'Documentation \u203a '+(pg.title||'Untitled');const c=lc.get(pg.chapterId);return bn(c&&c.bookId)+' \u203a '+((c&&c.name)||'Chapter')+' \u203a '+(pg.title||'Untitled')};
+ const o={pages:[],chapters:[],books:[],edited:[],renamed:[]};
+ L.pages.forEach(pg=>{if(untouched(pg)||(pg.chapterId==='__tools__'&&!pg.importData))return;const q=ip.get(pg.id);if(!q)o.pages.push({id:pg.id,label:path(pg)});else if((q.title||'')!==(pg.title||'')||(q.content||'')!==(pg.content||''))o.edited.push({id:pg.id,label:path(pg)})});
+ L.chapters.forEach(c=>{if(!ic.has(c.id)&&!seedChap(c)&&!L.pages.some(x=>x.chapterId===c.id))o.chapters.push({id:c.id,label:bn(c.bookId)+' \u203a '+c.name+' (empty chapter)'})});
+ L.books.forEach(b=>{if(!ib.has(b.id)&&!seedBook(b)&&!L.chapters.some(x=>x.bookId===b.id))o.books.push({id:b.id,label:b.name+' (empty book)'})});
+ L.books.forEach(b=>{const q=I.books.find(x=>x.id===b.id);if(q&&q.name!==b.name)o.renamed.push({k:'rb:'+b.id,label:'Book \u201c'+b.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ L.chapters.forEach(c=>{const q=I.chapters.find(x=>x.id===c.id);if(q&&q.name!==c.name)o.renamed.push({k:'rc:'+c.id,label:'Chapter \u201c'+c.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ return o}
+function mergeKeep(p,L,keep){
+ const I=clone(p.appData),has=(a,id)=>(a||[]).some(x=>x.id===id);
+ const addBook=id=>{if(has(I.books,id))return;const b=L.books.find(x=>x.id===id);if(b)I.books.push(clone(b))};
+ const addChap=id=>{if(has(I.chapters,id))return;const c=L.chapters.find(x=>x.id===id);if(!c)return;addBook(c.bookId);if(has(I.books,c.bookId))I.chapters.push(clone(c))};
+ const addCont=id=>{if(!id||has(I.containers,id))return;const c=(L.containers||[]).find(x=>x.id===id);if(!c)return;addChap(c.chapterId);if(has(I.chapters,c.chapterId)){(I.containers=I.containers||[]).push(clone(c))}};
+ L.pages.forEach(pg=>{if(!keep.has('p:'+pg.id)||has(I.pages,pg.id))return;if(pg.chapterId!=='__tools__'&&!/^__doc/.test(pg.chapterId)){addChap(pg.chapterId);if(!has(I.chapters,pg.chapterId))return}const q=clone(pg);addCont(q.containerId);if(q.containerId&&!has(I.containers,q.containerId))q.containerId='';I.pages.push(q)});
+ L.chapters.forEach(c=>{if(keep.has('c:'+c.id))addChap(c.id)});
+ L.books.forEach(b=>{if(keep.has('b:'+b.id))addBook(b.id)});
+ L.pages.forEach(pg=>{if(!keep.has('e:'+pg.id))return;const inc=I.pages.find(x=>x.id===pg.id);if(!inc)return;const q=clone(pg);
+  q.id='p_mine_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);q.title=(pg.title||'Untitled')+' (my version)';q.chapterId=inc.chapterId;q.containerId=inc.containerId||'';
+  const same=I.pages.filter(x=>x.chapterId===q.chapterId&&(x.containerId||'')===q.containerId);q.y=same.length?Math.max(...same.map(x=>(+x.y||0)+(+x.h||0)))+2:(+q.y||2);I.pages.push(q)});
+ I.books.forEach(b=>{if(keep.has('rb:'+b.id)){const l=L.books.find(x=>x.id===b.id);if(l)b.name=l.name}});
+ I.chapters.forEach(c=>{if(keep.has('rc:'+c.id)){const l=L.chapters.find(x=>x.id===c.id);if(l)c.name=l.name}});
+ return Object.assign({},p,{appData:I})}
+function showReview(p,L,D){
+ const old=G('lk-rev');if(old)old.remove();
+ const ov=document.createElement('div');ov.id='lk-rev';ov.style.cssText='position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,8,16,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
+ const box=document.createElement('div');box.style.cssText='width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#22222f;color:#f2f2f7;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;font-size:13.5px;line-height:1.45';
+ const head=document.createElement('div');head.style.cssText='padding:16px 18px 6px';
+ const h=document.createElement('div');h.style.cssText='font-size:16px;font-weight:700;margin-bottom:4px';h.textContent='This file is newer, so it replaces what is on this device';
+ const sub=document.createElement('div');sub.style.opacity='.8';sub.textContent='Some of your work here is not in the file, or was edited. Tick anything you want to keep. Unticked items are lost for good once you import.';
+ head.append(h,sub);
+ const body=document.createElement('div');body.style.cssText='padding:6px 18px 10px;overflow:auto;flex:1';
+ const rows=[];
+ function sect(title,note,list,mk,def){if(!list.length)return;const t=document.createElement('div');t.style.cssText='margin:12px 0 2px;font-weight:700';t.textContent=title+' ('+list.length+')';const n=document.createElement('div');n.style.cssText='opacity:.75;font-size:12.5px;margin-bottom:4px';n.textContent=note;body.append(t,n);
+  list.forEach(x=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:9px;align-items:flex-start;padding:5px 0;cursor:pointer;opacity:1;color:#f2f2f7';const c=document.createElement('input');c.type='checkbox';c.style.cssText='margin-top:3px;flex:none';c.checked=!!def;const sp=document.createElement('span');sp.style.cssText='color:#f2f2f7;opacity:1';sp.textContent=x.label;l.append(c,sp);body.append(l);rows.push({c,key:mk(x)})})}
+ sect('Only on this device, not in the file','These pages and books will disappear. Tick to bring them back.',D.pages,x=>'p:'+x.id);
+ sect('Empty chapters only here','Tick to keep.',D.chapters,x=>'c:'+x.id);
+ sect('Empty books only here','Tick to keep.',D.books,x=>'b:'+x.id);
+ sect('Edited here and in the file','The file\u2019s version is used. Tick to also keep your version as a copy named \u201c(my version)\u201d.',D.edited,x=>'e:'+x.id);
+ sect('Renamed in the file','The file\u2019s name is used. Tick to keep your name.',D.renamed,x=>x.k);
+ const foot=document.createElement('div');foot.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.12)';
+ const mkb=(t,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='border-radius:10px;padding:9px 14px;font-size:13.5px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:'+(pri?'#fff':'transparent')+';color:'+(pri?'#1b1b27':'#fff')+';font-weight:'+(pri?'700':'500');return b};
+ const all=mkb('Keep all of mine'),back=mkb('Back'),go=mkb('Import and replace',true);
+ all.onclick=()=>{const on=rows.some(r=>!r.c.checked);rows.forEach(r=>r.c.checked=on);all.textContent=on?'Untick all':'Keep all of mine'};
+ back.onclick=()=>{ov.remove();setMode('import')};
+ go.onclick=()=>{go.disabled=true;try{const keep=new Set(rows.filter(r=>r.c.checked).map(r=>r.key));applyPayload(mergeKeep(p,L,keep))}catch(x){go.disabled=false;ov.remove();setMode('import');fail(typeof x==='string'?x:'Could not import that file.')}};
+ const l=document.createElement('div');l.style.cssText='display:flex;gap:8px';l.append(back);const r=document.createElement('div');r.style.cssText='display:flex;gap:8px';r.append(all,go);foot.append(l,r);
+ box.append(head,body,foot);ov.append(box);G('lock').appendChild(ov);setTimeout(()=>go.focus(),50)}
 function applyPayload(p){const a=p&&p.auth;
  if(!p||typeof validAppData!=='function'||!validAppData(p.appData)||!a||typeof a.s!=='string'||typeof a.v!=='string')throw 'The data file is not valid.';
  window.__noFlush=true;const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ataraxia_/.test(k))old.push(k)}old.forEach(k=>localStorage.removeItem(k));
@@ -11452,7 +11515,8 @@ window.lockClean=c=>{c.classList.remove('unlocked');c.removeAttribute('style');c
 G('lk-card').addEventListener('submit',attempt);
 G('lk-imp').onclick=()=>G('lk-impf').click();
 G('lk-impf').onchange=e=>{const f=e.target.files[0];e.target.value='';pickImport(f)};
-G('lk-cancel').onclick=()=>{pendTxt=null;setMode(getAuth()?'login':'signup')};
+G('lk-cancel').onclick=()=>{pendTxt=null;const r=G('lk-rev');if(r)r.remove();setMode(getAuth()?'login':'signup')};
+G('lk-show').onclick=()=>{const on=G('lk-pass').type==='password';['lk-pass','lk-pass2'].forEach(id=>G(id).type=on?'text':'password');G('lk-show').textContent=on?'Hide password':'Show password'};
 G('av-up').onclick=()=>G('av-file').click();
 G('av-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await saveAvatar(await fit(f));toast('Profile picture updated.')}catch(x){toast('That file could not be read as an image.')}};
 G('av-rm').onclick=async()=>{await saveAvatar('');toast('Profile picture removed.')};
