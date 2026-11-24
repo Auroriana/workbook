@@ -1188,14 +1188,13 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    </div></details>
   </div>
   <div class="tp" data-t="data">
-   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Backup &amp; sync data<small>Export and import your workspace</small></span></summary><div class="acc-b">
+   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Backup &amp; sync data<small>Import your saved user data</small></span></summary><div class="acc-b">
     <div><div class="seg">
-      <button class="btn tone" onclick="exportAppData()">Export Data</button>
-      <button class="btn out" onclick="document.getElementById('import-data-file').click()">Import Data</button>
+      <button class="btn tone" onclick="document.getElementById('import-data-file').click()" title="Import the user data txt from the live site or from the offline copy">Import Data</button>
       <button class="btn out" onclick="saveDirectToFile()" title="Download or overwrite this app as one HTML file">Save app file</button>
      </div>
      <input type="file" id="import-data-file" accept=".txt,.json" style="display: none;" onchange="importAppData(event)">
-     <p class="hint">Export your workspace data to continue on another device, then import it back. For easy transferring of your JSON, you can use rentry.co to save your json there and access it later.</p></div>
+     <p class="hint">Import the user data txt saved from the live site (Legal na copy) or from the offline copy. Type the file password it was saved with, or leave it blank if it has none. The file counts as the newer copy and replaces this workspace. Before that you see any pages or books that only exist here, or that were edited, and can tick the ones to keep.</p></div>
    </div></details>
    <details class="sec acc" data-k="localcopy" open><summary><span class="acc-t">Legal na copy<small>Encrypted txt file and the offline base HTML</small></span></summary><div class="acc-b">
     <div><p class="hint" style="margin-top:0">Pick a password just for this txt file, or leave both fields blank for none. This is NOT your account password. In the offline HTML you type this exact file password to import, and it also becomes your login there. If you leave it blank, leave it blank there too.</p>
@@ -1220,7 +1219,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
   <details><summary>Documentation</summary><p><b>Chats</b>: up to 3 customers at once. Type the customer name, search a template, and its Name / Updated Premium fields fill in. Double-click a template in a chat to copy it. Each chat has a scratch pad; clearing or closing a chat can be undone. <b>Notations</b> and <b>What if</b> hold the templates (edit them like any page). The download icon makes a stand-alone Documentation HTML file you can open anywhere. In it you can add your own categories and sections, and pick a message to copy when you clear or close a chat.</p></details>
   <details><summary>The island (bottom right)</summary><p>Live PH clock. Dots = break, lunch, break. <b>Start shift</b> in its panel, then it warns before breaks (yellow), alerts when due, counts your break and flags overbreak (red). <b>Upcoming</b> shows imported days. <b>Other Tag</b> logs custom time away. <b>Automatic tagging</b> and chat tracker are in Settings. The <b>+</b> tab under it starts a new chat and copies your opening spiel. Drag it anywhere.</p></details>
   <details><summary>Search and keybinds</summary><ul><li><kbd>/</kbd> opens global search across every book. Type <b>doc vehicle</b> to drop a template straight into a chat.</li><li>Page keybind: set it in the page editor.</li><li>New chat keybind and the 1 / 2 / 3 jump keys for Workspace, Tools, Documentation: Settings &gt; General.</li></ul></details>
-  <details><summary>Account, sync, backup</summary><p>Log in to sync across devices. Settings &gt; Data &amp; files has Export / Import and a manual Save app file button. <b>Lock now</b> covers the screen until you retype your password.</p></details>
+  <details><summary>Account, sync, backup</summary><p>Log in to sync across devices. Settings &gt; Data &amp; files imports your saved user data txt (from the live site or the offline copy), saves a txt for the offline copy, and has a manual Save app file button. <b>Lock now</b> covers the screen until you retype your password.</p></details>
   <details><summary>Settings</summary><p>Open Settings with the gear at the top left. It has tabs (General, Island &amp; breaks, Appearance, Account, Data &amp; files) and each tab is split into sections you can open or close; the app remembers which ones you left open. The <b>?</b> button for this help is at the top right of Settings.</p></details><details><summary>Look and feel</summary><p>Settings &gt; Appearance has Light / Dark / Black and accent colors. The theme editor changes colors, corners, font, lock screen and island glass. Light mode and Flat island in Settings help slow computers.</p></details>
  </div>
  <div class="mf"><button class="btn tone" onclick="closeModal('help-modal')">Close</button></div>
@@ -5030,17 +5029,6 @@ function validAppData(d){return d&&typeof d==='object'&&!Array.isArray(d)&&
  Array.isArray(d.chapters)&&d.chapters.every(c=>c&&typeof c.id==='string'&&typeof c.bookId==='string'&&typeof c.name==='string')&&
  Array.isArray(d.pages)&&d.pages.every(p=>validPageClip(p)&&typeof p.id==='string'&&typeof p.chapterId==='string')&&
  (d.containers===undefined||(Array.isArray(d.containers)&&d.containers.every(c=>c&&typeof c.id==='string'&&typeof c.chapterId==='string')))}
-function importAppData(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();
-  reader.onload=function(e){try{const o=JSON.parse(e.target.result);let d,av='';
-      if(o.appData){d=o.appData;av=(o.lockData&&o.lockData.a)||''}else if(o.books&&o.pages){d=o}else throw new Error('Invalid format');
-      if(!validAppData(d))throw new Error('Invalid format');
-      if(window.adoptData)window.adoptData(d);else{load(d);applyTheme();applySiteName(true);renderAll()}
-      persistLocal();/* pushes the imported data to the server and the auto-save files */
-      if(av&&window.setAvatar)window.setAvatar(av);
-      showToast('Import successful!')}catch(error){showToast('Error: Invalid backup file.')}
-    event.target.value=''};
-  reader.readAsText(file)}
-
 </script>
 <script id="page-images-script">
 window.PageImages=(()=>{
@@ -6091,6 +6079,86 @@ async function saveLocal(){
 function downloadBase(){const el=G('BASE_HTML_EDIT_HERE');if(!el){toast('Base HTML block not found.');return}
  download(new Blob([el.textContent.replace(/^\n/,'').replace(/\n$/,'').replace(/<\\(!--|script|\/script)/g,'<$1')],{type:'text/html;charset=utf-8'}),'Ataraxia_base.html');toast('Downloaded the offline base HTML.')}
 G('bk-save').onclick=saveLocal;G('bk-base').onclick=downloadBase;
+/* ---------- Import Data: the userdata txt from the live site or the offline copy (and old json backups), with the same review ---------- */
+const unb64=u=>Uint8Array.from(atob(u),c=>c.charCodeAt(0));
+async function decryptTxt(txt,pw){let h;try{h=JSON.parse(txt)}catch(e){throw 'bad'}
+ if(!h||h.app!=='ataraxia-userdata'||typeof h.salt!=='string'||typeof h.iv!=='string'||typeof h.ct!=='string')throw 'bad';
+ const it=Math.min(Math.max(+h.iter||ITER,100000),2000000);
+ try{const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unb64(h.salt),iterations:it},await base(pw),{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(h.iv)},key,unb64(h.ct))))}catch(e){throw 'pw'}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const seeds=()=>[window.EMPTY_DATA,typeof INITIAL_DATA!=='undefined'?INITIAL_DATA:null].filter(Boolean);
+function docSeed(pg){try{const m=/^p_doc(\d+)_(\d+)$/.exec(pg.id),d=m&&DOC_BOOK.chapters[+m[1]].pages[+m[2]];return !!(d&&d.title===pg.title&&d.content===pg.content)}catch(e){return false}}
+function untouched(pg){return docSeed(pg)||seeds().some(E=>(E.pages||[]).some(x=>x.id===pg.id&&x.title===pg.title&&x.content===pg.content))}
+const seedBook=b=>seeds().some(E=>(E.books||[]).some(x=>x.id===b.id&&x.name===b.name)),seedChap=c=>seeds().some(E=>(E.chapters||[]).some(x=>x.id===c.id&&x.name===c.name));
+function diffData(L,I){
+ const ib=new Set(I.books.map(x=>x.id)),ic=new Set(I.chapters.map(x=>x.id)),ip=new Map(I.pages.map(x=>[x.id,x])),
+  lb=new Map(L.books.map(x=>[x.id,x])),lc=new Map(L.chapters.map(x=>[x.id,x])),bn=id=>(lb.get(id)||{}).name||'Book',
+  path=pg=>{if(pg.chapterId==='__tools__')return 'Tools \u203a '+(pg.title||'Widget');if(/^__doc/.test(pg.chapterId))return 'Documentation \u203a '+(pg.title||'Untitled');const c=lc.get(pg.chapterId);return bn(c&&c.bookId)+' \u203a '+((c&&c.name)||'Chapter')+' \u203a '+(pg.title||'Untitled')};
+ const o={pages:[],chapters:[],books:[],edited:[],renamed:[]};
+ L.pages.forEach(pg=>{if(untouched(pg)||(pg.chapterId==='__tools__'&&!pg.importData))return;const q=ip.get(pg.id);if(!q)o.pages.push({id:pg.id,label:path(pg)});else if((q.title||'')!==(pg.title||'')||(q.content||'')!==(pg.content||''))o.edited.push({id:pg.id,label:path(pg)})});
+ L.chapters.forEach(c=>{if(!ic.has(c.id)&&!seedChap(c)&&!L.pages.some(x=>x.chapterId===c.id))o.chapters.push({id:c.id,label:bn(c.bookId)+' \u203a '+c.name+' (empty chapter)'})});
+ L.books.forEach(b=>{if(!ib.has(b.id)&&!seedBook(b)&&!L.chapters.some(x=>x.bookId===b.id))o.books.push({id:b.id,label:b.name+' (empty book)'})});
+ L.books.forEach(b=>{const q=I.books.find(x=>x.id===b.id);if(q&&q.name!==b.name)o.renamed.push({k:'rb:'+b.id,label:'Book \u201c'+b.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ L.chapters.forEach(c=>{const q=I.chapters.find(x=>x.id===c.id);if(q&&q.name!==c.name)o.renamed.push({k:'rc:'+c.id,label:'Chapter \u201c'+c.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ return o}
+function mergeKeep(d,L,keep){
+ const I=clone(d),has=(a,id)=>(a||[]).some(x=>x.id===id);
+ const addBook=id=>{if(has(I.books,id))return;const b=L.books.find(x=>x.id===id);if(b)I.books.push(clone(b))};
+ const addChap=id=>{if(has(I.chapters,id))return;const c=L.chapters.find(x=>x.id===id);if(!c)return;addBook(c.bookId);if(has(I.books,c.bookId))I.chapters.push(clone(c))};
+ const addCont=id=>{if(!id||has(I.containers,id))return;const c=(L.containers||[]).find(x=>x.id===id);if(!c)return;if(c.chapterId!=='__tools__'&&!/^__doc/.test(c.chapterId))addChap(c.chapterId);(I.containers=I.containers||[]).push(clone(c))};
+ L.pages.forEach(pg=>{if(!keep.has('p:'+pg.id)||has(I.pages,pg.id))return;if(pg.chapterId!=='__tools__'&&!/^__doc/.test(pg.chapterId)){addChap(pg.chapterId);if(!has(I.chapters,pg.chapterId))return}const q=clone(pg);addCont(q.containerId);if(q.containerId&&!has(I.containers,q.containerId))q.containerId='';I.pages.push(q)});
+ L.chapters.forEach(c=>{if(keep.has('c:'+c.id))addChap(c.id)});
+ L.books.forEach(b=>{if(keep.has('b:'+b.id))addBook(b.id)});
+ L.pages.forEach(pg=>{if(!keep.has('e:'+pg.id))return;const inc=I.pages.find(x=>x.id===pg.id);if(!inc)return;const q=clone(pg);
+  q.id='p_mine_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);q.title=(pg.title||'Untitled')+' (my version)';q.chapterId=inc.chapterId;q.containerId=inc.containerId||'';
+  const same=I.pages.filter(x=>x.chapterId===q.chapterId&&(x.containerId||'')===q.containerId);q.y=same.length?Math.max(...same.map(x=>(+x.y||0)+(+x.h||0)))+2:(+q.y||2);I.pages.push(q)});
+ I.books.forEach(b=>{if(keep.has('rb:'+b.id)){const l=L.books.find(x=>x.id===b.id);if(l)b.name=l.name}});
+ I.chapters.forEach(c=>{if(keep.has('rc:'+c.id)){const l=L.chapters.find(x=>x.id===c.id);if(l)c.name=l.name}});
+ return I}
+function dlg(){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,8,16,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
+ const box=document.createElement('div');box.style.cssText='width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#22222f;color:#f2f2f7;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;font-size:13.5px;line-height:1.45';
+ ov.append(box);document.body.appendChild(ov);return{ov,box,close:()=>ov.remove()}}
+const mkb=(t,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='border-radius:10px;padding:9px 14px;font-size:13.5px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:'+(pri?'#fff':'transparent')+';color:'+(pri?'#1b1b27':'#fff')+';font-weight:'+(pri?'700':'500');return b};
+const part=(css,...k)=>{const e=document.createElement('div');e.style.cssText=css;e.append(...k);return e};
+function applyData(d,av){try{if(window.adoptData)window.adoptData(d);else{load(d);applyTheme();applySiteName(true);renderAll()}
+ persistLocal();/* pushes the imported data to the server and the auto-save files */
+ if(av&&window.setAvatar)window.setAvatar(av);toast('Import successful!')}catch(e){toast('Could not import that file.')}}
+function review(L,D,d,av){const {box,close}=dlg();
+ const head=part('padding:16px 18px 6px',part('font-size:16px;font-weight:700;margin-bottom:4px','This file is newer, so it replaces your workspace'),part('opacity:.8','Some of your work here is not in the file, or was edited. Tick anything you want to keep. Unticked items are lost for good once you import.'));
+ const body=part('padding:6px 18px 10px;overflow:auto;flex:1'),rows=[];
+ function sect(title,note,list,mk){if(!list.length)return;body.append(part('margin:12px 0 2px;font-weight:700',title+' ('+list.length+')'),part('opacity:.75;font-size:12.5px;margin-bottom:4px',note));
+  list.forEach(x=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:9px;align-items:flex-start;padding:5px 0;cursor:pointer;color:#f2f2f7';const c=document.createElement('input');c.type='checkbox';c.style.cssText='margin-top:3px;flex:none';const sp=document.createElement('span');sp.textContent=x.label;l.append(c,sp);body.append(l);rows.push({c,key:mk(x)})})}
+ sect('Only here, not in the file','These pages and books will disappear. Tick to bring them back.',D.pages,x=>'p:'+x.id);
+ sect('Empty chapters only here','Tick to keep.',D.chapters,x=>'c:'+x.id);
+ sect('Empty books only here','Tick to keep.',D.books,x=>'b:'+x.id);
+ sect('Edited here and in the file','The file\u2019s version is used. Tick to also keep your version as a copy named \u201c(my version)\u201d.',D.edited,x=>'e:'+x.id);
+ sect('Renamed in the file','The file\u2019s name is used. Tick to keep your name.',D.renamed,x=>x.k);
+ const all=mkb('Keep all of mine'),back=mkb('Cancel'),go=mkb('Import and replace',true);
+ all.onclick=()=>{const on=rows.some(r=>!r.c.checked);rows.forEach(r=>r.c.checked=on);all.textContent=on?'Untick all':'Keep all of mine'};
+ back.onclick=close;
+ go.onclick=()=>{go.disabled=true;const keep=new Set(rows.filter(r=>r.c.checked).map(r=>r.key));close();applyData(mergeKeep(d,L,keep),av)};
+ box.append(head,body,part('display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.12)',back,part('display:flex;gap:8px',all,go)));setTimeout(()=>go.focus(),50)}
+function finish(d,av){let L=null;try{L=typeof appData!=='undefined'&&validAppData(appData)?appData:null}catch(e){}
+ const D=L?diffData(L,d):null;
+ if(D&&(D.pages.length||D.chapters.length||D.books.length||D.edited.length||D.renamed.length))review(L,D,d,av);else applyData(d,av)}
+function askPw(txt){const {box,close}=dlg();
+ const inp=document.createElement('input');inp.type='password';inp.name='ataraxia-import-pw';inp.autocomplete='new-password';inp.placeholder='File password (blank if none)';inp.style.cssText='width:100%;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:0 12px;font-size:14px;outline:none;box-sizing:border-box';
+ const sh=document.createElement('input');sh.type='checkbox';sh.onchange=()=>{inp.type=sh.checked?'text':'password'};const shl=document.createElement('label');shl.style.cssText='display:flex;gap:6px;align-items:center;font-size:12.5px;opacity:.85;margin-top:8px;cursor:pointer';shl.append(sh,' Show the password');
+ const msg=part('min-height:18px;margin-top:8px;font-size:12.5px;color:#ffb4b4');
+ const cancel=mkb('Cancel'),go=mkb('Import',true);cancel.onclick=close;
+ const run=async()=>{if(go.disabled)return;go.disabled=true;msg.textContent='';
+  try{const o=await decryptTxt(txt,inp.value);if(!o||!validAppData(o.appData))throw 'bad';close();finish(o.appData,(o.store&&typeof o.store.ataraxia_avatar==='string'&&o.store.ataraxia_avatar)||'')}
+  catch(e){go.disabled=false;msg.textContent=e==='pw'?'That is not this file\u2019s password. Use the file password from when it was saved (the live site\u2019s File password box, or your offline login password), not your account password. Leave it blank if none was set.':'That is not a valid Ataraxia data file.';inp.select()}};
+ go.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}};
+ box.append(part('padding:16px 18px 6px',part('font-size:16px;font-weight:700;margin-bottom:4px','Enter the file password'),part('opacity:.8;margin-bottom:10px','Use the password this txt was saved with, or leave it blank if none was set.'),inp,shl,msg),part('display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px',cancel,go));setTimeout(()=>inp.focus(),50)}
+window.importAppData=function(event){const file=event.target.files[0];event.target.value='';if(!file)return;
+ if(file.size>40*1048576){toast('That file is too large.');return}
+ const r=new FileReader();r.onload=()=>{const t=String(r.result||'');let o;try{o=JSON.parse(t)}catch(e){toast('Error: that is not a data file.');return}
+  if(o&&o.app==='ataraxia-userdata')return askPw(t);
+  try{let d,av='';if(o&&o.appData){d=o.appData;av=(o.lockData&&o.lockData.a)||''}else if(o&&o.books&&o.pages)d=o;else throw 0;if(!validAppData(d))throw 0;finish(d,av)}catch(e){toast('Error: invalid data file.')}};
+ r.readAsText(file)};
+
 G('bk-show').onchange=e=>{['bk-pw1','bk-pw2'].forEach(id=>G(id).type=e.target.checked?'text':'password')};
 })();
 </script>
