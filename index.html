@@ -391,6 +391,36 @@ html.unlocked #lock{opacity:0;visibility:hidden;pointer-events:none;transform:sc
 .cgrip:hover{opacity:1;background:rgba(127,127,127,.18)}.cgrip svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .chip-ch.drag{position:relative;z-index:3;transition:none;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:grabbing}
 #chs.dragging{user-select:none;-webkit-user-select:none}
+.side{position:relative;width:var(--sidew,232px)}
+.side-rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.side-rz:hover,.side-rz.on{background:linear-gradient(90deg,transparent 2px,var(--p) 2px,var(--p) 4px,transparent 4px)}
+#side-col svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+body.side-c .side{width:48px;padding:12px 6px;overflow:hidden}
+body.side-c #chs,body.side-c .side-top>*:not(#side-col),body.side-c .side-rz{display:none}
+body.side-c #side-col{margin:0 auto}body.side-c #side-col svg{transform:rotate(180deg)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld-row{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 3px;border-radius:12px;font-weight:600;font-size:14px;line-height:1.35;cursor:pointer;color:var(--txt);user-select:none;-webkit-user-select:none}
+.fld-row:hover{background:var(--surf)}.fld-row:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+.fld-ic.cgrip{width:20px;height:20px;margin-left:0;opacity:1;cursor:grab;border-radius:6px}.fld-ic.cgrip:hover{background:rgba(127,127,127,.18)}.fld-ic.cgrip svg{width:19px;height:19px;fill:none;stroke:currentColor}
+.fld-chev{flex:none;display:grid;place-items:center;width:14px;height:14px;opacity:.7;transition:transform .15s}.fld-chev svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fld.open>.fld-row .fld-chev{transform:rotate(90deg)}
+.fld-ic{flex:none;display:grid;place-items:center;width:20px;height:20px}.fld-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fld-nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.fld-in{width:100%;min-width:0;font:inherit;font-weight:600;padding:2px 6px;border-radius:8px;border:1px solid var(--p);background:var(--bg);color:var(--txt);outline:none}
+.fld-kids{display:flex;flex-direction:column;gap:6px;margin:0 0 4px 17px;padding-left:9px;border-left:2px solid var(--line)}
+.fld.has-on>.fld-row .fld-nm{color:var(--p)}
+.fld.drag{position:relative;z-index:3;transition:none;opacity:.94;border-radius:12px;background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.fld-row.drop-in{outline:2px dashed var(--p);outline-offset:-2px;background:var(--surf)}
+.drop-line{flex:none;height:3px;border-radius:2px;background:var(--p);margin:-3px 0;pointer-events:none}
+@media(max-width:600px){.side{width:128px}.side-rz,#side-col{display:none}body.side-c .side{width:128px;padding:10px 6px 10px 10px;overflow:visible}body.side-c #chs{display:flex}body.side-c .side-top>*{display:inline-flex}}
+/* island: a plain clock circle, or hidden (it keeps running either way) */
+html[data-isld=hidden] #isl-root:not(.srch){display:none!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open){width:var(--isl-pill-h)!important;border-radius:50%!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) .isl-pill{padding:0;gap:0;justify-content:center}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) :is(.isl-lbl,.isl-chk,.isl-end,.isl-sub,.isl-chats,#isl-ap,#isl-pre){display:none!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) .isl-clk{font-size:16px;gap:1px}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open)~#isl-plus{display:none}
+
 .side-foot{flex:none;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .side-foot .ib{flex:none;background:var(--pc);color:var(--on-pc)}.side-foot .ib[hidden]{display:none}
 #sync-ind{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;line-height:1.25;color:var(--mut)}
@@ -895,39 +925,6 @@ body{font-family:var(--ff,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Ar
 @keyframes isl-ring-warn{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-near) 95%,transparent),0 0 18px color-mix(in srgb,var(--isl-near) 55%,transparent)}50%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-near) 25%,transparent),0 0 4px color-mix(in srgb,var(--isl-near) 10%,transparent)}}
 @keyframes isl-ring{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-late) 95%,transparent),0 0 18px color-mix(in srgb,var(--isl-late) 55%,transparent)}50%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-late) 25%,transparent),0 0 4px color-mix(in srgb,var(--isl-late) 10%,transparent)}}
 html.isl-liquid #island,html.isl-liquid #isl-root.srch #island{-webkit-backdrop-filter:blur(calc(var(--isl-blur,10px)*.35)) url(#isl-liq) saturate(1.6) brightness(1.06);backdrop-filter:blur(calc(var(--isl-blur,10px)*.35)) url(#isl-liq) saturate(1.6) brightness(1.06);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -1px 1px rgba(255,255,255,.25),inset 0 0 18px rgba(255,255,255,.2),0 18px 40px rgba(0,0,0,.18)}
-/* ---- pill effect: spider lilies ---- */
-#isl-fx{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible;--fx-dip:3px}/* drawn IN FRONT of the island (island is z-index 1). Anchored to the island's top edge, which it follows when the island opens */
-#isl-root.fx-on #isl-fx{display:block}
-#isl-fx .lil{position:absolute;top:0;left:calc(100% - var(--o)*1px);width:calc(var(--w)*1px*var(--fx-s,1));margin-left:calc(var(--w)*-.5px*var(--fx-s,1));aspect-ratio:340/190;transform-origin:50% 86.84%;transform:translateY(calc(-86.84% + var(--fx-dip) + var(--cy,0px))) rotate(var(--tilt,0deg))}
-#isl-fx.sl .lil{left:calc(var(--o)*1px)}
-#isl-root[data-v=top]:not(.srch) #isl-fx .lil{top:100%;transform:translateY(calc(-86.84% - var(--fx-dip) - var(--cy,0px))) scaleY(-1) rotate(var(--tilt,0deg))}
-#isl-fx .lil svg{display:block;width:100%;height:100%;overflow:visible}
-#isl-fx g{transform-box:view-box;transform-origin:0 0}
-#isl-fx .pt path{fill:var(--fx-c);stroke:var(--fx-o);stroke-width:1.5;stroke-linejoin:round;paint-order:stroke}
-#isl-fx .pt .un{fill:var(--fx-d)}
-#isl-fx .sg path,#isl-fx .sg ellipse{fill:var(--fx-c);stroke:none}
-#isl-fx .hub{fill:var(--fx-d);stroke:none}
-/* motion: bloom in, lean toward the cursor, sway, stamens drift, petals breathe, and a heartbeat when an alert is on */
-#isl-fx .lean{transform:rotate(calc(var(--lean,0)*var(--amp,3)*1deg));transition:transform .9s cubic-bezier(.2,.9,.3,1)}
-#isl-root.fx-nolean #isl-fx{--lean:0!important}
-#isl-fx .sway{animation:fxSway calc(var(--sd,6s)*var(--fx-t,1)) ease-in-out infinite;animation-delay:var(--dl,0s)}
-#isl-fx .grow{animation:fxBloom 1.4s cubic-bezier(.25,1.4,.5,1) both;animation-delay:calc(var(--i,0)*120ms)}
-#isl-fx .sg{animation:fxSg calc(4.6s*var(--fx-t,1)) ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-1.15s + var(--dl,0s))}
-#isl-fx .pt{animation:fxPt calc(5.8s*var(--fx-t,1)) ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-.8s + var(--dl,0s))}
-#isl-root:has(#island[data-tone=warn]) #isl-fx .beat{animation:fxBeat 1.1s ease-in-out infinite}
-#isl-root:has(#island[data-tone=late]) #isl-fx .beat{animation:fxBeat .6s ease-in-out infinite}
-#isl-fx .em{position:absolute;top:0;left:calc(100% - var(--o)*1px);width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--fx-c);box-shadow:0 0 6px 1px var(--fx-c);opacity:0;animation:fxEm calc(var(--ed,5s)*var(--fx-t,1)) ease-out infinite;animation-delay:var(--edl,0s)}
-#isl-root[data-v=top]:not(.srch){--ey:-1}
-#isl-root[data-v=top]:not(.srch) #isl-fx .em{top:100%}
-#isl-root.fx-noem #isl-fx .em{display:none}
-@keyframes fxBloom{0%{transform:scale(.04) rotate(-26deg);opacity:0}40%{opacity:1}100%{transform:scale(1) rotate(0)}}
-@keyframes fxSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
-@keyframes fxSg{from{transform:rotate(calc(var(--a,2)*-1deg))}to{transform:rotate(calc(var(--a,2)*1deg))}}
-@keyframes fxPt{from{transform:rotate(calc(var(--a,1.5)*-1deg)) scale(.985)}to{transform:rotate(calc(var(--a,1.5)*1deg)) scale(1.03)}}
-@keyframes fxBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
-@keyframes fxEm{0%{opacity:0;transform:translate(0,calc(-8px*var(--ey,1))) scale(.8)}14%{opacity:.95}100%{opacity:0;transform:translate(var(--ex,8px),calc(-92px*var(--ey,1))) scale(.15)}}
-html.lite #isl-fx .em{display:none}
-html.lite #isl-fx *{animation:none!important}
 /* ---- theme editor: compact rows ---- */
 #thpanel{width:min(430px,calc(100vw - 16px))}
 #thpanel .stabs.tt{padding:0 0 10px;gap:4px;flex-wrap:wrap;overflow:visible}
@@ -1076,9 +1073,11 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
  <aside class="side">
   <div class="side-top">
    <button class="btn tone sm" onclick="openAddChapterModal()">+ Chapter</button>
+   <button type="button" class="ib" id="side-col" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
    <button type="button" class="ib paste-action" id="paste-chapter-btn" onclick="startPaste('chapter')" title="Paste chapter into this book" aria-label="Paste chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button>
   </div>
   <nav id="chs" aria-label="Chapters"><button class="chip-ch on" title="General">General</button><button class="chip-ch" title="Billing">Billing</button></nav>
+  <div class="side-rz" id="side-rz" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize. Double-click to reset"></div>
  </aside>
  <div class="mcol"><main><div class="wrap">
   <section class="hero">
@@ -1088,7 +1087,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    </div>
    <div class="acts" id="hacts"><button class="btn xs fill">Edit info</button><div class="dd"><button class="ib sm" title="More" aria-label="More chapter actions"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button><div class="menu" id="menu-ch"><button class="mi" title="Paste a copied page into this chapter"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>Paste page</button><button class="mi" title="Copy this chapter and its pages so you can paste it into any book"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copy chapter</button><button class="mi"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14M18 7H9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"></path></svg>Duplicate chapter</button><button class="mi del"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>Delete chapter</button></div></div></div>
   </section>
-  <div class="ph"><h2><button type="button" class="ph-search" id="ph-search" title="Search every page (press /)" aria-label="Search" onclick="window.openSearch&amp;&amp;window.openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button><span class="pt on" id="pt-ws" role="button" tabindex="0" title="Your chapter workspace" onclick="closeTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTools()}">Workspace</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-tools" role="button" tabindex="0" title="Your widgets, available from any chapter" onclick="openTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTools()}">Tools</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-docs" role="button" tabindex="0" title="Your documentation, available from any book" onclick="openDocs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocs()}">Documentation</span><span class="edit-hint" id="edit-hint" hidden="">Move mode · 8px grid</span></h2><button type="button" class="ib paste-action" id="paste-main-btn" onclick="startPaste()" title="Paste page, board, chapter or book" aria-label="Paste page, board, chapter or book"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button><button type="button" class="ib paste-action" id="dl-tools-btn" onclick="downloadToolsBundle()" title="Download Quote Formatter + CSAT Calculator as one HTML file" aria-label="Download Quote Formatter and CSAT Calculator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="ib paste-action" id="dl-docs-btn" onclick="downloadDocsHtml()" title="Download Documentation as a stand-alone HTML file" aria-label="Download Documentation as HTML" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="btn tone" id="undo-chat-btn" onclick="undoLastChat()" title="No cleared chats to restore" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>Undo</span></button><span class="chapter-zoom" id="chapter-zoom" role="group" aria-label="Chapter zoom"><button type="button" class="ib" id="chapter-zoom-out" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)-5)" title="Zoom out" aria-label="Zoom out">−</button><button type="button" class="ib" id="chapter-zoom-in" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)+5)" title="Zoom in" aria-label="Zoom in">+</button></span><button class="btn tone" id="add-board-btn" onclick="openAddContainerModal()" title="Add a board you can place anywhere in the workspace">+ Board</button><button class="btn fill" id="add-main-btn" onclick="openAddHubModal()">+ Add</button><div class="pt-sub" id="pt-sub" hidden></div></div>
+  <div class="ph"><h2><button type="button" class="ph-search" id="ph-search" title="Search pages, chapters and folders (press / or Ctrl+K)" aria-label="Search" onclick="window.openSearch&amp;&amp;window.openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button><span class="pt on" id="pt-ws" role="button" tabindex="0" title="Your chapter workspace" onclick="closeTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTools()}">Workspace</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-tools" role="button" tabindex="0" title="Your widgets, available from any chapter" onclick="openTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTools()}">Tools</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-docs" role="button" tabindex="0" title="Your documentation, available from any book" onclick="openDocs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocs()}">Documentation</span><span class="edit-hint" id="edit-hint" hidden="">Move mode · 8px grid</span></h2><button type="button" class="ib paste-action" id="paste-main-btn" onclick="startPaste()" title="Paste page, board, chapter or book" aria-label="Paste page, board, chapter or book"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button><button type="button" class="ib paste-action" id="dl-tools-btn" onclick="downloadToolsBundle()" title="Download Quote Formatter + CSAT Calculator as one HTML file" aria-label="Download Quote Formatter and CSAT Calculator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="ib paste-action" id="dl-docs-btn" onclick="downloadDocsHtml()" title="Download Documentation as a stand-alone HTML file" aria-label="Download Documentation as HTML" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="btn tone" id="undo-chat-btn" onclick="undoLastChat()" title="No cleared chats to restore" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>Undo</span></button><span class="chapter-zoom" id="chapter-zoom" role="group" aria-label="Chapter zoom"><button type="button" class="ib" id="chapter-zoom-out" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)-5)" title="Zoom out" aria-label="Zoom out">−</button><button type="button" class="ib" id="chapter-zoom-in" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)+5)" title="Zoom in" aria-label="Zoom in">+</button></span><button class="btn tone" id="add-board-btn" onclick="openAddContainerModal()" title="Add a board you can place anywhere in the workspace">+ Board</button><button class="btn fill" id="add-main-btn" onclick="openAddHubModal()">+ Add</button><div class="pt-sub" id="pt-sub" hidden></div></div>
   <div class="empty" id="ws-empty" hidden="">No pages yet. Use + Add to create one, or + Board for a board.</div>
   <div class="workspace-zoom" id="workspace-zoom"><label for="workspace-zoom-range">Zoom</label><input id="workspace-zoom-range" type="range" min="50" max="150" step="5" value="100" aria-label="Workspace zoom" oninput="setWorkspaceZoom(this.value)"><button type="button" id="workspace-zoom-reset" onclick="setWorkspaceZoom(100)" title="Reset zoom to 100%">100%</button></div>
   <div id="chats" hidden></div>
@@ -1143,6 +1142,10 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
     <div><p class="hint" style="margin-top:0">Used by the live clock island at the bottom right. Breaks are 15 min and lunch is 1 hour, so you only enter when each one starts. Reminders are automatic: 10 min before a break or lunch starts, and 2 min (break) / 5 min (lunch) before it ends.</p>
      <div class="set-grid"><div><label for="set-early">Allow taking a break early up to (minutes before)</label><input type="number" id="set-early" min="0" max="180"></div></div></div>
    </div></details>
+   <details class="sec acc" data-k="isldisp" open><summary><span class="acc-t">Island display<small>Full, a clock circle, or hidden. This device only</small></span></summary><div class="acc-b">
+    <div class="seg" id="isl-disp"><button type="button" class="btn out" data-v="full">Full</button><button type="button" class="btn out" data-v="mini">Circle (clock only)</button><button type="button" class="btn out" data-v="hidden">Hidden</button></div>
+    <p class="hint">The island keeps tracking your shift and breaks, and alarms still sound, in every mode. In the circle it pulses yellow or red when a break is due or you are over. Hidden also hides the chat tracker; search (/) still opens. Alt+I switches between them.</p>
+   </div></details>
    <details class="sec acc" data-k="autotag"><summary><span class="acc-t">Automatic tagging<small>Let the island tag you out and back in</small></span></summary><div class="acc-b">
     <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
      <button type="button" class="snapsw" id="auto-tag" role="switch" aria-checked="false" aria-controls="auto-sub"><span class="tr"></span><span class="lbl">Automatic tagging</span></button>
@@ -1191,10 +1194,11 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Backup &amp; sync data<small>Import your saved user data</small></span></summary><div class="acc-b">
     <div><div class="seg">
       <button class="btn tone" onclick="document.getElementById('import-data-file').click()" title="Import the user data txt from the live site or from the offline copy">Import Data</button>
+      <button class="btn out" onclick="window.restoreBackup&&window.restoreBackup()" title="Restore one of your last 5 automatic backups">Restore from backup</button>
       <button class="btn out" onclick="saveDirectToFile()" title="Download or overwrite this app as one HTML file">Save app file</button>
      </div>
      <input type="file" id="import-data-file" accept=".txt,.json" style="display: none;" onchange="importAppData(event)">
-     <p class="hint">Import the user data txt saved from the live site (Legal na copy) or from the offline copy. Type the file password it was saved with, or leave it blank if it has none. The file counts as the newer copy and replaces this workspace. Before that you see any pages or books that only exist here, or that were edited, and can tick the ones to keep.</p></div>
+     <p class="hint">Import the user data txt saved from the live site (Legal na copy) or from the offline copy. Type the file password it was saved with, or leave it blank if it has none. The file counts as the newer copy and replaces this workspace. Before that you see any pages or books that only exist here, or that were edited, and can tick the ones to keep. The last 5 automatic backups of your workspace are kept on the server (one at most every 6 hours, after you edit); Restore from backup brings one back through the same review.</p></div>
    </div></details>
    <details class="sec acc" data-k="localcopy" open><summary><span class="acc-t">Legal na copy<small>Encrypted txt file and the offline base HTML</small></span></summary><div class="acc-b">
     <div><p class="hint" style="margin-top:0">Pick a password just for this txt file, or leave both fields blank for none. This is NOT your account password. In the offline HTML you type this exact file password to import, and it also becomes your login there. If you leave it blank, leave it blank there too.</p>
@@ -1431,7 +1435,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
   <div class="isl-sub" id="isl-sub"></div>
   <div class="isl-chats" id="isl-chats"></div>
   <div class="isl-s" id="isl-s" role="search"><div><div class="isl-s-in">
-  <label class="isl-s-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="isl-q" type="text" placeholder="Search every page by title or content" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Global search"><kbd>esc</kbd></label>
+  <label class="isl-s-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="isl-q" type="text" placeholder="Search pages, chapters and folders" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Global search"><kbd>esc</kbd></label>
   <div class="isl-sr" id="isl-sr"><div><div class="isl-sr-in"><div class="isl-tabs" id="isl-tabs" role="tablist"></div><div class="isl-cap" id="isl-chcap" hidden></div><div class="isl-tabs" id="isl-chs"></div><div class="isl-hits" id="isl-hits"></div></div></div></div>
 </div></div></div>
 </div><button type="button" class="isl-plus" id="isl-plus" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><div id="isl-pv" hidden role="region" aria-label="Upcoming schedule"></div></div>
@@ -1653,6 +1657,11 @@ function load(data){let s=null;if(data===undefined)try{s=localStorage.getItem('p
  if(!appData||typeof appData!=='object'||Array.isArray(appData))appData=structuredClone(INITIAL_DATA);
  ['books','chapters','pages'].forEach(k=>{appData[k]=(Array.isArray(appData[k])?appData[k]:[]).filter(x=>x&&typeof x==='object')});
  appData.containers=Array.isArray(appData.containers)?appData.containers:[];/* older saves have none */
+ appData.folders=(Array.isArray(appData.folders)?appData.folders:[]).filter(f=>f&&typeof f==='object'&&typeof f.id==='string'&&typeof f.bookId==='string').map(f=>({id:f.id,bookId:f.bookId,parentId:typeof f.parentId==='string'?f.parentId:'',name:String(f.name||'Folder').slice(0,60),open:f.open!==false}));
+ {const bs=new Set(appData.books.map(b=>b.id)),fm=new Map();appData.folders=appData.folders.filter(f=>bs.has(f.bookId));appData.folders.forEach(f=>fm.set(f.id,f));
+  appData.folders.forEach(f=>{const p=fm.get(f.parentId);if(!p||p.bookId!==f.bookId||p===f)f.parentId=''});
+  appData.folders.forEach(f=>{let n=f,k=0;while(n&&n.parentId&&k++<30)n=fm.get(n.parentId);if(k>=30)f.parentId=''});/* no loops */
+  appData.chapters.forEach(c=>{const f=fm.get(c.folderId);if(!f||f.bookId!==c.bookId)c.folderId=''})}
  if((appData.layoutVer||0)<3){/* older saves kept board geometry in pixels */
   appData.containers.forEach(c=>{c.x=(+c.x||0)/GRID;c.y=(+c.y||0)/GRID;c.w=(+c.w||420)/GRID;c.h=(+c.h||300)/GRID;c.mig=true})}
  appData.containers.forEach(c=>{c.name=String(c.name||'Board');c.x=num(c.x);c.y=num(c.y);c.w=Math.max(MIN_BW,num(c.w)||DEF_BW);c.h=Math.max(MIN_BH,num(c.h)||DEF_BH);c.border=hex(c.border);c.bg=hex(c.bg)});
@@ -1707,12 +1716,43 @@ function selectBook(id){if(id===appData.activeBookId)return;/* clicking the book
  appData.activeChapterId=keep?keep.id:(ch.length?ch[0].id:'');/* back to the chapter you left, else the first one */
  persistView();renderAll();restoreView(keep?v:null)}
 function keepVisibleV(box){const a=box.querySelector('.on');if(!a)return;const t=a.offsetTop,b=t+a.offsetHeight;if(t<box.scrollTop)box.scrollTop=t-4;else if(b>box.scrollTop+box.clientHeight)box.scrollTop=b-box.clientHeight+4}
-function renderChapters(){const c=$('chs'),st=c.scrollTop;c.innerHTML='';
- const list=appData.chapters.filter(x=>x.bookId===appData.activeBookId);
- if(!list.length){c.append(el('div','empty','No chapters yet. Add one with + Chapter.'));return}
- list.forEach(x=>{const b=el('button','chip-ch'+(x.id===appData.activeChapterId?' on':''));
- {const nm=el('span','');nm.textContent=x.name;nm.style.flex='1';nm.style.minWidth='0';b.append(nm)}b.dataset.id=x.id;b.title=x.name;{const g=el('span','cgrip','<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>');g.title='Drag to reorder';b.prepend(g)}b.onclick=()=>{appData.activeChapterId=x.id;persistView();renderChapters();renderHero();renderPages()};c.append(b)});
- c.scrollTop=st;keepVisibleV(c)}
+const FLD_SVG={c:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',o:'<svg viewBox="0 0 24 24"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M3 18l2.4-7.2A2 2 0 0 1 7.3 9.4H21a1 1 0 0 1 1 1.3l-2.2 6.6A2 2 0 0 1 17.9 19H5a2 2 0 0 1-2-1z"/></svg>'};
+const GRIP_SVG='<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+const fById=id=>appData.folders.find(f=>f.id===id);
+const FLD_MAX=4;/* folders can sit 4 levels deep */
+function fLevel(id){let n=0,f=fById(id);while(f&&n<30){n++;f=fById(f.parentId)}return n}
+function revealChapter(id){/* open every folder around a chapter so it is visible in the sidebar */
+ const c=appData.chapters.find(x=>x.id===id);let f=c&&fById(c.folderId),n=0,ch=false;while(f&&n++<30){if(!f.open){f.open=true;ch=true}f=fById(f.parentId)}if(ch)persistLocal();return ch}
+function newFolder(pid){const bid=appData.activeBookId;if(!appData.books.some(b=>b.id===bid))return;
+ if(pid&&fLevel(pid)>=FLD_MAX){showToast('Folders can go '+FLD_MAX+' levels deep.');return}
+ const f={id:'f_'+rid(),bookId:bid,parentId:pid||'',name:'New folder',open:true};appData.folders.push(f);const p=pid&&fById(pid);if(p)p.open=true;
+ persistLocal();renderChapters();startFolderRename(f.id)}
+function startFolderRename(id){const nm=$('chs').querySelector('.fld-row[data-fid="'+id+'"] .fld-nm'),f=fById(id);if(!nm||!f)return;
+ const i=document.createElement('input');i.type='text';i.className='fld-in';i.maxLength=60;i.value=f.name;i.setAttribute('aria-label','Folder name');nm.textContent='';nm.append(i);i.focus();i.select();
+ let done=false;const fin=ok=>{if(done)return;done=true;if(ok){const v=i.value.trim();if(v&&v!==f.name){f.name=v.slice(0,60);persistLocal()}}renderChapters()};
+ i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation()}
+async function deleteFolder(id){const f=fById(id);if(!f)return;
+ if(!await askConfirm('Delete the folder \u201c'+f.name+'\u201d? Everything inside moves up one level.','Delete folder'))return;
+ appData.folders.forEach(x=>{if(x.parentId===id)x.parentId=f.parentId||''});appData.chapters.forEach(c=>{if(c.folderId===id)c.folderId=f.parentId||''});
+ appData.folders=appData.folders.filter(x=>x.id!==id);persistLocal();renderChapters();showToast('Folder deleted. Its contents moved up one level.')}
+function moveChapter(cid,fid){const c=appData.chapters.find(x=>x.id===cid);if(!c)return;c.folderId=fid||'';const f=fid&&fById(fid);if(f)f.open=true;persistLocal();renderChapters()}
+function pickFolder(cid,x,y){closeMenus();let m=$('menu-context');if(!m)return;m.innerHTML='';const lab=el('div','menu-label');lab.textContent='Move to folder';m.append(lab);
+ const add=(name,d,fid)=>{const b=el('button','mi');b.type='button';b.style.paddingLeft=(12+d*14)+'px';b.textContent=name;b.onclick=()=>{closeMenus();moveChapter(cid,fid)};m.append(b)};
+ add('Top level',0,'');const walk=(pid,d)=>appData.folders.filter(f=>f.bookId===appData.activeBookId&&f.parentId===pid).forEach(f=>{add(f.name,d,f.id);walk(f.id,d+1)});walk('',1);
+ m.classList.add('show');placeMenu(m,x,y)}
+function renderChapters(){const c=$('chs'),st=c.scrollTop,bid=appData.activeBookId;c.innerHTML='';
+ const chs=appData.chapters.filter(x=>x.bookId===bid),fls=appData.folders.filter(f=>f.bookId===bid);
+ if(!chs.length&&!fls.length){c.append(el('div','empty','No chapters yet. Add one with + Chapter, or right-click here for a folder.'));return}
+ const hasOn=id=>chs.some(x=>(x.folderId||'')===id&&x.id===appData.activeChapterId)||fls.some(f=>f.parentId===id&&hasOn(f.id));
+ const chRow=x=>{const b=el('button','chip-ch'+(x.id===appData.activeChapterId?' on':''));const nm=el('span','');nm.textContent=x.name;nm.style.flex='1';nm.style.minWidth='0';b.append(nm);b.dataset.id=x.id;b.title=x.name;
+  const g=el('span','cgrip',GRIP_SVG);g.title='Drag to reorder, or into a folder';b.prepend(g);b.onclick=()=>{appData.activeChapterId=x.id;persistView();renderChapters();renderHero();renderPages()};return b};
+ const build=(pid,host)=>{fls.filter(f=>f.parentId===pid).forEach(f=>{const w=el('div','fld'+(f.open?' open':'')+(hasOn(f.id)?' has-on':'')),h=el('div','fld-row');h.dataset.fid=f.id;h.title=f.name;h.tabIndex=0;
+   const ic=el('span','fld-ic cgrip',f.open?FLD_SVG.o:FLD_SVG.c);ic.title='Drag to move this folder';const nm=el('span','fld-nm');nm.textContent=f.name;
+   h.append(el('span','fld-chev','<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'),ic,nm);
+   const tg=()=>{f.open=!f.open;persistLocal();renderChapters()};h.onclick=tg;h.onkeydown=e=>{if(e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tg()}};
+   w.append(h);if(f.open){const k=el('div','fld-kids');build(f.id,k);if(!k.children.length){const em=el('div','empty');em.textContent='Empty folder';k.append(em)}w.append(k)}host.append(w)});
+  chs.filter(x=>(x.folderId||'')===pid).forEach(x=>host.append(chRow(x)))};
+ build('',c);c.scrollTop=st;keepVisibleV(c)}
 function curChap(){if(appData.activeChapterId===TOOLS_ID)return TOOLS_CHAP;const d=DOC_CHAPS.find(c=>c.id===appData.activeChapterId);if(d)return d;return appData.chapters.find(c=>c.id===appData.activeChapterId&&c.bookId===appData.activeBookId)}
 function renderHero(){const c=curChap(),a=$('hacts');a.innerHTML='';syncPh();
  if(c&&c.id===TOOLS_ID){const n=appData.pages.filter(p=>p.chapterId===TOOLS_ID).length;
@@ -3484,7 +3524,7 @@ function saveChapter(){const id=$('chapter-id-input').value,name=$('chapter-name
  if(id){Object.assign(appData.chapters.find(c=>c.id===id),{name,description:d,referenceLink:l})}else{const c={id:'c_'+Date.now(),bookId:appData.activeBookId,name,description:d,referenceLink:l};appData.chapters.push(c);appData.activeChapterId=c.id}
  persistLocal();closeModal('chapter-modal');renderAll()}
 function duplicateChapter(id){const s=appData.chapters.find(c=>c.id===id);if(!s)return;const nid='c_'+Date.now();
- appData.chapters.push({id:nid,bookId:s.bookId,name:s.name+' (Copy)',description:s.description,referenceLink:s.referenceLink});
+ appData.chapters.push({id:nid,bookId:s.bookId,folderId:s.folderId||'',name:s.name+' (Copy)',description:s.description,referenceLink:s.referenceLink});
  const map={};appData.containers.filter(c=>c.chapterId===id).forEach(c=>{const k='k_'+rid();map[c.id]=k;appData.containers.push(Object.assign({},c,{id:k,chapterId:nid}))});
  appData.pages.filter(p=>p.chapterId===id).forEach(p=>appData.pages.push(Object.assign({id:'p_'+rid(),chapterId:nid,containerId:map[p.containerId]||'',title:p.title,content:p.content,variants:p.variants?stripKeys(JSON.parse(JSON.stringify(p.variants))):null,activeVariant:p.activeVariant||0,x:p.x,y:p.y,w:p.w,h:p.h},widgetProps(p),pageImageProps(p),ckProps(p))));
  appData.activeBookId=s.bookId;appData.activeChapterId=nid;persistLocal();renderAll();showToast('Chapter duplicated.')}
@@ -4371,11 +4411,11 @@ function resetPageFields(p){const vals=varVals[p.id];if(!vals||!Object.keys(vals
  showUndo('Fields cleared',()=>{if(!appData.pages.some(x=>x.id===p.id))return false;if(p.variants){const vv=variantVals[p.id]||(variantVals[p.id]={});vv[vi]=vals}
  if((p.activeVariant||0)===vi){varVals[p.id]=vals;refreshCard(p.id)}})}
 function showContextMenu(t,x,y,keyboard=false){
- const card=t.closest('.card[data-pid]'),board=t.closest('.cbox[data-cid]'),chapter=t.closest('.chip-ch[data-id]'),book=t.closest('.tab[data-id]');
- if(!card&&!board&&!chapter&&!book&&!t.closest('#ws,#ws-empty,.hero,main'))return false;
- if(appData.activeChapterId===DOC_CHATS_ID&&!chapter&&!book)return false;
+ const card=t.closest('.card[data-pid]'),board=t.closest('.cbox[data-cid]'),chapter=t.closest('.chip-ch[data-id]'),book=t.closest('.tab[data-id]'),folder=t.closest('.fld-row[data-fid]'),side=!card&&!board&&!chapter&&!book&&!folder&&!!t.closest('.side');
+ if(!card&&!board&&!chapter&&!book&&!folder&&!side&&!t.closest('#ws,#ws-empty,.hero,main'))return false;
+ if(appData.activeChapterId===DOC_CHATS_ID&&!chapter&&!book&&!folder&&!side)return false;
  closeMenus();let m=$('menu-context');if(!m){m=el('div','menu');m.id='menu-context';m.setAttribute('role','menu');document.body.append(m)}m.innerHTML='';
- const dest=contextDestination(t),trigger=card||board||chapter||book||$('paste-main-btn');m._trigger=trigger;
+ const dest=contextDestination(t),trigger=card||board||chapter||folder||book||$('paste-main-btn');m._trigger=trigger;
  const label=text=>{const n=el('div','menu-label');n.textContent=text;m.append(n);m.setAttribute('aria-label',text+' actions')};
  const add=(name,icon,fn,danger=false)=>{const b=el('button','mi'+(danger?' del':''),ic(icon));b.type='button';b.setAttribute('role','menuitem');b.append(document.createTextNode(name));b.onclick=()=>{closeMenus();fn()};m.append(b)};
  const sep=()=>m.append(el('div','menu-sep'));
@@ -4390,7 +4430,10 @@ function showContextMenu(t,x,y,keyboard=false){
   sep();add('Delete page','trash',()=>deletePage(p.id),true);
  }else if(chapter){const c=appData.chapters.find(c=>c.id===chapter.dataset.id);if(!c)return false;label('Chapter · '+c.name);
   add('Paste page into this chapter','paste',()=>startPaste('page',dest));add('Paste board into this chapter','paste',()=>startPaste('board',dest));add('Copy chapter','copy',()=>copyChapterData(c.id));add('Duplicate chapter','dup',()=>duplicateChapter(c.id));
-  add('Edit chapter','pen',()=>openEditChapterModal(c.id));sep();add('Delete chapter','trash',()=>deleteChapter(c.id),true);
+  add('Edit chapter','pen',()=>openEditChapterModal(c.id));sep();add('Move to folder\u2026','dup',()=>pickFolder(c.id,x,y));if(c.folderId)add('Move to top level','dup',()=>moveChapter(c.id,''));sep();add('Delete chapter','trash',()=>deleteChapter(c.id),true);
+ }else if(folder){const f=fById(folder.dataset.fid);if(!f)return false;label('Folder · '+f.name);
+  add('New folder inside','plus',()=>newFolder(f.id));add('Rename folder','pen',()=>startFolderRename(f.id));sep();add('Delete folder','trash',()=>deleteFolder(f.id),true);
+ }else if(side){label('Sidebar');add('New folder','plus',()=>newFolder(''));add('New chapter','plus',openAddChapterModal);
  }else if(book){const b=appData.books.find(b=>b.id===book.dataset.id);if(!b)return false;label('Book · '+b.name);
   add('Paste chapter into this book','paste',()=>startPaste('chapter',dest));add('Edit book','pen',()=>openEditBookModal(b.id));add('Copy book','copy',()=>copyStructure(bookClip(b.id)));add('Paste as new book','paste',()=>startPaste('book',dest));add('Download book','copy',()=>downloadBook(b.id));
  }else{const c=board&&appData.containers.find(c=>c.id===board.dataset.cid);label(c?'Board · '+c.name:'Workspace');
@@ -5028,7 +5071,8 @@ function validAppData(d){return d&&typeof d==='object'&&!Array.isArray(d)&&
  Array.isArray(d.books)&&d.books.every(b=>b&&typeof b.id==='string'&&typeof b.name==='string')&&
  Array.isArray(d.chapters)&&d.chapters.every(c=>c&&typeof c.id==='string'&&typeof c.bookId==='string'&&typeof c.name==='string')&&
  Array.isArray(d.pages)&&d.pages.every(p=>validPageClip(p)&&typeof p.id==='string'&&typeof p.chapterId==='string')&&
- (d.containers===undefined||(Array.isArray(d.containers)&&d.containers.every(c=>c&&typeof c.id==='string'&&typeof c.chapterId==='string')))}
+ (d.containers===undefined||(Array.isArray(d.containers)&&d.containers.every(c=>c&&typeof c.id==='string'&&typeof c.chapterId==='string')))&&
+ (d.folders===undefined||(Array.isArray(d.folders)&&d.folders.every(f=>f&&typeof f.id==='string'&&typeof f.bookId==='string')))}
 </script>
 <script id="page-images-script">
 window.PageImages=(()=>{
@@ -5342,7 +5386,7 @@ function keepView(o){if(typeof appData!=='object'||!appData)return;const bs=o.bo
  if(ac===TOOLS_ID||isDoc(ac)||cs.some(c=>c.id===ac&&c.bookId===ab))o.activeChapterId=ac;else{const f=cs.find(c=>c.bookId===ab);o.activeChapterId=f?f.id:''}}
 function apply(v){try{const o=JSON.parse(v.data);keepView(o);adopt(o,true)}catch(e){return}lastSeen=v.updatedAt||srv();rm(KD);if(typeof v.avatar==='string'){wr(KA,v.avatar);paint()}}
 async function push(){clearTimeout(pushT);if(!uid)return;const at=edits,ts=srv();lastSeen=ts;setSync('Syncing…');
- try{await DB.update(uref(),{data:JSON.stringify(appData),updatedAt:ts,dev:DEV});if(edits===at)rm(KD);setSync('Synced')}
+ try{const str=JSON.stringify(appData);await DB.update(uref(),{data:str,updatedAt:ts,dev:DEV});if(edits===at)rm(KD);setSync('Synced');bkTick(str)}
  catch(e){setSync('Could not sync yet. Will retry.');if(/PERMISSION/i.test((e.code||'')+(e.message||'')))toast('Sync was blocked by your Firebase database rules.');pushT=setTimeout(push,15000)}}
 async function reconcile(){const v=(await DB.get(uref())).val()||{};
  if(rd(KD)===uid){await push();return}/* edits made on this device that never reached the server win */
@@ -5388,6 +5432,15 @@ function brkListen(){if(brkUnsub)brkUnsub();if(skewUnsub)skewUnsub();
  brkUnsub=DB.onValue(brkRef(),s=>brkHandle(s.val()),brkFail)}
 function brkRefresh(){if(uid&&DB)DB.get(brkRef()).then(s=>brkHandle(s.val())).catch(()=>{})}/* when the phone wakes up or comes back online */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)brkRefresh()});addEventListener('online',brkRefresh);
+/* ---------- rolling backups (live site only): the last 5 copies of your workspace, kept under your own user node ---------- */
+const BK_KEEP=5,BK_EVERY=6*3600*1000;let bkM=null,bkBusy=false;
+async function bkLoad(){const v=(await DB.get(uref('backups'))).val()||{},ks=Object.keys(v).sort(),l=ks.length?v[ks[ks.length-1]]:null;bkM={uid,keys:ks,at:l?+l.at||0:0,last:l&&typeof l.data==='string'?l.data:''}}
+async function bkTick(str){if(!uid||!DB||bkBusy||str.length>3e6)return;bkBusy=true;
+ try{if(!bkM||bkM.uid!==uid)await bkLoad();const now=srv();if(bkM.at&&now-bkM.at<BK_EVERY)return;if(bkM.last===str)return;
+  const k=String(now);await DB.set(uref('backups/'+k),{at:now,dev:DEV,data:str});bkM.keys.push(k);bkM.at=now;bkM.last=str;
+  while(bkM.keys.length>BK_KEEP)await DB.remove(uref('backups/'+bkM.keys.shift()))}catch(e){bkM=null}finally{bkBusy=false}}
+window.ataraxiaBackups={async list(){if(!uid||!DB)throw 'Sign in to use backups.';const v=(await DB.get(uref('backups'))).val()||{};return Object.keys(v).sort().reverse().map(k=>({key:k,at:+v[k].at||+k,dev:v[k].dev||''}))},
+ async get(k){if(!uid||!DB)throw 'Sign in to use backups.';const v=(await DB.get(uref('backups/'+k))).val();if(!v||typeof v.data!=='string')throw 'That backup is gone.';return JSON.parse(v.data)}};
 window.onPersist=()=>{if(uid&&!applying){edits++;wr(KD,uid);setSync('Waiting to sync…');clearTimeout(pushT);pushT=setTimeout(push,1500)}};
 addEventListener('beforeunload',e=>{if(uid&&rd(KD)===uid){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&uid&&rd(KD)===uid)push()});
@@ -5427,62 +5480,6 @@ G('lk-stay').checked=rd(KP)==='1';setMode(rd(KS)?'login':'key','signup');setLock
 <script>
 (function(){const b=document.getElementById('chat-trk');if(!b)return;
 b.onclick=()=>{appData.settings.pillChats=!trackOn();persistLocal();SmartScheduleManager.paintChats();SmartScheduleManager.evaluate();showToast(trackOn()?'Chat tracker on.':'Chat tracker off.')}})();
-</script>
-<script id="fx-script">
-/* ---- pill effect: spider lilies (red spider lily / higanbana). Ribbon petals that twist and curl, long thin stamens with small anthers, built from curves so every lily is a little different ---- */
-(function(){
-const host=document.getElementById('isl-fx'),root=document.getElementById('isl-root');if(!host||!root)return;
-const sin=Math.sin,cos=Math.cos,PI=Math.PI,D=PI/180,f1=n=>Math.round(n*10)/10;
-let seed=1;const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*rnd();
-/* a turtle walks along the centre line of a ribbon: heading is measured from straight up (positive = right), kf(s) is the curvature at s (0..1) */
-function walk(a0,len,n,kf){const ds=len/n,pts=[{x:0,y:0,th:a0*D,k:kf(0)}];let x=0,y=0,th=a0*D;
- for(let i=1;i<=n;i++){const k=kf((i-.5)/n);th+=k*ds;x+=sin(th)*ds;y-=cos(th)*ds;pts.push({x,y,th,k})}return pts}
-/* outline of a ribbon of varying width along pts[i0..i1]; the width never exceeds the bend radius so the inner edge cannot fold over itself */
-function ribbon(pts,wf,i0,i1){const L=[],R=[],n=pts.length-1;
- for(let i=i0;i<=i1;i++){const p=pts[i];let w=wf(i/n)/2;const lim=.92/Math.max(1e-4,Math.abs(p.k));if(w>lim)w=lim;
-  const nx=cos(p.th)*w,ny=sin(p.th)*w;L.push(f1(p.x+nx)+' '+f1(p.y+ny));R.push(f1(p.x-nx)+' '+f1(p.y-ny))}
- return 'M'+L.join('L')+'L'+R.reverse().join('L')+'Z'}
-/* one curling, twisting petal. side: +1 right, -1 left. The part after the twist is the underside of the ribbon (a little darker) */
-function petal(side,c,j){const a=side*(c.a+rr(-4,4)),len=c.L*rr(.93,1.07),cs=c.cs,body=side*c.b,curl=side*c.c*rr(.92,1.08),n=34,tw=c.tw;
- const pts=walk(a,len,n,s=>s<cs?body/(len*cs):curl*(1+2*((s-cs)/(1-cs)))/(2*(1-cs)*len));
- const wm=c.w*rr(.92,1.08),prof=t=>{const g=Math.min(1,t/.3);return(.12+.88*sin(g*PI/2))*(t>.7?1-.5*((t-.7)/.3):1)},
-  pin=t=>1-.8*Math.exp(-Math.pow((t-tw)/.04,2)),wf=t=>wm*prof(t)*pin(t),i1=Math.round(tw*n);
- return '<g class="pt" style="--k:'+j+';--a:'+f1(rr(1.1,2.1))+'"><path d="'+ribbon(pts,wf,0,n)+'"/><path class="un" d="'+ribbon(pts,wf,i1,n)+'"/></g>'}
-/* one long thin stamen that arcs up and out, with a small anther on the tip */
-function stamen(a0,len){const n=18,turn=-(a0*D)*.64;
- const pts=walk(a0,len,n,s=>turn/len*(.25+1.5*s)),e=pts[n],wb=rr(4.6,5.8),wf=t=>wb*(1-.66*t);
- const ax=e.x+sin(e.th)*2.6,ay=e.y-cos(e.th)*2.6;
- return '<path d="'+ribbon(pts,wf,0,n)+'"/><ellipse cx="'+f1(ax)+'" cy="'+f1(ay)+'" rx="5.6" ry="2.5" transform="rotate('+f1(e.th/D-90)+' '+f1(ax)+' '+f1(ay)+')"/>'}
-const PET=[{a:6,L:112,b:.4,c:-4.1,cs:.3,w:11,tw:.5},{a:34,L:122,b:.35,c:-4.3,cs:.3,w:13,tw:.48},{a:66,L:128,b:.2,c:-4.2,cs:.3,w:14,tw:.46},{a:98,L:116,b:-.1,c:-3.8,cs:.32,w:13,tw:.5}];
-const STA=[[8,168],[26,158],[44,162],[62,150],[80,156],[98,146],[116,132]];
-function lily(sd){seed=sd;let pt='',L1='',L2='',R2='',R1='';
- [0,1,2,3].forEach(i=>{pt+=petal(-1,PET[i],i)+petal(1,PET[i],i+4)});
- STA.forEach(([a,l],i)=>{const A=a+rr(-3,3),sl=stamen(-A,l*rr(.92,1.06)),sr=stamen(A,l*rr(.92,1.06));if(i>=4){L1+=sl;R1+=sr}else{L2+=sl;R2+=sr}});
- const g=(k,a,s)=>'<g class="sg" style="--k:'+k+';--a:'+a+'">'+s+'</g>';
- return '<svg viewBox="-170 -165 340 190" aria-hidden="true"><g class="lean"><g class="sway"><g class="beat"><g class="grow">'+g(0,2.6,L1)+g(1,2,L2)+g(2,2,R2)+g(3,2.6,R1)+pt+'<circle class="hub" r="3.6"/></g></g></g></g></svg>'}
-/* The three lilies are bundled into ONE corner of the pill: the big one sits at the very corner, the two small ones right next to it. o = distance in px from that corner to the middle of each lily, w = width in px, t = lean in degrees.
-   Offsets are fixed px (not %), so when the island opens, closes or goes into search the lilies stay bundled instead of spreading out. Outer ones are drawn first (behind), the big one last */
-const SET=[{o:56,w:92,t:-22},{o:34,w:92,t:-12},{o:6,w:156,t:4}];
-let built='';
-/* the pill's corner is rounded: a lily this close to the corner sits a little lower so it still rests on the pill instead of floating above the curve */
-const drop=(d,R)=>d<=0?R:d>=R?0:R-Math.sqrt(R*R-(R-d)*(R-d));
-function ensure(side){side=side==='left'?'left':'right';
- const R=parseFloat(getComputedStyle(root).getPropertyValue('--isl-radius'))||28,key=side+'|'+R;if(built===key)return;built=key;
- host.classList.toggle('sl',side==='left');
- host.querySelectorAll('.lil').forEach(x=>x.remove());const first=host.querySelector('.em'),m=side==='left'?-1:1;
- SET.forEach((c,i)=>{const d=document.createElement('div');d.className='lil';
-  d.style.cssText='--o:'+c.o+';--cy:'+drop(c.o,R).toFixed(1)+'px;--w:'+c.w+';--tilt:'+c.t*m+'deg;--i:'+(2-i)*.6+';--amp:'+(c.w>120?2:4)+';--sd:'+rr(5.4,8).toFixed(1)+'s;--dl:-'+rr(0,8).toFixed(1)+'s';
-  d.innerHTML=lily(101+i*37+21);host.insertBefore(d,first)})}
-/* drifting embers (the "fire flower"), rising from the same corner */
-for(let i=0;i<6;i++){const e=document.createElement('i');e.className='em';
- e.style.cssText='--o:'+(8+i*10+rr(-3,3)).toFixed(1)+';--ex:'+rr(-18,18).toFixed(0)+'px;--ed:'+rr(3.6,6.4).toFixed(1)+'s;--edl:-'+rr(0,6).toFixed(1)+'s';host.append(e)}
-/* the lilies lean toward the mouse */
-let lt=0;
-addEventListener('pointermove',e=>{if(lt||!root.classList.contains('fx-on'))return;const x=e.clientX;
- lt=requestAnimationFrame(()=>{lt=0;const r=root.getBoundingClientRect(),dx=(x-(r.left+r.width/2))/Math.max(240,innerWidth*.3);host.style.setProperty('--lean',Math.max(-1,Math.min(1,dx)).toFixed(2))})},{passive:true});
-document.documentElement.addEventListener('mouseleave',()=>host.style.setProperty('--lean','0'));
-window.FX={ensure};
-})();
 </script>
 <script id="ux-script">
 
@@ -5589,12 +5586,7 @@ window.applyIsland=function(I){I=I||{};const rt=$('isl-root'),r=document.documen
  if(I.tint||I.ta!=null||clr)set('--isl-bg','rgb('+RGB(normHex(I.tint)||'#ffffff').join(' ')+'/'+((I.ta!=null?I.ta:clr?3:10)/100)+')');
  if(I.blur!=null||clr)set('--isl-blur',(I.blur!=null?I.blur:2)+'px');
  r.classList.toggle('isl-liquid',I.glass==='liquid');
- /* spider lilies: red like the reference unless you pick another color; the outline (the thin gaps between ribbons) is white on a dark flower and black on a light one */
- const on=I.fx==='lily'&&fxOK(),fc=I.fxc==='white'?'#ffffff':I.fxc==='black'?'#000000':(normHex(I.fxc)||'#c62d33');
- if(rt){rt.classList.toggle('fx-on',on);rt.classList.toggle('fx-noem',I.fxe==='off');rt.classList.toggle('fx-nolean',I.fxl==='off');rt.classList.toggle('fx-still',I.fxm==='off')}
- set('--fx-c',fc);set('--fx-o',normHex(I.fxo)||(LU(fc)>.55?'#000000':'#ffffff'));set('--fx-d',mix(fc,'#000000',LU(fc)>.55?.14:.2));
- if(I.fxs)set('--fx-s',I.fxs/100);set('--fx-t',{calm:1.6,lively:.62}[I.fxm]||1);
- if(on&&window.FX)window.FX.ensure(I.fxk);
+ if(rt)rt.classList.remove('fx-on');
  const dm=$('isl-dm');if(dm)dm.setAttribute('scale',I.glass==='liquid'?(I.ls||28):0)};
 applyIsland(appData.settings.isl);
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -5703,27 +5695,7 @@ function build(){const H=$('thwheel');H.textContent='';R=[];
  pick(g,'Heads-up',()=>S.isl.warn||'',v=>iSet('warn',v),P_WARN,{auto:'Default',fb:()=>'#ffd60a'});
  pick(g,'Overbreak',()=>S.isl.late||'',v=>iSet('late',v),P_LATE,{auto:'Default',fb:()=>'#ff453a'});
  pick(g,'Done',()=>S.isl.ok||'',v=>iSet('ok',v),P_OK,{auto:'Default',fb:()=>'#30d158'});
- g=grp(D,'Spider lilies');
- {const{c}=row(g,'Master key'),pw=mk('input'),ub=mk('button','btn fill xs','Unlock'),lm=mk('div','tcr'),lr=g.lastChild,dflt='Locked. Enter the master key to use this effect.';
-  pw.type='password';pw.placeholder='Master key';pw.autocomplete='off';pw.spellcheck=false;pw.setAttribute('aria-label','Master key');pw.style.cssText='flex:1 1 110px;min-width:0;height:32px;padding:0 12px;border-radius:10px;font-size:13px';ub.type='button';
-  const msg=(t,bad)=>{lm.textContent=t;lm.style.color=bad?'var(--danger)':''};msg(dflt);
-  const go2=async()=>{const k=pw.value;if(!k){msg('Enter the master key.',1);return}ub.disabled=true;msg('Checking\u2026');
-   try{if(!window.checkMasterKey)throw 'Not ready yet. Try again in a moment.';await window.checkMasterKey(k);try{localStorage.setItem('ataraxia_fx_ok','1')}catch(e){}pw.value='';msg(dflt);go()}
-   catch(e){msg(typeof e==='string'?e:'Could not check the key.',1)}finally{ub.disabled=false}};
-  ub.onclick=go2;pw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go2()}};c.append(pw,ub);g.append(lm);
-  const n0=g.children.length;
- seg(g,'Effect',[['','None'],['lily','Spider lilies']],()=>S.isl.fx||'',v=>iSet('fx',v));
- pick(g,'Flower',()=>({white:'#ffffff',black:'#000000'}[S.isl.fxc]||S.isl.fxc||'#c62d33'),v=>iSet('fxc',v),P_LILY,{fb:()=>'#c62d33'});
- pick(g,'Outline',()=>S.isl.fxo||'',v=>iSet('fxo',v),P_OUT,{auto:'Auto',fb:()=>'#ffffff'});
- seg(g,'Corner',[['','Right'],['left','Left']],()=>S.isl.fxk||'',v=>iSet('fxk',v));
- rng(g,'Size',60,160,5,()=>S.isl.fxs||100,v=>{S.isl.fxs=v},v=>v+'%');
- seg(g,'Motion',[['off','Off'],['calm','Calm'],['','Normal'],['lively','Lively']],()=>S.isl.fxm||'',v=>iSet('fxm',v));
- seg(g,'Embers',[['','On'],['off','Off']],()=>S.isl.fxe||'',v=>iSet('fxe',v));
- seg(g,'Follow mouse',[['','On'],['off','Off']],()=>S.isl.fxl||'',v=>iSet('fxl',v));
-  {const b=mk('button','btn out xs','Lock effect again');b.type='button';b.style.margin='8px 0 6px';b.onclick=()=>{try{localStorage.removeItem('ataraxia_fx_ok')}catch(e){}pw.value='';msg(dflt);go()};g.append(b)}
-  const ctl=[...g.children].slice(n0);
-  R.push(()=>{const ok=fxOK();lr.style.display=ok?'none':'';lm.style.display=ok?'none':'';ctl.forEach(n=>{n.style.display=ok?'':'none'})})}
- {const b=mk('button','btn out xs','Reset island');b.type='button';b.style.margin='8px 0 6px';b.onclick=()=>{S.isl={};go()};g.append(b)}
+  {const b=mk('button','btn out xs','Reset island');b.type='button';b.style.margin='8px 0 6px';b.onclick=()=>{S.isl={};go()};g.append(b)}
  show(0)}
 $('th-open').onclick=()=>{const s=appData.settings,t=s.theme,cl=document.documentElement.classList;prev=clone(t);prevI=clone(s.isl);
  let m=cl.contains('black')?'black':cl.contains('dark')?'dark':'light',pr=h2x(ACCENTS[s.accent]||257,60,52),lock={},ui={},tint=0,over={};
@@ -5742,21 +5714,49 @@ window.toggleCW=function(box,key){const par=box.parentElement;let p=par.querySel
 
 /* ---------- drag chapters up and down ---------- */
 const chs=$('chs');
-chs.addEventListener('click',e=>{if(e.target.closest('.cgrip')){e.stopPropagation();e.preventDefault()}},true);
+chs.addEventListener('click',e=>{if(e.target.closest('.cgrip')&&!e.target.closest('.fld-ic')){e.stopPropagation();e.preventDefault()}},true);
 function reorder(ids){const bid=appData.activeBookId,slots=[];appData.chapters.forEach((c,i)=>{if(c.bookId===bid)slots.push(i)});
  const map=new Map(appData.chapters.filter(c=>c.bookId===bid).map(c=>[c.id,c])),list=ids.map(i=>map.get(i)).filter(Boolean);
  if(list.length!==slots.length||slots.every((s,i)=>appData.chapters[s]===list[i])){renderChapters();return}
  slots.forEach((s,i)=>appData.chapters[s]=list[i]);persistLocal();renderChapters()}
-chs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cgrip');if(!g||e.button>0)return;const ch=g.closest('.chip-ch');if(!ch)return;e.preventDefault();
- const grab=e.clientY-ch.getBoundingClientRect().top;ch.classList.add('drag');chs.classList.add('dragging');g.setPointerCapture(e.pointerId);
- const place=y=>{const want=y-chs.getBoundingClientRect().top+chs.scrollTop-grab,ctr=want+ch.offsetHeight/2,
-   t=[...chs.querySelectorAll('.chip-ch')].filter(x=>x!==ch).find(x=>x.offsetTop+x.offsetHeight/2>ctr);
-  if(t){if(ch.nextElementSibling!==t)chs.insertBefore(ch,t)}else if(chs.lastElementChild!==ch)chs.append(ch);
-  ch.style.transform='translateY('+(want-ch.offsetTop)+'px)'};
- const mv=ev=>{const r=chs.getBoundingClientRect();if(ev.clientY<r.top+28)chs.scrollTop-=10;else if(ev.clientY>r.bottom-28)chs.scrollTop+=10;place(ev.clientY)};
+function dropItem(isF,id,t){const arr=isF?appData.folders:appData.chapters,it=arr.find(x=>x.id===id);if(!it)return;
+ let pid;if(t.into){pid=t.into;const f=fById(pid);if(f)f.open=true}else pid=t.pid||'';
+ if(isF)it.parentId=pid;else it.folderId=pid;
+ arr.splice(arr.indexOf(it),1);let at=arr.length;
+ if(!t.into&&!t.end&&t.rel&&t.tIsF===isF){const o=arr.find(x=>x.id===(t.rel.dataset.fid||t.rel.dataset.id));if(o)at=arr.indexOf(o)+(t.before?0:1)}
+ arr.splice(at,0,it);persistLocal();renderChapters()}
+chs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cgrip');if(!g||e.button>0)return;const row=g.closest('.chip-ch,.fld-row');if(!row)return;e.preventDefault();
+ const isF=row.classList.contains('fld-row'),id=isF?row.dataset.fid:row.dataset.id,item=isF?row.parentElement:row,x0=e.clientX,y0=e.clientY,s0=chs.scrollTop;let tgt=null,line=null;
+ item.classList.add('drag');chs.classList.add('dragging');item.style.pointerEvents='none';try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const hgt=fid=>1+Math.max(0,...appData.folders.filter(f=>f.parentId===fid).map(f=>hgt(f.id)));
+ const inside=fid=>{let f=fById(fid),n=0;while(f&&n++<30){if(f.id===id)return true;f=fById(f.parentId)}return false};
+ const okInto=pid=>!isF||(!inside(pid)&&fLevel(pid)+hgt(id)<=FLD_MAX);
+ const clear=()=>{chs.querySelectorAll('.drop-in').forEach(n=>n.classList.remove('drop-in'));if(line){line.remove();line=null}};
+ const aim=(x,y)=>{clear();tgt=null;const hit=document.elementFromPoint(x,y);if(!hit||(hit!==chs&&!chs.contains(hit)))return;
+  const t=hit.closest('.fld-row,.chip-ch');
+  if(!t||!chs.contains(t)){if(okInto('')){tgt={pid:'',end:true};line=el('div','drop-line');chs.append(line)}return}
+  const tr=t.getBoundingClientRect(),f=(y-tr.top)/tr.height,tIsF=t.classList.contains('fld-row');
+  if(tIsF&&f>.28&&f<.72){const fid=t.dataset.fid;if(okInto(fid)){tgt={into:fid};t.classList.add('drop-in')}return}
+  const before=f<=.5,pid=tIsF?((fById(t.dataset.fid)||{}).parentId||''):((appData.chapters.find(c=>c.id===t.dataset.id)||{}).folderId||'');
+  if(!okInto(pid))return;tgt={pid,rel:t,before,tIsF};line=el('div','drop-line');const blk=tIsF?t.parentElement:t;blk.parentElement.insertBefore(line,before?blk:blk.nextSibling)};
+ let moved=false;const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>4)moved=true;const r=chs.getBoundingClientRect();if(ev.clientY<r.top+28)chs.scrollTop-=10;else if(ev.clientY>r.bottom-28)chs.scrollTop+=10;
+  item.style.transform='translate('+(ev.clientX-x0)+'px,'+(ev.clientY-y0+(chs.scrollTop-s0))+'px)';aim(ev.clientX,ev.clientY)};
  const end=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',end);g.removeEventListener('pointercancel',end);
-  ch.classList.remove('drag');chs.classList.remove('dragging');ch.style.transform='';reorder([...chs.querySelectorAll('.chip-ch')].map(x=>x.dataset.id))};
- g.addEventListener('pointermove',mv);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);place(e.clientY)});
+  item.classList.remove('drag');chs.classList.remove('dragging');item.style.transform='';item.style.pointerEvents='';const t=tgt;clear();
+  if(!moved&&isF){row.click();return}/* just a click on the icon: open or close the folder */
+  if(!t){renderChapters();return}dropItem(isF,id,t)};
+ g.addEventListener('pointermove',mv);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)});
+/* ---------- sidebar: drag the edge to resize, collapse to a slim rail (this device only) ---------- */
+(function(){const K='ataraxia_side',root=document.documentElement;let st={w:232,c:false};try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},clampW=v=>Math.min(480,Math.max(160,Math.round(+v||232)));
+ const paint=()=>{root.style.setProperty('--sidew',clampW(st.w)+'px');document.body.classList.toggle('side-c',!!st.c);const b=$('side-col');if(b){b.setAttribute('aria-expanded',String(!st.c));b.title=st.c?'Expand sidebar (Ctrl+B)':'Collapse sidebar (Ctrl+B)'}};
+ const tog=()=>{st.c=!st.c;save();paint()};paint();
+ const b=$('side-col'),rz=$('side-rz');if(b)b.onclick=tog;
+ if(rz){rz.addEventListener('pointerdown',e=>{e.preventDefault();try{rz.setPointerCapture(e.pointerId)}catch(_){}rz.classList.add('on');const x0=e.clientX,w0=rz.parentElement.getBoundingClientRect().width;
+  const mv=ev=>{st.w=clampW(w0+ev.clientX-x0);paint()},up=()=>{rz.classList.remove('on');rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);save()};
+  rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)});rz.ondblclick=()=>{st.w=232;save();paint()}}
+ addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key).toLowerCase()!=='b')return;const a=document.activeElement||{};
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||!root.classList.contains('unlocked'))return;e.preventDefault();tog()})})();
 
 /* ---------- workspace horizontal scrollbar ---------- */
 /* Reveal the bare zoom controls on interaction, then fade them out when idle. */
@@ -5822,6 +5822,13 @@ box.addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='
 })();
 </script>
 <script id="settings-acc-script">
+
+(function(){const K='ataraxia_isl_disp',R=document.documentElement;
+ const get=()=>{try{const v=localStorage.getItem(K);return v==='mini'||v==='hidden'?v:'full'}catch(e){return'full'}};
+ const paint=()=>{const v=get();if(v==='full')R.removeAttribute('data-isld');else R.setAttribute('data-isld',v);document.querySelectorAll('#isl-disp button').forEach(b=>{const on=b.dataset.v===v;b.className='btn '+(on?'tone':'out');b.setAttribute('aria-pressed',String(on))})};
+ const set=v=>{try{localStorage.setItem(K,v)}catch(e){}paint();showToast({full:'Island shown.',mini:'Island is a clock circle.',hidden:'Island hidden. It keeps running. Press Alt+I to bring it back.'}[v])};
+ document.querySelectorAll('#isl-disp button').forEach(b=>b.onclick=()=>set(b.dataset.v));paint();
+ addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.code==='KeyI'&&R.classList.contains('unlocked')){e.preventDefault();const v=get();set(v==='full'?'mini':v==='mini'?'hidden':'full')}})})();
 /* Settings sections remember whether you left them open (this device only) */
 (function(){const K='ataraxia_set_open';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
 document.querySelectorAll('#settings-modal details.acc').forEach(d=>{const k=d.dataset.k;if(k in m)d.open=!!m[k];
@@ -5875,6 +5882,7 @@ let pend=false,on=false,sel='',chapF='',res=null,re=null,tm=0,ft=0,cur=-1;
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),ready=()=>typeof appData!=='undefined'&&appData&&Array.isArray(appData.pages);
 const locked=()=>{const l=$('lock');if(!l)return false;const c=getComputedStyle(l);return c.visibility!=='hidden'&&c.opacity!=='0'};
 const tag=t=>{const s=el('span','tg');s.textContent=t;return s};
+const fpath=c=>{const o=[];let f=c&&(appData.folders||[]).find(x=>x.id===c.folderId),n=0;while(f&&n++<30){o.unshift(f.name);f=(appData.folders||[]).find(x=>x.id===f.parentId)}return o.join(' \u203a ')};/* folders a chapter sits in */
 function flip(change){/* the island slides between its corner and the centre instead of jumping */
  const a=root.getBoundingClientRect();change();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const b=root.getBoundingClientRect(),s=root.style;s.transition='none';s.translate=(a.left-b.left)+'px '+(a.top-b.top)+'px';void root.offsetWidth;
@@ -5883,6 +5891,7 @@ function open(){const M=window.SmartScheduleManager;if(on||locked()||!ready()||(
  if(M&&M.open==='panel'){M.open='';M.evaluate()}
  window.TeamChat?.close();window.Mail?.close();flip(()=>{root.classList.add('srch');scrim.classList.add('on')});sel='';chapF='';q.value='';sr.classList.remove('on');q.focus({preventScroll:true})}
 window.openSearch=open;/* the magnifier next to Workspace */
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='k'&&!locked()){e.preventDefault();open()}});/* Ctrl+K opens the same search */
 function close(){if(!on)return;on=false;clearTimeout(tm);q.blur();
  flip(()=>{root.classList.remove('srch');scrim.classList.remove('on');sr.classList.remove('on')});
  setTimeout(()=>{if(!on){q.value='';res=null}},800)}
@@ -5906,7 +5915,7 @@ function search(raw){
   if(n&&o+n<words.length&&n>=best&&cw.every((w,i)=>w===words[o+i])){if(n>best){best=n;sc=new Set()}sc.add(c.id)}})};
  if(bsc){scan(off,bsc);if(!sc){off=0;scan(0,null)}}else scan(0,null);
  if(sc){rest=[...new Set(words.slice(off+best))].sort((a,b)=>b.length-a.length);rre=new RegExp(rest.map(rx).join('|'),'gi')}
- allCh.forEach(c=>{const g=gOf(c);if(!g)return;if(!distinct(c.name,toks))return;const ts=distinct(c.name+' '+g.name,toks);/* chapter names that match */
+ allCh.forEach(c=>{const g=gOf(c);if(!g)return;if(!distinct(c.name+' '+fpath(c),toks))return;const ts=distinct(c.name+' '+fpath(c)+' '+g.name,toks);/* chapter names (and the folders they are in) that match */
   g.hits.push(sc&&sc.has(c.id)?{ch:c,ts:99,cs:0,k:1,lv:3,sc:1,o:3,r:re}:{ch:c,ts,cs:0,k:1,lv:3,r:re})});
  (appData.containers||[]).forEach(k=>{const c=chOf(k.chapterId),g=c&&gOf(c);if(!g)return;/* board names */
   const s=sc&&sc.has(c.id),t0=distinct(k.name,s?rest:toks),ts=s?t0:distinct(k.name+' '+c.name+' '+g.name,toks);if(t0)g.hits.push({b:k,ch:c,ts,cs:0,k:1,lv:2,sc:s?1:0,o:1,r:s?rre:re})});
@@ -5932,8 +5941,8 @@ function search(raw){
  return all}
 function card(h){const d=el('div','isl-hit'),w=el('div','w'),t=el('div','t');d.tabIndex=0;d.setAttribute('role','button');
  if(h.b){w.textContent=h.ch.name;t.append(mk(h.b.name,h.r),tag('Board'))}
- else if(h.p){w.textContent=[h.ch.name,h.board].filter(Boolean).join(' › ');t.append(mk(h.title||'Untitled',h.r));if(h.to)t.append(tag('Page'));if(h.vn)t.append(tag('Variant'))}
- else{w.textContent=h.ch.description||'';t.append(mk(h.ch.name,h.r),tag('Chapter name'))}
+ else if(h.p){w.textContent=[fpath(h.ch),h.ch.name,h.board].filter(Boolean).join(' › ');t.append(mk(h.title||'Untitled',h.r));if(h.to)t.append(tag('Page'));if(h.vn)t.append(tag('Variant'))}
+ else{w.textContent=[fpath(h.ch),h.ch.description||''].filter(Boolean).join(' · ');t.append(mk(h.ch.name,h.r),tag('Chapter name'))}
  d.append(w,t);const ml=h.body&&h.body.indexOf('\n')>=0;
  (h.co||[]).slice(0,10).forEach(o=>{const pre=h.body.slice(0,o.i),wc=pre.split(/\s+/).filter(Boolean).length,s=Math.max(0,o.i-42),e=Math.min(h.body.length,o.i+o.n+70);
   const txt=(s?'…':'')+h.body.slice(s,e).replace(/\s+/g,' ')+(e<h.body.length?'…':''),r=el('div','isl-oc'),lb=el('em'),sp=el('span');
@@ -5995,7 +6004,7 @@ function focusFirstVar(n){/* highlights the first variable to fill in (its place
 function go(h){const c=h.ch,cp=cpNext&&!isDoc(c.id);cpNext=false;/* never for Documentation (Notations / What if) pages */
  if(isDoc(c.id))openDocChapter(c.id);
  else{if(appData.activeBookId!==c.bookId)selectBook(c.bookId);
-  if(appData.activeChapterId!==c.id){appData.activeChapterId=c.id;persistView();renderChapters();renderHero();renderPages()}}
+  const rv=revealChapter(c.id);if(appData.activeChapterId!==c.id){appData.activeChapterId=c.id;persistView();renderChapters();renderHero();renderPages()}else if(rv)renderChapters()}
  if(h.p){const p=h.p;if(h.vn&&(p.activeVariant||0)!==h.vi){switchPageVariant(p,h.vi);}setTimeout(()=>{flash(p.id);const n=$('wsc').querySelector('.card[data-pid="'+p.id+'"]');if(p.content&&scanVars(p.content).length){if(n){const vs=cp?[...n.querySelectorAll('.var[contenteditable]')].filter(x=>!(x.dataset.optdef&&!x.classList.contains('filled'))):[];
       if(vs.length){n._chain=true;vs[0].focus({preventScroll:true})}else if(cp)copyHit(p,n);else focusFirstVar(n)}}else if(cp)copyHit(p,n)},100)}else if(h.b)setTimeout(()=>flash(h.b.id,'cid'),100)
  close()}
@@ -6152,6 +6161,13 @@ function askPw(txt){const {box,close}=dlg();
   catch(e){go.disabled=false;msg.textContent=e==='pw'?'That is not this file\u2019s password. Use the file password from when it was saved (the live site\u2019s File password box, or your offline login password), not your account password. Leave it blank if none was set.':'That is not a valid Ataraxia data file.';inp.select()}};
  go.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}};
  box.append(part('padding:16px 18px 6px',part('font-size:16px;font-weight:700;margin-bottom:4px','Enter the file password'),part('opacity:.8;margin-bottom:10px','Use the password this txt was saved with, or leave it blank if none was set.'),inp,shl,msg),part('display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px',cancel,go));setTimeout(()=>inp.focus(),50)}
+window.restoreBackup=async()=>{const api=window.ataraxiaBackups;if(!api){toast('Sign in on the live site to use backups.');return}
+ let list;try{list=await api.list()}catch(e){toast(typeof e==='string'?e:'Could not load backups.');return}
+ const {box,close}=dlg(),body=part('padding:6px 18px 10px;overflow:auto;flex:1');
+ if(!list.length)body.append(part('opacity:.8;padding:8px 0','No backups yet. One is saved automatically after you edit, at most every 6 hours, and the last 5 are kept.'));
+ list.forEach(b=>{const go=mkb('Restore');const r=part('display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)',part('',new Date(b.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})),go);
+  go.onclick=async()=>{go.disabled=true;try{const d=await api.get(b.key);if(!validAppData(d))throw 'That backup is not valid.';close();finish(d,'')}catch(e){go.disabled=false;toast(typeof e==='string'?e:'Could not load that backup.')}};body.append(r)});
+ const cl=mkb('Close');cl.onclick=close;box.append(part('padding:16px 18px 6px',part('font-size:16px;font-weight:700','Restore from backup'),part('opacity:.8','Pick a backup. You see what would change before anything is replaced.')),body,part('display:flex;justify-content:flex-end;padding:12px 18px 16px',cl))};
 window.importAppData=function(event){const file=event.target.files[0];event.target.value='';if(!file)return;
  if(file.size>40*1048576){toast('That file is too large.');return}
  const r=new FileReader();r.onload=()=>{const t=String(r.result||'');let o;try{o=JSON.parse(t)}catch(e){toast('Error: that is not a data file.');return}
@@ -6568,6 +6584,36 @@ html.unlocked #lock{opacity:0;visibility:hidden;pointer-events:none;transform:sc
 .cgrip:hover{opacity:1;background:rgba(127,127,127,.18)}.cgrip svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .chip-ch.drag{position:relative;z-index:3;transition:none;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:grabbing}
 #chs.dragging{user-select:none;-webkit-user-select:none}
+.side{position:relative;width:var(--sidew,232px)}
+.side-rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.side-rz:hover,.side-rz.on{background:linear-gradient(90deg,transparent 2px,var(--p) 2px,var(--p) 4px,transparent 4px)}
+#side-col svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+body.side-c .side{width:48px;padding:12px 6px;overflow:hidden}
+body.side-c #chs,body.side-c .side-top>*:not(#side-col),body.side-c .side-rz{display:none}
+body.side-c #side-col{margin:0 auto}body.side-c #side-col svg{transform:rotate(180deg)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld-row{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 3px;border-radius:12px;font-weight:600;font-size:14px;line-height:1.35;cursor:pointer;color:var(--txt);user-select:none;-webkit-user-select:none}
+.fld-row:hover{background:var(--surf)}.fld-row:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+.fld-ic.cgrip{width:20px;height:20px;margin-left:0;opacity:1;cursor:grab;border-radius:6px}.fld-ic.cgrip:hover{background:rgba(127,127,127,.18)}.fld-ic.cgrip svg{width:19px;height:19px;fill:none;stroke:currentColor}
+.fld-chev{flex:none;display:grid;place-items:center;width:14px;height:14px;opacity:.7;transition:transform .15s}.fld-chev svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fld.open>.fld-row .fld-chev{transform:rotate(90deg)}
+.fld-ic{flex:none;display:grid;place-items:center;width:20px;height:20px}.fld-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fld-nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.fld-in{width:100%;min-width:0;font:inherit;font-weight:600;padding:2px 6px;border-radius:8px;border:1px solid var(--p);background:var(--bg);color:var(--txt);outline:none}
+.fld-kids{display:flex;flex-direction:column;gap:6px;margin:0 0 4px 17px;padding-left:9px;border-left:2px solid var(--line)}
+.fld.has-on>.fld-row .fld-nm{color:var(--p)}
+.fld.drag{position:relative;z-index:3;transition:none;opacity:.94;border-radius:12px;background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.fld-row.drop-in{outline:2px dashed var(--p);outline-offset:-2px;background:var(--surf)}
+.drop-line{flex:none;height:3px;border-radius:2px;background:var(--p);margin:-3px 0;pointer-events:none}
+@media(max-width:600px){.side{width:128px}.side-rz,#side-col{display:none}body.side-c .side{width:128px;padding:10px 6px 10px 10px;overflow:visible}body.side-c #chs{display:flex}body.side-c .side-top>*{display:inline-flex}}
+/* island: a plain clock circle, or hidden (it keeps running either way) */
+html[data-isld=hidden] #isl-root:not(.srch){display:none!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open){width:var(--isl-pill-h)!important;border-radius:50%!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) .isl-pill{padding:0;gap:0;justify-content:center}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) :is(.isl-lbl,.isl-chk,.isl-end,.isl-sub,.isl-chats,#isl-ap,#isl-pre){display:none!important}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open) .isl-clk{font-size:16px;gap:1px}
+html[data-isld=mini] #isl-root:not(.srch) #island:not(.open)~#isl-plus{display:none}
+
 .side-foot{flex:none;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .side-foot .ib{flex:none;background:var(--pc);color:var(--on-pc)}.side-foot .ib[hidden]{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -7065,39 +7111,6 @@ body{font-family:var(--ff,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Ar
 @keyframes isl-ring-warn{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-near) 95%,transparent),0 0 18px color-mix(in srgb,var(--isl-near) 55%,transparent)}50%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-near) 25%,transparent),0 0 4px color-mix(in srgb,var(--isl-near) 10%,transparent)}}
 @keyframes isl-ring{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-late) 95%,transparent),0 0 18px color-mix(in srgb,var(--isl-late) 55%,transparent)}50%{box-shadow:0 18px 40px rgba(0,0,0,.16),0 0 0 1.5px color-mix(in srgb,var(--isl-late) 25%,transparent),0 0 4px color-mix(in srgb,var(--isl-late) 10%,transparent)}}
 html.isl-liquid #island,html.isl-liquid #isl-root.srch #island{-webkit-backdrop-filter:blur(calc(var(--isl-blur,10px)*.35)) url(#isl-liq) saturate(1.6) brightness(1.06);backdrop-filter:blur(calc(var(--isl-blur,10px)*.35)) url(#isl-liq) saturate(1.6) brightness(1.06);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -1px 1px rgba(255,255,255,.25),inset 0 0 18px rgba(255,255,255,.2),0 18px 40px rgba(0,0,0,.18)}
-/* ---- pill effect: spider lilies ---- */
-#isl-fx{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible;--fx-dip:3px}/* drawn IN FRONT of the island (island is z-index 1). Anchored to the island's top edge, which it follows when the island opens */
-#isl-root.fx-on #isl-fx{display:block}
-#isl-fx .lil{position:absolute;top:0;left:calc(100% - var(--o)*1px);width:calc(var(--w)*1px*var(--fx-s,1));margin-left:calc(var(--w)*-.5px*var(--fx-s,1));aspect-ratio:340/190;transform-origin:50% 86.84%;transform:translateY(calc(-86.84% + var(--fx-dip) + var(--cy,0px))) rotate(var(--tilt,0deg))}
-#isl-fx.sl .lil{left:calc(var(--o)*1px)}
-#isl-root[data-v=top]:not(.srch) #isl-fx .lil{top:100%;transform:translateY(calc(-86.84% - var(--fx-dip) - var(--cy,0px))) scaleY(-1) rotate(var(--tilt,0deg))}
-#isl-fx .lil svg{display:block;width:100%;height:100%;overflow:visible}
-#isl-fx g{transform-box:view-box;transform-origin:0 0}
-#isl-fx .pt path{fill:var(--fx-c);stroke:var(--fx-o);stroke-width:1.5;stroke-linejoin:round;paint-order:stroke}
-#isl-fx .pt .un{fill:var(--fx-d)}
-#isl-fx .sg path,#isl-fx .sg ellipse{fill:var(--fx-c);stroke:none}
-#isl-fx .hub{fill:var(--fx-d);stroke:none}
-/* motion: bloom in, lean toward the cursor, sway, stamens drift, petals breathe, and a heartbeat when an alert is on */
-#isl-fx .lean{transform:rotate(calc(var(--lean,0)*var(--amp,3)*1deg));transition:transform .9s cubic-bezier(.2,.9,.3,1)}
-#isl-root.fx-nolean #isl-fx{--lean:0!important}
-#isl-fx .sway{animation:fxSway calc(var(--sd,6s)*var(--fx-t,1)) ease-in-out infinite;animation-delay:var(--dl,0s)}
-#isl-fx .grow{animation:fxBloom 1.4s cubic-bezier(.25,1.4,.5,1) both;animation-delay:calc(var(--i,0)*120ms)}
-#isl-fx .sg{animation:fxSg calc(4.6s*var(--fx-t,1)) ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-1.15s + var(--dl,0s))}
-#isl-fx .pt{animation:fxPt calc(5.8s*var(--fx-t,1)) ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-.8s + var(--dl,0s))}
-#isl-root:has(#island[data-tone=warn]) #isl-fx .beat{animation:fxBeat 1.1s ease-in-out infinite}
-#isl-root:has(#island[data-tone=late]) #isl-fx .beat{animation:fxBeat .6s ease-in-out infinite}
-#isl-fx .em{position:absolute;top:0;left:calc(100% - var(--o)*1px);width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--fx-c);box-shadow:0 0 6px 1px var(--fx-c);opacity:0;animation:fxEm calc(var(--ed,5s)*var(--fx-t,1)) ease-out infinite;animation-delay:var(--edl,0s)}
-#isl-root[data-v=top]:not(.srch){--ey:-1}
-#isl-root[data-v=top]:not(.srch) #isl-fx .em{top:100%}
-#isl-root.fx-noem #isl-fx .em{display:none}
-@keyframes fxBloom{0%{transform:scale(.04) rotate(-26deg);opacity:0}40%{opacity:1}100%{transform:scale(1) rotate(0)}}
-@keyframes fxSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
-@keyframes fxSg{from{transform:rotate(calc(var(--a,2)*-1deg))}to{transform:rotate(calc(var(--a,2)*1deg))}}
-@keyframes fxPt{from{transform:rotate(calc(var(--a,1.5)*-1deg)) scale(.985)}to{transform:rotate(calc(var(--a,1.5)*1deg)) scale(1.03)}}
-@keyframes fxBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
-@keyframes fxEm{0%{opacity:0;transform:translate(0,calc(-8px*var(--ey,1))) scale(.8)}14%{opacity:.95}100%{opacity:0;transform:translate(var(--ex,8px),calc(-92px*var(--ey,1))) scale(.15)}}
-html.lite #isl-fx .em{display:none}
-html.lite #isl-fx *{animation:none!important}
 /* ---- theme editor: compact rows ---- */
 #thpanel{width:min(430px,calc(100vw - 16px))}
 #thpanel .stabs.tt{padding:0 0 10px;gap:4px;flex-wrap:wrap;overflow:visible}
@@ -7238,9 +7251,11 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
  <aside class="side">
   <div class="side-top">
    <button class="btn tone sm" onclick="openAddChapterModal()">+ Chapter</button>
+   <button type="button" class="ib" id="side-col" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
    <button type="button" class="ib paste-action" id="paste-chapter-btn" onclick="startPaste('chapter')" title="Paste chapter into this book" aria-label="Paste chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button>
   </div>
   <nav id="chs" aria-label="Chapters"><button class="chip-ch on" title="General">General</button><button class="chip-ch" title="Billing">Billing</button></nav>
+  <div class="side-rz" id="side-rz" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize. Double-click to reset"></div>
  </aside>
  <div class="mcol"><main><div class="wrap">
   <section class="hero">
@@ -7250,7 +7265,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    </div>
    <div class="acts" id="hacts"><button class="btn xs fill">Edit info</button><div class="dd"><button class="ib sm" title="More" aria-label="More chapter actions"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button><div class="menu" id="menu-ch"><button class="mi" title="Paste a copied page into this chapter"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>Paste page</button><button class="mi" title="Copy this chapter and its pages so you can paste it into any book"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copy chapter</button><button class="mi"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14M18 7H9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"></path></svg>Duplicate chapter</button><button class="mi del"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>Delete chapter</button></div></div></div>
   </section>
-  <div class="ph"><h2><button type="button" class="ph-search" id="ph-search" title="Search every page (press /)" aria-label="Search" onclick="window.openSearch&amp;&amp;window.openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button><span class="pt on" id="pt-ws" role="button" tabindex="0" title="Your chapter workspace" onclick="closeTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTools()}">Workspace</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-tools" role="button" tabindex="0" title="Your widgets, available from any chapter" onclick="openTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTools()}">Tools</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-docs" role="button" tabindex="0" title="Your documentation, available from any book" onclick="openDocs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocs()}">Documentation</span><span class="edit-hint" id="edit-hint" hidden="">Move mode · 8px grid</span></h2><button type="button" class="ib paste-action" id="paste-main-btn" onclick="startPaste()" title="Paste page, board, chapter or book" aria-label="Paste page, board, chapter or book"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button><button type="button" class="ib paste-action" id="dl-tools-btn" onclick="downloadToolsBundle()" title="Download Quote Formatter + CSAT Calculator as one HTML file" aria-label="Download Quote Formatter and CSAT Calculator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="ib paste-action" id="dl-docs-btn" onclick="downloadDocsHtml()" title="Download Documentation as a stand-alone HTML file" aria-label="Download Documentation as HTML" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="btn tone" id="undo-chat-btn" onclick="undoLastChat()" title="No cleared chats to restore" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>Undo</span></button><span class="chapter-zoom" id="chapter-zoom" role="group" aria-label="Chapter zoom"><button type="button" class="ib" id="chapter-zoom-out" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)-5)" title="Zoom out" aria-label="Zoom out">−</button><button type="button" class="ib" id="chapter-zoom-in" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)+5)" title="Zoom in" aria-label="Zoom in">+</button></span><button class="btn tone" id="add-board-btn" onclick="openAddContainerModal()" title="Add a board you can place anywhere in the workspace">+ Board</button><button class="btn fill" id="add-main-btn" onclick="openAddHubModal()">+ Add</button><div class="pt-sub" id="pt-sub" hidden></div></div>
+  <div class="ph"><h2><button type="button" class="ph-search" id="ph-search" title="Search pages, chapters and folders (press / or Ctrl+K)" aria-label="Search" onclick="window.openSearch&amp;&amp;window.openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button><span class="pt on" id="pt-ws" role="button" tabindex="0" title="Your chapter workspace" onclick="closeTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTools()}">Workspace</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-tools" role="button" tabindex="0" title="Your widgets, available from any chapter" onclick="openTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTools()}">Tools</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-docs" role="button" tabindex="0" title="Your documentation, available from any book" onclick="openDocs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocs()}">Documentation</span><span class="edit-hint" id="edit-hint" hidden="">Move mode · 8px grid</span></h2><button type="button" class="ib paste-action" id="paste-main-btn" onclick="startPaste()" title="Paste page, board, chapter or book" aria-label="Paste page, board, chapter or book"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button><button type="button" class="ib paste-action" id="dl-tools-btn" onclick="downloadToolsBundle()" title="Download Quote Formatter + CSAT Calculator as one HTML file" aria-label="Download Quote Formatter and CSAT Calculator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="ib paste-action" id="dl-docs-btn" onclick="downloadDocsHtml()" title="Download Documentation as a stand-alone HTML file" aria-label="Download Documentation as HTML" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="btn tone" id="undo-chat-btn" onclick="undoLastChat()" title="No cleared chats to restore" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span>Undo</span></button><span class="chapter-zoom" id="chapter-zoom" role="group" aria-label="Chapter zoom"><button type="button" class="ib" id="chapter-zoom-out" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)-5)" title="Zoom out" aria-label="Zoom out">−</button><button type="button" class="ib" id="chapter-zoom-in" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)+5)" title="Zoom in" aria-label="Zoom in">+</button></span><button class="btn tone" id="add-board-btn" onclick="openAddContainerModal()" title="Add a board you can place anywhere in the workspace">+ Board</button><button class="btn fill" id="add-main-btn" onclick="openAddHubModal()">+ Add</button><div class="pt-sub" id="pt-sub" hidden></div></div>
   <div class="empty" id="ws-empty" hidden="">No pages yet. Use + Add to create one, or + Board for a board.</div>
   <div class="workspace-zoom" id="workspace-zoom"><label for="workspace-zoom-range">Zoom</label><input id="workspace-zoom-range" type="range" min="50" max="150" step="5" value="100" aria-label="Workspace zoom" oninput="setWorkspaceZoom(this.value)"><button type="button" id="workspace-zoom-reset" onclick="setWorkspaceZoom(100)" title="Reset zoom to 100%">100%</button></div>
   <div id="chats" hidden></div>
@@ -7304,6 +7319,10 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
    <details class="sec acc" data-k="breaks" open><summary><span class="acc-t">Break reminders<small>Early-break limit for the live clock island</small></span></summary><div class="acc-b">
     <div><p class="hint" style="margin-top:0">Used by the live clock island at the bottom right. Breaks are 15 min and lunch is 1 hour, so you only enter when each one starts. Reminders are automatic: 10 min before a break or lunch starts, and 2 min (break) / 5 min (lunch) before it ends.</p>
      <div class="set-grid"><div><label for="set-early">Allow taking a break early up to (minutes before)</label><input type="number" id="set-early" min="0" max="180"></div></div></div>
+   </div></details>
+   <details class="sec acc" data-k="isldisp" open><summary><span class="acc-t">Island display<small>Full, a clock circle, or hidden. This device only</small></span></summary><div class="acc-b">
+    <div class="seg" id="isl-disp"><button type="button" class="btn out" data-v="full">Full</button><button type="button" class="btn out" data-v="mini">Circle (clock only)</button><button type="button" class="btn out" data-v="hidden">Hidden</button></div>
+    <p class="hint">The island keeps tracking your shift and breaks, and alarms still sound, in every mode. In the circle it pulses yellow or red when a break is due or you are over. Hidden also hides the chat tracker; search (/) still opens. Alt+I switches between them.</p>
    </div></details>
    <details class="sec acc" data-k="autotag"><summary><span class="acc-t">Automatic tagging<small>Let the island tag you out and back in</small></span></summary><div class="acc-b">
     <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
@@ -7597,7 +7616,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
   <div class="isl-sub" id="isl-sub"></div>
   <div class="isl-chats" id="isl-chats"></div>
   <div class="isl-s" id="isl-s" role="search"><div><div class="isl-s-in">
-  <label class="isl-s-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="isl-q" type="text" placeholder="Search every page by title or content" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Global search"><kbd>esc</kbd></label>
+  <label class="isl-s-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="isl-q" type="text" placeholder="Search pages, chapters and folders" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Global search"><kbd>esc</kbd></label>
   <div class="isl-sr" id="isl-sr"><div><div class="isl-sr-in"><div class="isl-tabs" id="isl-tabs" role="tablist"></div><div class="isl-cap" id="isl-chcap" hidden></div><div class="isl-tabs" id="isl-chs"></div><div class="isl-hits" id="isl-hits"></div></div></div></div>
 </div></div></div>
 </div><button type="button" class="isl-plus" id="isl-plus" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><div id="isl-pv" hidden role="region" aria-label="Upcoming schedule"></div></div>
@@ -7746,6 +7765,11 @@ function load(data){let s=null;if(data===undefined)try{s=localStorage.getItem('p
  if(!appData||typeof appData!=='object'||Array.isArray(appData))appData=structuredClone(INITIAL_DATA);
  ['books','chapters','pages'].forEach(k=>{appData[k]=(Array.isArray(appData[k])?appData[k]:[]).filter(x=>x&&typeof x==='object')});
  appData.containers=Array.isArray(appData.containers)?appData.containers:[];/* older saves have none */
+ appData.folders=(Array.isArray(appData.folders)?appData.folders:[]).filter(f=>f&&typeof f==='object'&&typeof f.id==='string'&&typeof f.bookId==='string').map(f=>({id:f.id,bookId:f.bookId,parentId:typeof f.parentId==='string'?f.parentId:'',name:String(f.name||'Folder').slice(0,60),open:f.open!==false}));
+ {const bs=new Set(appData.books.map(b=>b.id)),fm=new Map();appData.folders=appData.folders.filter(f=>bs.has(f.bookId));appData.folders.forEach(f=>fm.set(f.id,f));
+  appData.folders.forEach(f=>{const p=fm.get(f.parentId);if(!p||p.bookId!==f.bookId||p===f)f.parentId=''});
+  appData.folders.forEach(f=>{let n=f,k=0;while(n&&n.parentId&&k++<30)n=fm.get(n.parentId);if(k>=30)f.parentId=''});/* no loops */
+  appData.chapters.forEach(c=>{const f=fm.get(c.folderId);if(!f||f.bookId!==c.bookId)c.folderId=''})}
  if((appData.layoutVer||0)<3){/* older saves kept board geometry in pixels */
   appData.containers.forEach(c=>{c.x=(+c.x||0)/GRID;c.y=(+c.y||0)/GRID;c.w=(+c.w||420)/GRID;c.h=(+c.h||300)/GRID;c.mig=true})}
  appData.containers.forEach(c=>{c.name=String(c.name||'Board');c.x=num(c.x);c.y=num(c.y);c.w=Math.max(MIN_BW,num(c.w)||DEF_BW);c.h=Math.max(MIN_BH,num(c.h)||DEF_BH);c.border=hex(c.border);c.bg=hex(c.bg)});
@@ -7800,12 +7824,43 @@ function selectBook(id){if(id===appData.activeBookId)return;/* clicking the book
  appData.activeChapterId=keep?keep.id:(ch.length?ch[0].id:'');/* back to the chapter you left, else the first one */
  persistView();renderAll();restoreView(keep?v:null)}
 function keepVisibleV(box){const a=box.querySelector('.on');if(!a)return;const t=a.offsetTop,b=t+a.offsetHeight;if(t<box.scrollTop)box.scrollTop=t-4;else if(b>box.scrollTop+box.clientHeight)box.scrollTop=b-box.clientHeight+4}
-function renderChapters(){const c=$('chs'),st=c.scrollTop;c.innerHTML='';
- const list=appData.chapters.filter(x=>x.bookId===appData.activeBookId);
- if(!list.length){c.append(el('div','empty','No chapters yet. Add one with + Chapter.'));return}
- list.forEach(x=>{const b=el('button','chip-ch'+(x.id===appData.activeChapterId?' on':''));
- {const nm=el('span','');nm.textContent=x.name;nm.style.flex='1';nm.style.minWidth='0';b.append(nm)}b.dataset.id=x.id;b.title=x.name;{const g=el('span','cgrip','<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>');g.title='Drag to reorder';b.prepend(g)}b.onclick=()=>{appData.activeChapterId=x.id;persistView();renderChapters();renderHero();renderPages()};c.append(b)});
- c.scrollTop=st;keepVisibleV(c)}
+const FLD_SVG={c:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',o:'<svg viewBox="0 0 24 24"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M3 18l2.4-7.2A2 2 0 0 1 7.3 9.4H21a1 1 0 0 1 1 1.3l-2.2 6.6A2 2 0 0 1 17.9 19H5a2 2 0 0 1-2-1z"/></svg>'};
+const GRIP_SVG='<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+const fById=id=>appData.folders.find(f=>f.id===id);
+const FLD_MAX=4;/* folders can sit 4 levels deep */
+function fLevel(id){let n=0,f=fById(id);while(f&&n<30){n++;f=fById(f.parentId)}return n}
+function revealChapter(id){/* open every folder around a chapter so it is visible in the sidebar */
+ const c=appData.chapters.find(x=>x.id===id);let f=c&&fById(c.folderId),n=0,ch=false;while(f&&n++<30){if(!f.open){f.open=true;ch=true}f=fById(f.parentId)}if(ch)persistLocal();return ch}
+function newFolder(pid){const bid=appData.activeBookId;if(!appData.books.some(b=>b.id===bid))return;
+ if(pid&&fLevel(pid)>=FLD_MAX){showToast('Folders can go '+FLD_MAX+' levels deep.');return}
+ const f={id:'f_'+rid(),bookId:bid,parentId:pid||'',name:'New folder',open:true};appData.folders.push(f);const p=pid&&fById(pid);if(p)p.open=true;
+ persistLocal();renderChapters();startFolderRename(f.id)}
+function startFolderRename(id){const nm=$('chs').querySelector('.fld-row[data-fid="'+id+'"] .fld-nm'),f=fById(id);if(!nm||!f)return;
+ const i=document.createElement('input');i.type='text';i.className='fld-in';i.maxLength=60;i.value=f.name;i.setAttribute('aria-label','Folder name');nm.textContent='';nm.append(i);i.focus();i.select();
+ let done=false;const fin=ok=>{if(done)return;done=true;if(ok){const v=i.value.trim();if(v&&v!==f.name){f.name=v.slice(0,60);persistLocal()}}renderChapters()};
+ i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation()}
+async function deleteFolder(id){const f=fById(id);if(!f)return;
+ if(!await askConfirm('Delete the folder \u201c'+f.name+'\u201d? Everything inside moves up one level.','Delete folder'))return;
+ appData.folders.forEach(x=>{if(x.parentId===id)x.parentId=f.parentId||''});appData.chapters.forEach(c=>{if(c.folderId===id)c.folderId=f.parentId||''});
+ appData.folders=appData.folders.filter(x=>x.id!==id);persistLocal();renderChapters();showToast('Folder deleted. Its contents moved up one level.')}
+function moveChapter(cid,fid){const c=appData.chapters.find(x=>x.id===cid);if(!c)return;c.folderId=fid||'';const f=fid&&fById(fid);if(f)f.open=true;persistLocal();renderChapters()}
+function pickFolder(cid,x,y){closeMenus();let m=$('menu-context');if(!m)return;m.innerHTML='';const lab=el('div','menu-label');lab.textContent='Move to folder';m.append(lab);
+ const add=(name,d,fid)=>{const b=el('button','mi');b.type='button';b.style.paddingLeft=(12+d*14)+'px';b.textContent=name;b.onclick=()=>{closeMenus();moveChapter(cid,fid)};m.append(b)};
+ add('Top level',0,'');const walk=(pid,d)=>appData.folders.filter(f=>f.bookId===appData.activeBookId&&f.parentId===pid).forEach(f=>{add(f.name,d,f.id);walk(f.id,d+1)});walk('',1);
+ m.classList.add('show');placeMenu(m,x,y)}
+function renderChapters(){const c=$('chs'),st=c.scrollTop,bid=appData.activeBookId;c.innerHTML='';
+ const chs=appData.chapters.filter(x=>x.bookId===bid),fls=appData.folders.filter(f=>f.bookId===bid);
+ if(!chs.length&&!fls.length){c.append(el('div','empty','No chapters yet. Add one with + Chapter, or right-click here for a folder.'));return}
+ const hasOn=id=>chs.some(x=>(x.folderId||'')===id&&x.id===appData.activeChapterId)||fls.some(f=>f.parentId===id&&hasOn(f.id));
+ const chRow=x=>{const b=el('button','chip-ch'+(x.id===appData.activeChapterId?' on':''));const nm=el('span','');nm.textContent=x.name;nm.style.flex='1';nm.style.minWidth='0';b.append(nm);b.dataset.id=x.id;b.title=x.name;
+  const g=el('span','cgrip',GRIP_SVG);g.title='Drag to reorder, or into a folder';b.prepend(g);b.onclick=()=>{appData.activeChapterId=x.id;persistView();renderChapters();renderHero();renderPages()};return b};
+ const build=(pid,host)=>{fls.filter(f=>f.parentId===pid).forEach(f=>{const w=el('div','fld'+(f.open?' open':'')+(hasOn(f.id)?' has-on':'')),h=el('div','fld-row');h.dataset.fid=f.id;h.title=f.name;h.tabIndex=0;
+   const ic=el('span','fld-ic cgrip',f.open?FLD_SVG.o:FLD_SVG.c);ic.title='Drag to move this folder';const nm=el('span','fld-nm');nm.textContent=f.name;
+   h.append(el('span','fld-chev','<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'),ic,nm);
+   const tg=()=>{f.open=!f.open;persistLocal();renderChapters()};h.onclick=tg;h.onkeydown=e=>{if(e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tg()}};
+   w.append(h);if(f.open){const k=el('div','fld-kids');build(f.id,k);if(!k.children.length){const em=el('div','empty');em.textContent='Empty folder';k.append(em)}w.append(k)}host.append(w)});
+  chs.filter(x=>(x.folderId||'')===pid).forEach(x=>host.append(chRow(x)))};
+ build('',c);c.scrollTop=st;keepVisibleV(c)}
 function curChap(){if(appData.activeChapterId===TOOLS_ID)return TOOLS_CHAP;const d=DOC_CHAPS.find(c=>c.id===appData.activeChapterId);if(d)return d;return appData.chapters.find(c=>c.id===appData.activeChapterId&&c.bookId===appData.activeBookId)}
 function renderHero(){const c=curChap(),a=$('hacts');a.innerHTML='';syncPh();
  if(c&&c.id===TOOLS_ID){const n=appData.pages.filter(p=>p.chapterId===TOOLS_ID).length;
@@ -9566,7 +9621,7 @@ function saveChapter(){const id=$('chapter-id-input').value,name=$('chapter-name
  if(id){Object.assign(appData.chapters.find(c=>c.id===id),{name,description:d,referenceLink:l})}else{const c={id:'c_'+Date.now(),bookId:appData.activeBookId,name,description:d,referenceLink:l};appData.chapters.push(c);appData.activeChapterId=c.id}
  persistLocal();closeModal('chapter-modal');renderAll()}
 function duplicateChapter(id){const s=appData.chapters.find(c=>c.id===id);if(!s)return;const nid='c_'+Date.now();
- appData.chapters.push({id:nid,bookId:s.bookId,name:s.name+' (Copy)',description:s.description,referenceLink:s.referenceLink});
+ appData.chapters.push({id:nid,bookId:s.bookId,folderId:s.folderId||'',name:s.name+' (Copy)',description:s.description,referenceLink:s.referenceLink});
  const map={};appData.containers.filter(c=>c.chapterId===id).forEach(c=>{const k='k_'+rid();map[c.id]=k;appData.containers.push(Object.assign({},c,{id:k,chapterId:nid}))});
  appData.pages.filter(p=>p.chapterId===id).forEach(p=>appData.pages.push(Object.assign({id:'p_'+rid(),chapterId:nid,containerId:map[p.containerId]||'',title:p.title,content:p.content,variants:p.variants?stripKeys(JSON.parse(JSON.stringify(p.variants))):null,activeVariant:p.activeVariant||0,x:p.x,y:p.y,w:p.w,h:p.h},widgetProps(p),pageImageProps(p),ckProps(p))));
  appData.activeBookId=s.bookId;appData.activeChapterId=nid;persistLocal();renderAll();showToast('Chapter duplicated.')}
@@ -10453,11 +10508,11 @@ function resetPageFields(p){const vals=varVals[p.id];if(!vals||!Object.keys(vals
  showUndo('Fields cleared',()=>{if(!appData.pages.some(x=>x.id===p.id))return false;if(p.variants){const vv=variantVals[p.id]||(variantVals[p.id]={});vv[vi]=vals}
  if((p.activeVariant||0)===vi){varVals[p.id]=vals;refreshCard(p.id)}})}
 function showContextMenu(t,x,y,keyboard=false){
- const card=t.closest('.card[data-pid]'),board=t.closest('.cbox[data-cid]'),chapter=t.closest('.chip-ch[data-id]'),book=t.closest('.tab[data-id]');
- if(!card&&!board&&!chapter&&!book&&!t.closest('#ws,#ws-empty,.hero,main'))return false;
- if(appData.activeChapterId===DOC_CHATS_ID&&!chapter&&!book)return false;
+ const card=t.closest('.card[data-pid]'),board=t.closest('.cbox[data-cid]'),chapter=t.closest('.chip-ch[data-id]'),book=t.closest('.tab[data-id]'),folder=t.closest('.fld-row[data-fid]'),side=!card&&!board&&!chapter&&!book&&!folder&&!!t.closest('.side');
+ if(!card&&!board&&!chapter&&!book&&!folder&&!side&&!t.closest('#ws,#ws-empty,.hero,main'))return false;
+ if(appData.activeChapterId===DOC_CHATS_ID&&!chapter&&!book&&!folder&&!side)return false;
  closeMenus();let m=$('menu-context');if(!m){m=el('div','menu');m.id='menu-context';m.setAttribute('role','menu');document.body.append(m)}m.innerHTML='';
- const dest=contextDestination(t),trigger=card||board||chapter||book||$('paste-main-btn');m._trigger=trigger;
+ const dest=contextDestination(t),trigger=card||board||chapter||folder||book||$('paste-main-btn');m._trigger=trigger;
  const label=text=>{const n=el('div','menu-label');n.textContent=text;m.append(n);m.setAttribute('aria-label',text+' actions')};
  const add=(name,icon,fn,danger=false)=>{const b=el('button','mi'+(danger?' del':''),ic(icon));b.type='button';b.setAttribute('role','menuitem');b.append(document.createTextNode(name));b.onclick=()=>{closeMenus();fn()};m.append(b)};
  const sep=()=>m.append(el('div','menu-sep'));
@@ -10472,7 +10527,10 @@ function showContextMenu(t,x,y,keyboard=false){
   sep();add('Delete page','trash',()=>deletePage(p.id),true);
  }else if(chapter){const c=appData.chapters.find(c=>c.id===chapter.dataset.id);if(!c)return false;label('Chapter · '+c.name);
   add('Paste page into this chapter','paste',()=>startPaste('page',dest));add('Paste board into this chapter','paste',()=>startPaste('board',dest));add('Copy chapter','copy',()=>copyChapterData(c.id));add('Duplicate chapter','dup',()=>duplicateChapter(c.id));
-  add('Edit chapter','pen',()=>openEditChapterModal(c.id));sep();add('Delete chapter','trash',()=>deleteChapter(c.id),true);
+  add('Edit chapter','pen',()=>openEditChapterModal(c.id));sep();add('Move to folder\u2026','dup',()=>pickFolder(c.id,x,y));if(c.folderId)add('Move to top level','dup',()=>moveChapter(c.id,''));sep();add('Delete chapter','trash',()=>deleteChapter(c.id),true);
+ }else if(folder){const f=fById(folder.dataset.fid);if(!f)return false;label('Folder · '+f.name);
+  add('New folder inside','plus',()=>newFolder(f.id));add('Rename folder','pen',()=>startFolderRename(f.id));sep();add('Delete folder','trash',()=>deleteFolder(f.id),true);
+ }else if(side){label('Sidebar');add('New folder','plus',()=>newFolder(''));add('New chapter','plus',openAddChapterModal);
  }else if(book){const b=appData.books.find(b=>b.id===book.dataset.id);if(!b)return false;label('Book · '+b.name);
   add('Paste chapter into this book','paste',()=>startPaste('chapter',dest));add('Edit book','pen',()=>openEditBookModal(b.id));add('Copy book','copy',()=>copyStructure(bookClip(b.id)));add('Paste as new book','paste',()=>startPaste('book',dest));add('Download book','copy',()=>downloadBook(b.id));
  }else{const c=board&&appData.containers.find(c=>c.id===board.dataset.cid);label(c?'Board · '+c.name:'Workspace');
@@ -11102,7 +11160,8 @@ function validAppData(d){return d&&typeof d==='object'&&!Array.isArray(d)&&
  Array.isArray(d.books)&&d.books.every(b=>b&&typeof b.id==='string'&&typeof b.name==='string')&&
  Array.isArray(d.chapters)&&d.chapters.every(c=>c&&typeof c.id==='string'&&typeof c.bookId==='string'&&typeof c.name==='string')&&
  Array.isArray(d.pages)&&d.pages.every(p=>validPageClip(p)&&typeof p.id==='string'&&typeof p.chapterId==='string')&&
- (d.containers===undefined||(Array.isArray(d.containers)&&d.containers.every(c=>c&&typeof c.id==='string'&&typeof c.chapterId==='string')))}
+ (d.containers===undefined||(Array.isArray(d.containers)&&d.containers.every(c=>c&&typeof c.id==='string'&&typeof c.chapterId==='string')))&&
+ (d.folders===undefined||(Array.isArray(d.folders)&&d.folders.every(f=>f&&typeof f.id==='string'&&typeof f.bookId==='string')))}
 
 
 <\/script>
@@ -11604,62 +11663,6 @@ setMode(getAuth()?'login':'signup');bootFromFile();setLocked(true);paintAcct();p
 (function(){const b=document.getElementById('chat-trk');if(!b)return;
 b.onclick=()=>{appData.settings.pillChats=!trackOn();persistLocal();SmartScheduleManager.paintChats();SmartScheduleManager.evaluate();showToast(trackOn()?'Chat tracker on.':'Chat tracker off.')}})();
 <\/script>
-<\script id="fx-script">
-/* ---- pill effect: spider lilies (red spider lily / higanbana). Ribbon petals that twist and curl, long thin stamens with small anthers, built from curves so every lily is a little different ---- */
-(function(){
-const host=document.getElementById('isl-fx'),root=document.getElementById('isl-root');if(!host||!root)return;
-const sin=Math.sin,cos=Math.cos,PI=Math.PI,D=PI/180,f1=n=>Math.round(n*10)/10;
-let seed=1;const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*rnd();
-/* a turtle walks along the centre line of a ribbon: heading is measured from straight up (positive = right), kf(s) is the curvature at s (0..1) */
-function walk(a0,len,n,kf){const ds=len/n,pts=[{x:0,y:0,th:a0*D,k:kf(0)}];let x=0,y=0,th=a0*D;
- for(let i=1;i<=n;i++){const k=kf((i-.5)/n);th+=k*ds;x+=sin(th)*ds;y-=cos(th)*ds;pts.push({x,y,th,k})}return pts}
-/* outline of a ribbon of varying width along pts[i0..i1]; the width never exceeds the bend radius so the inner edge cannot fold over itself */
-function ribbon(pts,wf,i0,i1){const L=[],R=[],n=pts.length-1;
- for(let i=i0;i<=i1;i++){const p=pts[i];let w=wf(i/n)/2;const lim=.92/Math.max(1e-4,Math.abs(p.k));if(w>lim)w=lim;
-  const nx=cos(p.th)*w,ny=sin(p.th)*w;L.push(f1(p.x+nx)+' '+f1(p.y+ny));R.push(f1(p.x-nx)+' '+f1(p.y-ny))}
- return 'M'+L.join('L')+'L'+R.reverse().join('L')+'Z'}
-/* one curling, twisting petal. side: +1 right, -1 left. The part after the twist is the underside of the ribbon (a little darker) */
-function petal(side,c,j){const a=side*(c.a+rr(-4,4)),len=c.L*rr(.93,1.07),cs=c.cs,body=side*c.b,curl=side*c.c*rr(.92,1.08),n=34,tw=c.tw;
- const pts=walk(a,len,n,s=>s<cs?body/(len*cs):curl*(1+2*((s-cs)/(1-cs)))/(2*(1-cs)*len));
- const wm=c.w*rr(.92,1.08),prof=t=>{const g=Math.min(1,t/.3);return(.12+.88*sin(g*PI/2))*(t>.7?1-.5*((t-.7)/.3):1)},
-  pin=t=>1-.8*Math.exp(-Math.pow((t-tw)/.04,2)),wf=t=>wm*prof(t)*pin(t),i1=Math.round(tw*n);
- return '<g class="pt" style="--k:'+j+';--a:'+f1(rr(1.1,2.1))+'"><path d="'+ribbon(pts,wf,0,n)+'"/><path class="un" d="'+ribbon(pts,wf,i1,n)+'"/></g>'}
-/* one long thin stamen that arcs up and out, with a small anther on the tip */
-function stamen(a0,len){const n=18,turn=-(a0*D)*.64;
- const pts=walk(a0,len,n,s=>turn/len*(.25+1.5*s)),e=pts[n],wb=rr(4.6,5.8),wf=t=>wb*(1-.66*t);
- const ax=e.x+sin(e.th)*2.6,ay=e.y-cos(e.th)*2.6;
- return '<path d="'+ribbon(pts,wf,0,n)+'"/><ellipse cx="'+f1(ax)+'" cy="'+f1(ay)+'" rx="5.6" ry="2.5" transform="rotate('+f1(e.th/D-90)+' '+f1(ax)+' '+f1(ay)+')"/>'}
-const PET=[{a:6,L:112,b:.4,c:-4.1,cs:.3,w:11,tw:.5},{a:34,L:122,b:.35,c:-4.3,cs:.3,w:13,tw:.48},{a:66,L:128,b:.2,c:-4.2,cs:.3,w:14,tw:.46},{a:98,L:116,b:-.1,c:-3.8,cs:.32,w:13,tw:.5}];
-const STA=[[8,168],[26,158],[44,162],[62,150],[80,156],[98,146],[116,132]];
-function lily(sd){seed=sd;let pt='',L1='',L2='',R2='',R1='';
- [0,1,2,3].forEach(i=>{pt+=petal(-1,PET[i],i)+petal(1,PET[i],i+4)});
- STA.forEach(([a,l],i)=>{const A=a+rr(-3,3),sl=stamen(-A,l*rr(.92,1.06)),sr=stamen(A,l*rr(.92,1.06));if(i>=4){L1+=sl;R1+=sr}else{L2+=sl;R2+=sr}});
- const g=(k,a,s)=>'<g class="sg" style="--k:'+k+';--a:'+a+'">'+s+'</g>';
- return '<svg viewBox="-170 -165 340 190" aria-hidden="true"><g class="lean"><g class="sway"><g class="beat"><g class="grow">'+g(0,2.6,L1)+g(1,2,L2)+g(2,2,R2)+g(3,2.6,R1)+pt+'<circle class="hub" r="3.6"/></g></g></g></g></svg>'}
-/* The three lilies are bundled into ONE corner of the pill: the big one sits at the very corner, the two small ones right next to it. o = distance in px from that corner to the middle of each lily, w = width in px, t = lean in degrees.
-   Offsets are fixed px (not %), so when the island opens, closes or goes into search the lilies stay bundled instead of spreading out. Outer ones are drawn first (behind), the big one last */
-const SET=[{o:56,w:92,t:-22},{o:34,w:92,t:-12},{o:6,w:156,t:4}];
-let built='';
-/* the pill's corner is rounded: a lily this close to the corner sits a little lower so it still rests on the pill instead of floating above the curve */
-const drop=(d,R)=>d<=0?R:d>=R?0:R-Math.sqrt(R*R-(R-d)*(R-d));
-function ensure(side){side=side==='left'?'left':'right';
- const R=parseFloat(getComputedStyle(root).getPropertyValue('--isl-radius'))||28,key=side+'|'+R;if(built===key)return;built=key;
- host.classList.toggle('sl',side==='left');
- host.querySelectorAll('.lil').forEach(x=>x.remove());const first=host.querySelector('.em'),m=side==='left'?-1:1;
- SET.forEach((c,i)=>{const d=document.createElement('div');d.className='lil';
-  d.style.cssText='--o:'+c.o+';--cy:'+drop(c.o,R).toFixed(1)+'px;--w:'+c.w+';--tilt:'+c.t*m+'deg;--i:'+(2-i)*.6+';--amp:'+(c.w>120?2:4)+';--sd:'+rr(5.4,8).toFixed(1)+'s;--dl:-'+rr(0,8).toFixed(1)+'s';
-  d.innerHTML=lily(101+i*37+21);host.insertBefore(d,first)})}
-/* drifting embers (the "fire flower"), rising from the same corner */
-for(let i=0;i<6;i++){const e=document.createElement('i');e.className='em';
- e.style.cssText='--o:'+(8+i*10+rr(-3,3)).toFixed(1)+';--ex:'+rr(-18,18).toFixed(0)+'px;--ed:'+rr(3.6,6.4).toFixed(1)+'s;--edl:-'+rr(0,6).toFixed(1)+'s';host.append(e)}
-/* the lilies lean toward the mouse */
-let lt=0;
-addEventListener('pointermove',e=>{if(lt||!root.classList.contains('fx-on'))return;const x=e.clientX;
- lt=requestAnimationFrame(()=>{lt=0;const r=root.getBoundingClientRect(),dx=(x-(r.left+r.width/2))/Math.max(240,innerWidth*.3);host.style.setProperty('--lean',Math.max(-1,Math.min(1,dx)).toFixed(2))})},{passive:true});
-document.documentElement.addEventListener('mouseleave',()=>host.style.setProperty('--lean','0'));
-window.FX={ensure};
-})();
-<\/script>
 <\script id="ux-script">
 
 (function(){
@@ -11765,12 +11768,7 @@ window.applyIsland=function(I){I=I||{};const rt=$('isl-root'),r=document.documen
  if(I.tint||I.ta!=null||clr)set('--isl-bg','rgb('+RGB(normHex(I.tint)||'#ffffff').join(' ')+'/'+((I.ta!=null?I.ta:clr?3:10)/100)+')');
  if(I.blur!=null||clr)set('--isl-blur',(I.blur!=null?I.blur:2)+'px');
  r.classList.toggle('isl-liquid',I.glass==='liquid');
- /* spider lilies: red like the reference unless you pick another color; the outline (the thin gaps between ribbons) is white on a dark flower and black on a light one */
- const on=I.fx==='lily'&&fxOK(),fc=I.fxc==='white'?'#ffffff':I.fxc==='black'?'#000000':(normHex(I.fxc)||'#c62d33');
- if(rt){rt.classList.toggle('fx-on',on);rt.classList.toggle('fx-noem',I.fxe==='off');rt.classList.toggle('fx-nolean',I.fxl==='off');rt.classList.toggle('fx-still',I.fxm==='off')}
- set('--fx-c',fc);set('--fx-o',normHex(I.fxo)||(LU(fc)>.55?'#000000':'#ffffff'));set('--fx-d',mix(fc,'#000000',LU(fc)>.55?.14:.2));
- if(I.fxs)set('--fx-s',I.fxs/100);set('--fx-t',{calm:1.6,lively:.62}[I.fxm]||1);
- if(on&&window.FX)window.FX.ensure(I.fxk);
+ if(rt)rt.classList.remove('fx-on');
  const dm=$('isl-dm');if(dm)dm.setAttribute('scale',I.glass==='liquid'?(I.ls||28):0)};
 applyIsland(appData.settings.isl);
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -11879,18 +11877,7 @@ function build(){const H=$('thwheel');H.textContent='';R=[];
  pick(g,'Heads-up',()=>S.isl.warn||'',v=>iSet('warn',v),P_WARN,{auto:'Default',fb:()=>'#ffd60a'});
  pick(g,'Overbreak',()=>S.isl.late||'',v=>iSet('late',v),P_LATE,{auto:'Default',fb:()=>'#ff453a'});
  pick(g,'Done',()=>S.isl.ok||'',v=>iSet('ok',v),P_OK,{auto:'Default',fb:()=>'#30d158'});
- g=grp(D,'Spider lilies');
- {
- seg(g,'Effect',[['','None'],['lily','Spider lilies']],()=>S.isl.fx||'',v=>iSet('fx',v));
- pick(g,'Flower',()=>({white:'#ffffff',black:'#000000'}[S.isl.fxc]||S.isl.fxc||'#c62d33'),v=>iSet('fxc',v),P_LILY,{fb:()=>'#c62d33'});
- pick(g,'Outline',()=>S.isl.fxo||'',v=>iSet('fxo',v),P_OUT,{auto:'Auto',fb:()=>'#ffffff'});
- seg(g,'Corner',[['','Right'],['left','Left']],()=>S.isl.fxk||'',v=>iSet('fxk',v));
- rng(g,'Size',60,160,5,()=>S.isl.fxs||100,v=>{S.isl.fxs=v},v=>v+'%');
- seg(g,'Motion',[['off','Off'],['calm','Calm'],['','Normal'],['lively','Lively']],()=>S.isl.fxm||'',v=>iSet('fxm',v));
- seg(g,'Embers',[['','On'],['off','Off']],()=>S.isl.fxe||'',v=>iSet('fxe',v));
- seg(g,'Follow mouse',[['','On'],['off','Off']],()=>S.isl.fxl||'',v=>iSet('fxl',v));
- }
- {const b=mk('button','btn out xs','Reset island');b.type='button';b.style.margin='8px 0 6px';b.onclick=()=>{S.isl={};go()};g.append(b)}
+  {const b=mk('button','btn out xs','Reset island');b.type='button';b.style.margin='8px 0 6px';b.onclick=()=>{S.isl={};go()};g.append(b)}
  show(0)}
 $('th-open').onclick=()=>{const s=appData.settings,t=s.theme,cl=document.documentElement.classList;prev=clone(t);prevI=clone(s.isl);
  let m=cl.contains('black')?'black':cl.contains('dark')?'dark':'light',pr=h2x(ACCENTS[s.accent]||257,60,52),lock={},ui={},tint=0,over={};
@@ -11909,21 +11896,49 @@ window.toggleCW=function(box,key){const par=box.parentElement;let p=par.querySel
 
 /* ---------- drag chapters up and down ---------- */
 const chs=$('chs');
-chs.addEventListener('click',e=>{if(e.target.closest('.cgrip')){e.stopPropagation();e.preventDefault()}},true);
+chs.addEventListener('click',e=>{if(e.target.closest('.cgrip')&&!e.target.closest('.fld-ic')){e.stopPropagation();e.preventDefault()}},true);
 function reorder(ids){const bid=appData.activeBookId,slots=[];appData.chapters.forEach((c,i)=>{if(c.bookId===bid)slots.push(i)});
  const map=new Map(appData.chapters.filter(c=>c.bookId===bid).map(c=>[c.id,c])),list=ids.map(i=>map.get(i)).filter(Boolean);
  if(list.length!==slots.length||slots.every((s,i)=>appData.chapters[s]===list[i])){renderChapters();return}
  slots.forEach((s,i)=>appData.chapters[s]=list[i]);persistLocal();renderChapters()}
-chs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cgrip');if(!g||e.button>0)return;const ch=g.closest('.chip-ch');if(!ch)return;e.preventDefault();
- const grab=e.clientY-ch.getBoundingClientRect().top;ch.classList.add('drag');chs.classList.add('dragging');g.setPointerCapture(e.pointerId);
- const place=y=>{const want=y-chs.getBoundingClientRect().top+chs.scrollTop-grab,ctr=want+ch.offsetHeight/2,
-   t=[...chs.querySelectorAll('.chip-ch')].filter(x=>x!==ch).find(x=>x.offsetTop+x.offsetHeight/2>ctr);
-  if(t){if(ch.nextElementSibling!==t)chs.insertBefore(ch,t)}else if(chs.lastElementChild!==ch)chs.append(ch);
-  ch.style.transform='translateY('+(want-ch.offsetTop)+'px)'};
- const mv=ev=>{const r=chs.getBoundingClientRect();if(ev.clientY<r.top+28)chs.scrollTop-=10;else if(ev.clientY>r.bottom-28)chs.scrollTop+=10;place(ev.clientY)};
+function dropItem(isF,id,t){const arr=isF?appData.folders:appData.chapters,it=arr.find(x=>x.id===id);if(!it)return;
+ let pid;if(t.into){pid=t.into;const f=fById(pid);if(f)f.open=true}else pid=t.pid||'';
+ if(isF)it.parentId=pid;else it.folderId=pid;
+ arr.splice(arr.indexOf(it),1);let at=arr.length;
+ if(!t.into&&!t.end&&t.rel&&t.tIsF===isF){const o=arr.find(x=>x.id===(t.rel.dataset.fid||t.rel.dataset.id));if(o)at=arr.indexOf(o)+(t.before?0:1)}
+ arr.splice(at,0,it);persistLocal();renderChapters()}
+chs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cgrip');if(!g||e.button>0)return;const row=g.closest('.chip-ch,.fld-row');if(!row)return;e.preventDefault();
+ const isF=row.classList.contains('fld-row'),id=isF?row.dataset.fid:row.dataset.id,item=isF?row.parentElement:row,x0=e.clientX,y0=e.clientY,s0=chs.scrollTop;let tgt=null,line=null;
+ item.classList.add('drag');chs.classList.add('dragging');item.style.pointerEvents='none';try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const hgt=fid=>1+Math.max(0,...appData.folders.filter(f=>f.parentId===fid).map(f=>hgt(f.id)));
+ const inside=fid=>{let f=fById(fid),n=0;while(f&&n++<30){if(f.id===id)return true;f=fById(f.parentId)}return false};
+ const okInto=pid=>!isF||(!inside(pid)&&fLevel(pid)+hgt(id)<=FLD_MAX);
+ const clear=()=>{chs.querySelectorAll('.drop-in').forEach(n=>n.classList.remove('drop-in'));if(line){line.remove();line=null}};
+ const aim=(x,y)=>{clear();tgt=null;const hit=document.elementFromPoint(x,y);if(!hit||(hit!==chs&&!chs.contains(hit)))return;
+  const t=hit.closest('.fld-row,.chip-ch');
+  if(!t||!chs.contains(t)){if(okInto('')){tgt={pid:'',end:true};line=el('div','drop-line');chs.append(line)}return}
+  const tr=t.getBoundingClientRect(),f=(y-tr.top)/tr.height,tIsF=t.classList.contains('fld-row');
+  if(tIsF&&f>.28&&f<.72){const fid=t.dataset.fid;if(okInto(fid)){tgt={into:fid};t.classList.add('drop-in')}return}
+  const before=f<=.5,pid=tIsF?((fById(t.dataset.fid)||{}).parentId||''):((appData.chapters.find(c=>c.id===t.dataset.id)||{}).folderId||'');
+  if(!okInto(pid))return;tgt={pid,rel:t,before,tIsF};line=el('div','drop-line');const blk=tIsF?t.parentElement:t;blk.parentElement.insertBefore(line,before?blk:blk.nextSibling)};
+ let moved=false;const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>4)moved=true;const r=chs.getBoundingClientRect();if(ev.clientY<r.top+28)chs.scrollTop-=10;else if(ev.clientY>r.bottom-28)chs.scrollTop+=10;
+  item.style.transform='translate('+(ev.clientX-x0)+'px,'+(ev.clientY-y0+(chs.scrollTop-s0))+'px)';aim(ev.clientX,ev.clientY)};
  const end=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',end);g.removeEventListener('pointercancel',end);
-  ch.classList.remove('drag');chs.classList.remove('dragging');ch.style.transform='';reorder([...chs.querySelectorAll('.chip-ch')].map(x=>x.dataset.id))};
- g.addEventListener('pointermove',mv);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);place(e.clientY)});
+  item.classList.remove('drag');chs.classList.remove('dragging');item.style.transform='';item.style.pointerEvents='';const t=tgt;clear();
+  if(!moved&&isF){row.click();return}/* just a click on the icon: open or close the folder */
+  if(!t){renderChapters();return}dropItem(isF,id,t)};
+ g.addEventListener('pointermove',mv);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)});
+/* ---------- sidebar: drag the edge to resize, collapse to a slim rail (this device only) ---------- */
+(function(){const K='ataraxia_side',root=document.documentElement;let st={w:232,c:false};try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},clampW=v=>Math.min(480,Math.max(160,Math.round(+v||232)));
+ const paint=()=>{root.style.setProperty('--sidew',clampW(st.w)+'px');document.body.classList.toggle('side-c',!!st.c);const b=$('side-col');if(b){b.setAttribute('aria-expanded',String(!st.c));b.title=st.c?'Expand sidebar (Ctrl+B)':'Collapse sidebar (Ctrl+B)'}};
+ const tog=()=>{st.c=!st.c;save();paint()};paint();
+ const b=$('side-col'),rz=$('side-rz');if(b)b.onclick=tog;
+ if(rz){rz.addEventListener('pointerdown',e=>{e.preventDefault();try{rz.setPointerCapture(e.pointerId)}catch(_){}rz.classList.add('on');const x0=e.clientX,w0=rz.parentElement.getBoundingClientRect().width;
+  const mv=ev=>{st.w=clampW(w0+ev.clientX-x0);paint()},up=()=>{rz.classList.remove('on');rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);save()};
+  rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)});rz.ondblclick=()=>{st.w=232;save();paint()}}
+ addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key).toLowerCase()!=='b')return;const a=document.activeElement||{};
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||!root.classList.contains('unlocked'))return;e.preventDefault();tog()})})();
 
 /* ---------- workspace horizontal scrollbar ---------- */
 /* Reveal the bare zoom controls on interaction, then fade them out when idle. */
@@ -11989,6 +12004,13 @@ box.addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='
 })();
 <\/script>
 <\script id="settings-acc-script">
+
+(function(){const K='ataraxia_isl_disp',R=document.documentElement;
+ const get=()=>{try{const v=localStorage.getItem(K);return v==='mini'||v==='hidden'?v:'full'}catch(e){return'full'}};
+ const paint=()=>{const v=get();if(v==='full')R.removeAttribute('data-isld');else R.setAttribute('data-isld',v);document.querySelectorAll('#isl-disp button').forEach(b=>{const on=b.dataset.v===v;b.className='btn '+(on?'tone':'out');b.setAttribute('aria-pressed',String(on))})};
+ const set=v=>{try{localStorage.setItem(K,v)}catch(e){}paint();showToast({full:'Island shown.',mini:'Island is a clock circle.',hidden:'Island hidden. It keeps running. Press Alt+I to bring it back.'}[v])};
+ document.querySelectorAll('#isl-disp button').forEach(b=>b.onclick=()=>set(b.dataset.v));paint();
+ addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.code==='KeyI'&&R.classList.contains('unlocked')){e.preventDefault();const v=get();set(v==='full'?'mini':v==='mini'?'hidden':'full')}})})();
 /* Settings sections remember whether you left them open (this device only) */
 (function(){const K='ataraxia_set_open';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
 document.querySelectorAll('#settings-modal details.acc').forEach(d=>{const k=d.dataset.k;if(k in m)d.open=!!m[k];
@@ -12042,6 +12064,7 @@ let pend=false,on=false,sel='',chapF='',res=null,re=null,tm=0,ft=0,cur=-1;
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),ready=()=>typeof appData!=='undefined'&&appData&&Array.isArray(appData.pages);
 const locked=()=>{const l=$('lock');if(!l)return false;const c=getComputedStyle(l);return c.visibility!=='hidden'&&c.opacity!=='0'};
 const tag=t=>{const s=el('span','tg');s.textContent=t;return s};
+const fpath=c=>{const o=[];let f=c&&(appData.folders||[]).find(x=>x.id===c.folderId),n=0;while(f&&n++<30){o.unshift(f.name);f=(appData.folders||[]).find(x=>x.id===f.parentId)}return o.join(' \u203a ')};/* folders a chapter sits in */
 function flip(change){/* the island slides between its corner and the centre instead of jumping */
  const a=root.getBoundingClientRect();change();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const b=root.getBoundingClientRect(),s=root.style;s.transition='none';s.translate=(a.left-b.left)+'px '+(a.top-b.top)+'px';void root.offsetWidth;
@@ -12050,6 +12073,7 @@ function open(){const M=window.SmartScheduleManager;if(on||locked()||!ready()||(
  if(M&&M.open==='panel'){M.open='';M.evaluate()}
  window.TeamChat?.close();window.Mail?.close();flip(()=>{root.classList.add('srch');scrim.classList.add('on')});sel='';chapF='';q.value='';sr.classList.remove('on');q.focus({preventScroll:true})}
 window.openSearch=open;/* the magnifier next to Workspace */
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='k'&&!locked()){e.preventDefault();open()}});/* Ctrl+K opens the same search */
 function close(){if(!on)return;on=false;clearTimeout(tm);q.blur();
  flip(()=>{root.classList.remove('srch');scrim.classList.remove('on');sr.classList.remove('on')});
  setTimeout(()=>{if(!on){q.value='';res=null}},800)}
@@ -12073,7 +12097,7 @@ function search(raw){
   if(n&&o+n<words.length&&n>=best&&cw.every((w,i)=>w===words[o+i])){if(n>best){best=n;sc=new Set()}sc.add(c.id)}})};
  if(bsc){scan(off,bsc);if(!sc){off=0;scan(0,null)}}else scan(0,null);
  if(sc){rest=[...new Set(words.slice(off+best))].sort((a,b)=>b.length-a.length);rre=new RegExp(rest.map(rx).join('|'),'gi')}
- allCh.forEach(c=>{const g=gOf(c);if(!g)return;if(!distinct(c.name,toks))return;const ts=distinct(c.name+' '+g.name,toks);/* chapter names that match */
+ allCh.forEach(c=>{const g=gOf(c);if(!g)return;if(!distinct(c.name+' '+fpath(c),toks))return;const ts=distinct(c.name+' '+fpath(c)+' '+g.name,toks);/* chapter names (and the folders they are in) that match */
   g.hits.push(sc&&sc.has(c.id)?{ch:c,ts:99,cs:0,k:1,lv:3,sc:1,o:3,r:re}:{ch:c,ts,cs:0,k:1,lv:3,r:re})});
  (appData.containers||[]).forEach(k=>{const c=chOf(k.chapterId),g=c&&gOf(c);if(!g)return;/* board names */
   const s=sc&&sc.has(c.id),t0=distinct(k.name,s?rest:toks),ts=s?t0:distinct(k.name+' '+c.name+' '+g.name,toks);if(t0)g.hits.push({b:k,ch:c,ts,cs:0,k:1,lv:2,sc:s?1:0,o:1,r:s?rre:re})});
@@ -12099,8 +12123,8 @@ function search(raw){
  return all}
 function card(h){const d=el('div','isl-hit'),w=el('div','w'),t=el('div','t');d.tabIndex=0;d.setAttribute('role','button');
  if(h.b){w.textContent=h.ch.name;t.append(mk(h.b.name,h.r),tag('Board'))}
- else if(h.p){w.textContent=[h.ch.name,h.board].filter(Boolean).join(' › ');t.append(mk(h.title||'Untitled',h.r));if(h.to)t.append(tag('Page'));if(h.vn)t.append(tag('Variant'))}
- else{w.textContent=h.ch.description||'';t.append(mk(h.ch.name,h.r),tag('Chapter name'))}
+ else if(h.p){w.textContent=[fpath(h.ch),h.ch.name,h.board].filter(Boolean).join(' › ');t.append(mk(h.title||'Untitled',h.r));if(h.to)t.append(tag('Page'));if(h.vn)t.append(tag('Variant'))}
+ else{w.textContent=[fpath(h.ch),h.ch.description||''].filter(Boolean).join(' · ');t.append(mk(h.ch.name,h.r),tag('Chapter name'))}
  d.append(w,t);const ml=h.body&&h.body.indexOf('\n')>=0;
  (h.co||[]).slice(0,10).forEach(o=>{const pre=h.body.slice(0,o.i),wc=pre.split(/\s+/).filter(Boolean).length,s=Math.max(0,o.i-42),e=Math.min(h.body.length,o.i+o.n+70);
   const txt=(s?'…':'')+h.body.slice(s,e).replace(/\s+/g,' ')+(e<h.body.length?'…':''),r=el('div','isl-oc'),lb=el('em'),sp=el('span');
@@ -12162,7 +12186,7 @@ function focusFirstVar(n){/* highlights the first variable to fill in (its place
 function go(h){const c=h.ch,cp=cpNext&&!isDoc(c.id);cpNext=false;/* never for Documentation (Notations / What if) pages */
  if(isDoc(c.id))openDocChapter(c.id);
  else{if(appData.activeBookId!==c.bookId)selectBook(c.bookId);
-  if(appData.activeChapterId!==c.id){appData.activeChapterId=c.id;persistView();renderChapters();renderHero();renderPages()}}
+  const rv=revealChapter(c.id);if(appData.activeChapterId!==c.id){appData.activeChapterId=c.id;persistView();renderChapters();renderHero();renderPages()}else if(rv)renderChapters()}
  if(h.p){const p=h.p;if(h.vn&&(p.activeVariant||0)!==h.vi){switchPageVariant(p,h.vi);}setTimeout(()=>{flash(p.id);const n=$('wsc').querySelector('.card[data-pid="'+p.id+'"]');if(p.content&&scanVars(p.content).length){if(n){const vs=cp?[...n.querySelectorAll('.var[contenteditable]')].filter(x=>!(x.dataset.optdef&&!x.classList.contains('filled'))):[];
       if(vs.length){n._chain=true;vs[0].focus({preventScroll:true})}else if(cp)copyHit(p,n);else focusFirstVar(n)}}else if(cp)copyHit(p,n)},100)}else if(h.b)setTimeout(()=>flash(h.b.id,'cid'),100)
  close()}
