@@ -1249,7 +1249,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
 <div class="ov" id="page-modal"><div class="modal">
  <div class="mh"><span id="page-modal-title">Edit Page</span></div>
  <div class="mb"><input type="hidden" id="page-id-input"><input type="hidden" id="page-container-input">
-  
+
 
   <details class="sec acc" id="page-img-sec"><summary><span class="acc-t">Page image<small>optional</small></span></summary><div class="acc-b"><div class="pi">
    <div class="pi-row">
@@ -3355,7 +3355,7 @@ function ckBlocked(card,p){const L=pageChecks(p)||[],d=L.filter(x=>x.d).length;s
 function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCard(p);if(p.isWidget&&p.widgetType==='csat')sumRoll(true);const card=el('div','card fi'),h=el('div','ch'),a=el('div','ca');card.dataset.pid=p.id;card.tabIndex=0;card.setAttribute('aria-label',p.title||'Page');
  const gr=el('span','grip',ic('grip'));gr.tabIndex=0;gr.setAttribute('role','button');gr.title='Drag anywhere on the card to move it. Alt + arrows resize.';gr.setAttribute('aria-label','Move page '+p.title);
  gr.addEventListener('keydown',e=>gripKey(e,p.id));
- 
+
  let titleEl;
  if (p.variants && p.variants.length > 0) {
   const av=Number.isInteger(p.activeVariant)&&p.activeVariant>=0&&p.activeVariant<p.variants.length?p.activeVariant:0;p.activeVariant=av;
@@ -3369,7 +3369,7 @@ function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCar
    if (p.variants.length === 2) {
     switchPageVariant(p,1-av);
    } else {
-    e.stopPropagation(); 
+    e.stopPropagation();
     const m = $('menu-var-'+p.id);
     m.style.left = Math.max(8, e.clientX - 10) + 'px';
     m.style.top = (e.clientY + 15) + 'px';
@@ -3414,7 +3414,7 @@ function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCar
     a.append(cp);if(UIP.dots())a.append(dd);{const sk=(p.variants&&p.variants.length?(p.variants[p.activeVariant||0]||{}).key:p.key)||'';if(sk){const kb=el('span','kb');kb.textContent=sk.split('+').join(' + ');kb.title='Press this anywhere to copy this '+(p.variants&&p.variants.length?'variant':'page');a.prepend(kb)}}
     h.append(gr,titleEl,a);
  }
- 
+
  const c=el('div','cc');
  if (p.isWidget) { renderWidgetUI(c, p); } else { buildSpiel(c, p); window.PageImages?.mount(c,p); }
  if(!p.isWidget){/* double-click: a page with no variables is copied; otherwise it starts a fill-in chain at the first variable (Enter moves on, Enter on the last one copies) */
@@ -4208,7 +4208,7 @@ function chatEl(chat,idx){
  const res=el('div','chat-res');res.hidden=true;
  const body=el('div','chat-body'),ui=chatUI[chat.id]||(chatUI[chat.id]={sel:0,list:[]});
  const paintBody=()=>{body.innerHTML='';
-  if(!chat.pages.length){const em=el('div','chat-empty');em.textContent='Input customer name then pick a template.';body.append(em);return}
+  if(!chat.pages.length){const em=el('div','chat-empty');em.textContent='';body.append(em);return}
   chat.pages.forEach(p=>body.append(chatCard(chat,p,root)))};
  root._body=paintBody;
  const paintRes=()=>{const q=si.value;res.innerHTML='';if(!q.trim()){res.hidden=true;ui.list=[];return}
@@ -4297,8 +4297,8 @@ function onVarInput(v,e){const k=v.dataset.k;
   if(t!==want){const keep=t.slice(0,off==null?t.length:off).replace(/[^\d.,]/g,'').length;v.textContent=want;setCaret(v,1+Math.min(keep,n.length))}}
  else if(k==='fmt'){
   const off=caretOff(v);
-  const pattern = v.dataset.ph.slice(1, -1); 
-  let raw = t.replace(/\D/g, ''); 
+  const pattern = v.dataset.ph.slice(1, -1);
+  let raw = t.replace(/\D/g, '');
   let want = '';
   let rIdx = 0;
   for(let i=0; i<pattern.length; i++) {
@@ -4829,7 +4829,7 @@ function chatEl(chat,idx){
  var res=el('div','chat-res');res.hidden=true;
  var body=el('div','chat-body'),ui=chatUI[chat.id]||(chatUI[chat.id]={sel:0,list:[]});
  var paintBody=function(){body.innerHTML='';
-  if(!chat.pages.length){var em=el('div','chat-empty');em.textContent='Input customer name then pick a template.';body.append(em);return}
+  if(!chat.pages.length){var em=el('div','chat-empty');em.textContent='';body.append(em);return}
   chat.pages.forEach(function(p){body.append(chatCard(chat,p,root))})};
  root._body=paintBody;
  var paintRes=function(){var q=si.value;res.innerHTML='';if(!q.trim()){res.hidden=true;ui.list=[];return}
@@ -6103,7 +6103,7 @@ async function saveLocal(){
  if(p1!==p2){toast("The file passwords don't match.");return}
  if(typeof flushLocal==='function')flushLocal();
  const store={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ataraxia_[a-z0-9_]{1,60}$/.test(k)&&!SKIP.has(k))store[k]=localStorage.getItem(k)}
- 
+
  try{if(window.showSaveFilePicker){const db=await dataDB();if(!dataHandle)dataHandle=await new Promise(ok=>{const q=db.transaction('files').objectStore('files').get('userdata');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)});if(dataHandle&&await dataHandle.queryPermission({mode:'readwrite'})!=='granted'&&await dataHandle.requestPermission({mode:'readwrite'})!=='granted')return;if(!dataHandle){dataHandle=await showSaveFilePicker({suggestedName:'Ataraxia_userdata.txt',types:[{description:'User data',accept:{'text/plain':['.txt']}}]});db.transaction('files','readwrite').objectStore('files').put(dataHandle,'userdata')}db.close()}const user=(localStorage.getItem('ataraxia_last')||'user').slice(0,40),salt=b64(rnd(16)),fsalt=b64(rnd(16)),iv=rnd(12);
   const auth={u:user,s:salt,i:ITER,v:await verif(p1,salt)};
   const payload={v:1,saved:Date.now(),user,auth,appData,store};
@@ -6347,6 +6347,21 @@ html[data-wbink]{--wb0-txt:var(--wb-ink);--wb0-mut:color-mix(in srgb,var(--wb-in
 html[data-wbink] :is(header,.side,.ph,.hero,.wb-pill,.pt-sub,.ph-search,.cbox.wb-bg .card){--txt:var(--wb-ink)!important;--mut:color-mix(in srgb,var(--wb-ink) 70%,transparent)!important;color:var(--wb-ink)!important}
 html[data-wbink] .side .chip-ch:not(.on),html[data-wbink] header .tab:not(.on){color:var(--wb-ink)}
 /* lock screen: the app background picture, blurred */
+/* transparent / frosted boards, pages and Documentation chat pages (Settings > Backgrounds). --gl-a = how much of the color stays in Frosted */
+html[data-glb=frost] .cbox:not(.wb-bg){background:color-mix(in srgb,var(--cbg,var(--surf)) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glb=clear] .cbox:not(.wb-bg){background:transparent;box-shadow:none}
+html[data-glp=frost] .card:not(.imgw):not(.has-ck):not(.ph-drag),html[data-glp=frost] .card.has-ck .ck-front{background:color-mix(in srgb,var(--card) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glp=clear] .card:not(.imgw):not(.has-ck):not(.ph-drag),html[data-glp=clear] .card.has-ck .ck-front{background:transparent;box-shadow:none}
+html[data-glc=frost] .cp:not(.has-ck),html[data-glc=frost] .cp .ck-front{background:color-mix(in srgb,var(--card) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glc=clear] .cp:not(.has-ck),html[data-glc=clear] .cp .ck-front{background:transparent;box-shadow:none}
+/* the Documentation chat columns themselves (panel, header band, search boxes) */
+html[data-glc=frost] .chat{background:color-mix(in srgb,var(--surf) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glc=frost] .chat-h{background:color-mix(in srgb,var(--pc) var(--gl-a,55%),transparent)}
+html[data-glc=clear] .chat{background:transparent}
+html[data-glc=clear] .chat-h{background:transparent;border-bottom:1px solid var(--line)}
+html[data-glc] .chat-s input,html[data-glc] .chat .chat-meta input,html[data-glc] .chat-res{background:color-mix(in srgb,var(--card) 55%,transparent)}
+.ck-back{transition:opacity .2s}
+html[data-glp] .card.has-ck:not(.ck-open) .ck-back,html[data-glc] .cp.has-ck:not(.ck-open) .ck-back{opacity:0}
 #lock:has(#lk-wall){background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.34))}
 #lk-wall{position:absolute;inset:-60px;z-index:-1;pointer-events:none;background-size:cover;background-position:center;filter:blur(var(--lk-wall-blur,26px)) brightness(.78) saturate(1.2)}
 
@@ -6441,6 +6456,7 @@ function decorate(){const b=S().bg||(S().bg={});if(S().texture&&!b.app){b.app=S(
  const R=document.documentElement,ps=S().panelStyle||'frost',boards=(appData.containers||[]).some(c=>c.wbg&&bgStyle(c.wbg));
  R.style.setProperty('--wb-bl',px+'px');R.style.setProperty('--wb-bl-e',Math.max(10,px)+'px');
  {const tc=A&&/^#[0-9a-f]{6}$/i.test(A.textColor||'')?A.textColor:'';if(tc)R.style.setProperty('--wb-ink',tc);else R.style.removeProperty('--wb-ink');R.toggleAttribute('data-wbink',!!tc)}
+ {const g=S().glass||{};['b','p','c'].forEach(k=>{if(g[k]==='frost'||g[k]==='clear')R.setAttribute('data-gl'+k,g[k]);else R.removeAttribute('data-gl'+k)});R.style.setProperty('--gl-a',Math.min(90,Math.max(10,+g.amt||55))+'%')}
  {const lk=document.getElementById('lock');if(lk){let w=document.getElementById('lk-wall');const img=A&&A.type==='image'&&A.image?A.image:'';if(img){if(!w){w=document.createElement('div');w.id='lk-wall';lk.prepend(w)}if(w._src!==img){w._src=img;w.style.backgroundImage='url("'+img+'")'}w.style.display=''}else if(w)w.remove()}}
  R.toggleAttribute('data-wba',on);if(ps!=='off'&&(on||boards||ownT||ownS))R.setAttribute('data-wbp',ps);else R.removeAttribute('data-wbp');
  fitWs()}
@@ -6491,6 +6507,12 @@ function acc(key,title,sub){const d=mk('details','sec acc');d.dataset.k=key;d.in
  const paintPs=()=>[...ps.children].forEach(x=>{const on=x.dataset.v===(S().panelStyle||'frost');x.className='btn '+(on?'tone':'out');x.setAttribute('aria-pressed',String(on))});
  [['frost','Frosted'],['blur','Blur'],['solid','Solid'],['off','Plain']].forEach(([k,l])=>{const x=mk('button','btn out',l);x.type='button';x.dataset.v=k;x.onclick=()=>{S().panelStyle=k;SAVE();decorate();paintPs()};ps.append(x)});paintPs();
  pw.append(mk('span','','Pill style over a background'),ps,mk('span','','The window bar (it runs on into the options bar), search circle, Documentation bar, page header and board headers turn into pills. Frosted and Blur see through to the background, Solid uses your theme color like the docked island, Plain keeps the normal look.'));b1.append(pw);
+ {const gl=()=>S().glass||(S().glass={}),gw=mk('div','wb-f');
+  const glRow=(label,key)=>{const r=mk('div','wb-row between'),sg=mk('div','seg');r.append(mk('span','',label));
+   const paint=()=>[...sg.children].forEach(x=>{const on=x.dataset.v===(gl()[key]||'off');x.className='btn '+(on?'tone':'out');x.setAttribute('aria-pressed',String(on))});
+   [['off','Normal'],['frost','Frosted'],['clear','Clear']].forEach(([k,l])=>{const x=mk('button','btn out',l);x.type='button';x.dataset.v=k;x.onclick=()=>{gl()[key]=k;SAVE();decorate();paint()};sg.append(x)});paint();r.append(sg);return r};
+  const am=input('range',gl().amt==null?55:gl().amt);am.min=10;am.max=90;am.setAttribute('aria-label','Frosted fill');am.oninput=()=>{gl().amt=+am.value;SAVE();decorate()};
+  gw.append(mk('span','','Transparent or frosted boards, pages and chats'),glRow('Boards','b'),glRow('Pages and widgets','p'),glRow('Documentation chat pages','c'),lab('Frosted fill (lower = more see-through)',am),mk('span','','Frosted keeps a tinted, blurred glass look (it uses the blur strength above). Clear removes the fill and keeps only the border. A board with its own background picture or color keeps it.'));b1.append(gw)}
  const[d2,b2]=acc('wbalarm','Alarm sound','Break alarm and timer sound');
  const sound=soundSelect(S().breakSound,v=>{S().breakSound=v;SAVE()}),vol=input('range',(S().alarmVolume??.6)*100);vol.min=0;vol.max=100;vol.setAttribute('aria-label','Alarm volume');vol.oninput=()=>{S().alarmVolume=+vol.value/100;SAVE()};
  const r=mk('div','wb-row');r.append(B('Preview',()=>WorkbookSounds.play(S().breakSound||0),{icon:'play',cls:'sm'}),B('Stop',()=>WorkbookSounds.stop(),{icon:'stop',cls:'sm'}));b2.append(lab('Sound',sound),lab('Volume',vol),r);
@@ -6657,7 +6679,7 @@ function cellView(td){document.querySelectorAll('.wb-view').forEach(n=>n.remove(
   let d=null;hd.onpointerdown=e=>{if(e.target.closest('button'))return;const q=pop.getBoundingClientRect();d={x:e.clientX-q.left,y:e.clientY-q.top};hd.setPointerCapture(e.pointerId)};hd.onpointermove=e=>{if(d){pop.style.left=Math.max(0,e.clientX-d.x)+'px';pop.style.top=Math.max(0,e.clientY-d.y)+'px'}};hd.onpointerup=()=>{d=null};
   pop.addEventListener('keydown',e=>{if(e.key==='Escape')pop.remove()});ta.focus()}
 function skeleton(){panel.replaceChildren();const x=cur(),top=mk('div','wbx-top'),chips=mk('div','wbx-chips');top.append(chips);if(x&&!books.has(x.id))top.append(B('',async()=>{if(await ensure(x,true))skeleton();else choose(x)},{icon:'refresh',cls:'sm',title:'Reconnect '+x.name+' (the browser asks for permission again after a restart)'}));top.append(B('Link Excel files',()=>choose(),{icon:'link',cls:'sm pri'}));panel.append(top);skeletonChips();sc=null;G=null;
- if(!x){panel.append(mk('p','wbx-empty','Link an .xlsx file to view it here. Linked files are remembered in this browser, which may ask for permission again after a restart.'));return}
+ if(!x){panel.append(mk('p','wbx-empty',''));return}
  if(!books.has(x.id)){fitPanel(panel);return}
  const bar=mk('div','wbx-bar'),sb=mk('label','wbx-search'),qi=mk('input');qi.type='search';qi.placeholder='Search this workbook';qi.value=query;qi.setAttribute('aria-label','Search in workbook');cnt=mk('small');sb.insertAdjacentHTML('afterbegin',ic.search);sb.firstChild.style.cssText='width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:2';sb.append(qi,cnt);
  let t=0;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{query=qi.value;runSearch(true)},160)};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}};
@@ -6714,7 +6736,7 @@ function tchips(){const c=tpanel.querySelector('.wbx-chips');if(!c)return;c.repl
 function tskeleton(){tpanel.replaceChildren();const x=tcur(),top=mk('div','wbx-top'),chips=mk('div','wbx-chips');top.append(chips);
  if(x&&!tbook.has(x.id))top.append(B('',async()=>{if(await tensure(x,true))tskeleton();else tchoose(x)},{icon:'refresh',cls:'sm',title:'Reconnect '+x.name+' (the browser asks for permission again after a restart)'}));
  top.append(B('Open TXT files',()=>tchoose(),{icon:'link',cls:'sm pri'}));tpanel.append(top);tchips();tTa=null;tStat=null;
- if(!x){tpanel.append(mk('p','wbx-empty','Open one or more text files to read them here. Right-click a file above to remove it.'));fitPanel(tpanel);return}
+ if(!x){tpanel.append(mk('p','wbx-empty',''));fitPanel(tpanel);return}
  if(!tbook.has(x.id)){fitPanel(tpanel);return}
  const bar=mk('div','wbx-bar wbt-bar'),sb=mk('label','wbx-search'),qi=mk('input');qi.type='search';qi.placeholder='Search this file';qi.value=tQuery;qi.setAttribute('aria-label','Search in file');tCnt=mk('small');sb.insertAdjacentHTML('afterbegin',ic.search);sb.firstChild.style.cssText='width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:2';sb.append(qi,tCnt);
  const ta=mk('textarea','wbt-area');tTa=ta;ta.value=tbook.get(x.id);ta.readOnly=!tEdit;ta.spellcheck=false;ta.style.fontSize=(13*(x.zoom||100)/100)+'px';ta.setAttribute('aria-label',x.name);
@@ -7978,7 +8000,7 @@ html.lite .isl-plus,html.flat-isl .isl-plus{-webkit-backdrop-filter:none;backdro
 <div class="ov" id="page-modal"><div class="modal">
  <div class="mh"><span id="page-modal-title">Edit Page</span></div>
  <div class="mb"><input type="hidden" id="page-id-input"><input type="hidden" id="page-container-input">
-  
+
 
   <details class="sec acc" id="page-img-sec"><summary><span class="acc-t">Page image<small>optional</small></span></summary><div class="acc-b"><div class="pi">
    <div class="pi-row">
@@ -8704,7 +8726,7 @@ window.SmartScheduleManager = {
     return this.state;
   },
   saveState(quiet) { /* quiet = housekeeping only: written here, not stamped and not sent to the other devices */
-    if (!quiet) { this.state.t = Date.now(); this.legacy = false; } 
+    if (!quiet) { this.state.t = Date.now(); this.legacy = false; }
     try { localStorage.setItem('ataraxia_break_state', JSON.stringify(this.state)); } catch (e) {}
   },
   /* alarm bookkeeping: which alarms already rang or were acknowledged. Kept on this device, so a reload never repeats one */
@@ -10000,7 +10022,7 @@ function ckBlocked(card,p){const L=pageChecks(p)||[],d=L.filter(x=>x.d).length;s
 function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCard(p);if(p.isWidget&&p.widgetType==='csat')sumRoll(true);const card=el('div','card fi'),h=el('div','ch'),a=el('div','ca');card.dataset.pid=p.id;card.tabIndex=0;card.setAttribute('aria-label',p.title||'Page');
  const gr=el('span','grip',ic('grip'));gr.tabIndex=0;gr.setAttribute('role','button');gr.title='Drag anywhere on the card to move it. Alt + arrows resize.';gr.setAttribute('aria-label','Move page '+p.title);
  gr.addEventListener('keydown',e=>gripKey(e,p.id));
- 
+
  let titleEl;
  if (p.variants && p.variants.length > 0) {
   const av=Number.isInteger(p.activeVariant)&&p.activeVariant>=0&&p.activeVariant<p.variants.length?p.activeVariant:0;p.activeVariant=av;
@@ -10014,7 +10036,7 @@ function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCar
    if (p.variants.length === 2) {
     switchPageVariant(p,1-av);
    } else {
-    e.stopPropagation(); 
+    e.stopPropagation();
     const m = $('menu-var-'+p.id);
     m.style.left = Math.max(8, e.clientX - 10) + 'px';
     m.style.top = (e.clientY + 15) + 'px';
@@ -10059,7 +10081,7 @@ function buildCard(p){if(p.isWidget&&p.widgetType==='image')return buildImageCar
     a.append(cp);if(UIP.dots())a.append(dd);{const sk=(p.variants&&p.variants.length?(p.variants[p.activeVariant||0]||{}).key:p.key)||'';if(sk){const kb=el('span','kb');kb.textContent=sk.split('+').join(' + ');kb.title='Press this anywhere to copy this '+(p.variants&&p.variants.length?'variant':'page');a.prepend(kb)}}
     h.append(gr,titleEl,a);
  }
- 
+
  const c=el('div','cc');
  if (p.isWidget) { renderWidgetUI(c, p); } else { buildSpiel(c, p); window.PageImages?.mount(c,p); }
  if(!p.isWidget){/* double-click: a page with no variables is copied; otherwise it starts a fill-in chain at the first variable (Enter moves on, Enter on the last one copies) */
@@ -10853,7 +10875,7 @@ function chatEl(chat,idx){
  const res=el('div','chat-res');res.hidden=true;
  const body=el('div','chat-body'),ui=chatUI[chat.id]||(chatUI[chat.id]={sel:0,list:[]});
  const paintBody=()=>{body.innerHTML='';
-  if(!chat.pages.length){const em=el('div','chat-empty');em.textContent='Input customer name then pick a template.';body.append(em);return}
+  if(!chat.pages.length){const em=el('div','chat-empty');em.textContent='';body.append(em);return}
   chat.pages.forEach(p=>body.append(chatCard(chat,p,root)))};
  root._body=paintBody;
  const paintRes=()=>{const q=si.value;res.innerHTML='';if(!q.trim()){res.hidden=true;ui.list=[];return}
@@ -10942,8 +10964,8 @@ function onVarInput(v,e){const k=v.dataset.k;
   if(t!==want){const keep=t.slice(0,off==null?t.length:off).replace(/[^\d.,]/g,'').length;v.textContent=want;setCaret(v,1+Math.min(keep,n.length))}}
  else if(k==='fmt'){
   const off=caretOff(v);
-  const pattern = v.dataset.ph.slice(1, -1); 
-  let raw = t.replace(/\D/g, ''); 
+  const pattern = v.dataset.ph.slice(1, -1);
+  let raw = t.replace(/\D/g, '');
   let want = '';
   let rIdx = 0;
   for(let i=0; i<pattern.length; i++) {
@@ -11470,7 +11492,7 @@ function chatEl(chat,idx){
  var res=el('div','chat-res');res.hidden=true;
  var body=el('div','chat-body'),ui=chatUI[chat.id]||(chatUI[chat.id]={sel:0,list:[]});
  var paintBody=function(){body.innerHTML='';
-  if(!chat.pages.length){var em=el('div','chat-empty');em.textContent='Input customer name then pick a template.';body.append(em);return}
+  if(!chat.pages.length){var em=el('div','chat-empty');em.textContent='';body.append(em);return}
   chat.pages.forEach(function(p){body.append(chatCard(chat,p,root))})};
  root._body=paintBody;
  var paintRes=function(){var q=si.value;res.innerHTML='';if(!q.trim()){res.hidden=true;ui.list=[];return}
@@ -12945,6 +12967,21 @@ html[data-wbink]{--wb0-txt:var(--wb-ink);--wb0-mut:color-mix(in srgb,var(--wb-in
 html[data-wbink] :is(header,.side,.ph,.hero,.wb-pill,.pt-sub,.ph-search,.cbox.wb-bg .card){--txt:var(--wb-ink)!important;--mut:color-mix(in srgb,var(--wb-ink) 70%,transparent)!important;color:var(--wb-ink)!important}
 html[data-wbink] .side .chip-ch:not(.on),html[data-wbink] header .tab:not(.on){color:var(--wb-ink)}
 /* lock screen: the app background picture, blurred */
+/* transparent / frosted boards, pages and Documentation chat pages (Settings > Backgrounds). --gl-a = how much of the color stays in Frosted */
+html[data-glb=frost] .cbox:not(.wb-bg){background:color-mix(in srgb,var(--cbg,var(--surf)) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glb=clear] .cbox:not(.wb-bg){background:transparent;box-shadow:none}
+html[data-glp=frost] .card:not(.imgw):not(.has-ck):not(.ph-drag),html[data-glp=frost] .card.has-ck .ck-front{background:color-mix(in srgb,var(--card) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glp=clear] .card:not(.imgw):not(.has-ck):not(.ph-drag),html[data-glp=clear] .card.has-ck .ck-front{background:transparent;box-shadow:none}
+html[data-glc=frost] .cp:not(.has-ck),html[data-glc=frost] .cp .ck-front{background:color-mix(in srgb,var(--card) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glc=clear] .cp:not(.has-ck),html[data-glc=clear] .cp .ck-front{background:transparent;box-shadow:none}
+/* the Documentation chat columns themselves (panel, header band, search boxes) */
+html[data-glc=frost] .chat{background:color-mix(in srgb,var(--surf) var(--gl-a,55%),transparent);-webkit-backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5);backdrop-filter:blur(var(--wb-bl,14px)) saturate(1.5)}
+html[data-glc=frost] .chat-h{background:color-mix(in srgb,var(--pc) var(--gl-a,55%),transparent)}
+html[data-glc=clear] .chat{background:transparent}
+html[data-glc=clear] .chat-h{background:transparent;border-bottom:1px solid var(--line)}
+html[data-glc] .chat-s input,html[data-glc] .chat .chat-meta input,html[data-glc] .chat-res{background:color-mix(in srgb,var(--card) 55%,transparent)}
+.ck-back{transition:opacity .2s}
+html[data-glp] .card.has-ck:not(.ck-open) .ck-back,html[data-glc] .cp.has-ck:not(.ck-open) .ck-back{opacity:0}
 #lock:has(#lk-wall){background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.34))}
 #lk-wall{position:absolute;inset:-60px;z-index:-1;pointer-events:none;background-size:cover;background-position:center;filter:blur(var(--lk-wall-blur,26px)) brightness(.78) saturate(1.2)}
 
@@ -13039,6 +13076,7 @@ function decorate(){const b=S().bg||(S().bg={});if(S().texture&&!b.app){b.app=S(
  const R=document.documentElement,ps=S().panelStyle||'frost',boards=(appData.containers||[]).some(c=>c.wbg&&bgStyle(c.wbg));
  R.style.setProperty('--wb-bl',px+'px');R.style.setProperty('--wb-bl-e',Math.max(10,px)+'px');
  {const tc=A&&/^#[0-9a-f]{6}$/i.test(A.textColor||'')?A.textColor:'';if(tc)R.style.setProperty('--wb-ink',tc);else R.style.removeProperty('--wb-ink');R.toggleAttribute('data-wbink',!!tc)}
+ {const g=S().glass||{};['b','p','c'].forEach(k=>{if(g[k]==='frost'||g[k]==='clear')R.setAttribute('data-gl'+k,g[k]);else R.removeAttribute('data-gl'+k)});R.style.setProperty('--gl-a',Math.min(90,Math.max(10,+g.amt||55))+'%')}
  {const lk=document.getElementById('lock');if(lk){let w=document.getElementById('lk-wall');const img=A&&A.type==='image'&&A.image?A.image:'';if(img){if(!w){w=document.createElement('div');w.id='lk-wall';lk.prepend(w)}if(w._src!==img){w._src=img;w.style.backgroundImage='url("'+img+'")'}w.style.display=''}else if(w)w.remove()}}
  R.toggleAttribute('data-wba',on);if(ps!=='off'&&(on||boards||ownT||ownS))R.setAttribute('data-wbp',ps);else R.removeAttribute('data-wbp');
  fitWs()}
@@ -13089,6 +13127,12 @@ function acc(key,title,sub){const d=mk('details','sec acc');d.dataset.k=key;d.in
  const paintPs=()=>[...ps.children].forEach(x=>{const on=x.dataset.v===(S().panelStyle||'frost');x.className='btn '+(on?'tone':'out');x.setAttribute('aria-pressed',String(on))});
  [['frost','Frosted'],['blur','Blur'],['solid','Solid'],['off','Plain']].forEach(([k,l])=>{const x=mk('button','btn out',l);x.type='button';x.dataset.v=k;x.onclick=()=>{S().panelStyle=k;SAVE();decorate();paintPs()};ps.append(x)});paintPs();
  pw.append(mk('span','','Pill style over a background'),ps,mk('span','','The window bar (it runs on into the options bar), search circle, Documentation bar, page header and board headers turn into pills. Frosted and Blur see through to the background, Solid uses your theme color like the docked island, Plain keeps the normal look.'));b1.append(pw);
+ {const gl=()=>S().glass||(S().glass={}),gw=mk('div','wb-f');
+  const glRow=(label,key)=>{const r=mk('div','wb-row between'),sg=mk('div','seg');r.append(mk('span','',label));
+   const paint=()=>[...sg.children].forEach(x=>{const on=x.dataset.v===(gl()[key]||'off');x.className='btn '+(on?'tone':'out');x.setAttribute('aria-pressed',String(on))});
+   [['off','Normal'],['frost','Frosted'],['clear','Clear']].forEach(([k,l])=>{const x=mk('button','btn out',l);x.type='button';x.dataset.v=k;x.onclick=()=>{gl()[key]=k;SAVE();decorate();paint()};sg.append(x)});paint();r.append(sg);return r};
+  const am=input('range',gl().amt==null?55:gl().amt);am.min=10;am.max=90;am.setAttribute('aria-label','Frosted fill');am.oninput=()=>{gl().amt=+am.value;SAVE();decorate()};
+  gw.append(mk('span','','Transparent or frosted boards, pages and chats'),glRow('Boards','b'),glRow('Pages and widgets','p'),glRow('Documentation chat pages','c'),lab('Frosted fill (lower = more see-through)',am),mk('span','','Frosted keeps a tinted, blurred glass look (it uses the blur strength above). Clear removes the fill and keeps only the border. A board with its own background picture or color keeps it.'));b1.append(gw)}
  const[d2,b2]=acc('wbalarm','Alarm sound','Break alarm and timer sound');
  const sound=soundSelect(S().breakSound,v=>{S().breakSound=v;SAVE()}),vol=input('range',(S().alarmVolume??.6)*100);vol.min=0;vol.max=100;vol.setAttribute('aria-label','Alarm volume');vol.oninput=()=>{S().alarmVolume=+vol.value/100;SAVE()};
  const r=mk('div','wb-row');r.append(B('Preview',()=>WorkbookSounds.play(S().breakSound||0),{icon:'play',cls:'sm'}),B('Stop',()=>WorkbookSounds.stop(),{icon:'stop',cls:'sm'}));b2.append(lab('Sound',sound),lab('Volume',vol),r);
@@ -13255,7 +13299,7 @@ function cellView(td){document.querySelectorAll('.wb-view').forEach(n=>n.remove(
   let d=null;hd.onpointerdown=e=>{if(e.target.closest('button'))return;const q=pop.getBoundingClientRect();d={x:e.clientX-q.left,y:e.clientY-q.top};hd.setPointerCapture(e.pointerId)};hd.onpointermove=e=>{if(d){pop.style.left=Math.max(0,e.clientX-d.x)+'px';pop.style.top=Math.max(0,e.clientY-d.y)+'px'}};hd.onpointerup=()=>{d=null};
   pop.addEventListener('keydown',e=>{if(e.key==='Escape')pop.remove()});ta.focus()}
 function skeleton(){panel.replaceChildren();const x=cur(),top=mk('div','wbx-top'),chips=mk('div','wbx-chips');top.append(chips);if(x&&!books.has(x.id))top.append(B('',async()=>{if(await ensure(x,true))skeleton();else choose(x)},{icon:'refresh',cls:'sm',title:'Reconnect '+x.name+' (the browser asks for permission again after a restart)'}));top.append(B('Link Excel files',()=>choose(),{icon:'link',cls:'sm pri'}));panel.append(top);skeletonChips();sc=null;G=null;
- if(!x){panel.append(mk('p','wbx-empty','Link an .xlsx file to view it here. Linked files are remembered in this browser, which may ask for permission again after a restart.'));return}
+ if(!x){panel.append(mk('p','wbx-empty',''));return}
  if(!books.has(x.id)){fitPanel(panel);return}
  const bar=mk('div','wbx-bar'),sb=mk('label','wbx-search'),qi=mk('input');qi.type='search';qi.placeholder='Search this workbook';qi.value=query;qi.setAttribute('aria-label','Search in workbook');cnt=mk('small');sb.insertAdjacentHTML('afterbegin',ic.search);sb.firstChild.style.cssText='width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:2';sb.append(qi,cnt);
  let t=0;qi.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{query=qi.value;runSearch(true)},160)};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}};
@@ -13312,7 +13356,7 @@ function tchips(){const c=tpanel.querySelector('.wbx-chips');if(!c)return;c.repl
 function tskeleton(){tpanel.replaceChildren();const x=tcur(),top=mk('div','wbx-top'),chips=mk('div','wbx-chips');top.append(chips);
  if(x&&!tbook.has(x.id))top.append(B('',async()=>{if(await tensure(x,true))tskeleton();else tchoose(x)},{icon:'refresh',cls:'sm',title:'Reconnect '+x.name+' (the browser asks for permission again after a restart)'}));
  top.append(B('Open TXT files',()=>tchoose(),{icon:'link',cls:'sm pri'}));tpanel.append(top);tchips();tTa=null;tStat=null;
- if(!x){tpanel.append(mk('p','wbx-empty','Open one or more text files to read them here. Right-click a file above to remove it.'));fitPanel(tpanel);return}
+ if(!x){tpanel.append(mk('p','wbx-empty',''));fitPanel(tpanel);return}
  if(!tbook.has(x.id)){fitPanel(tpanel);return}
  const bar=mk('div','wbx-bar wbt-bar'),sb=mk('label','wbx-search'),qi=mk('input');qi.type='search';qi.placeholder='Search this file';qi.value=tQuery;qi.setAttribute('aria-label','Search in file');tCnt=mk('small');sb.insertAdjacentHTML('afterbegin',ic.search);sb.firstChild.style.cssText='width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:2';sb.append(qi,tCnt);
  const ta=mk('textarea','wbt-area');tTa=ta;ta.value=tbook.get(x.id);ta.readOnly=!tEdit;ta.spellcheck=false;ta.style.fontSize=(13*(x.zoom||100)/100)+'px';ta.setAttribute('aria-label',x.name);
