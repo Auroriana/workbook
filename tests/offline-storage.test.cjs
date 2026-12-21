@@ -160,6 +160,8 @@ test('built single-file index.html and local.html are clean, self-contained, and
   assert.ok(loc.includes('id="fs-save-as"'), 'local.html should include Save As folder button');
   assert.ok(idx.includes('id="bk-save-as"'), 'index.html should include Save As folder button');
   assert.ok(idx.includes('openCellMenu') && loc.includes('openCellMenu'), 'Both bundles should include Excel cell context menu');
+  assert.ok(idx.includes('openFilesPopup') && loc.includes('openFilesPopup'), 'Both bundles should include floating Excel/TXT file switcher');
+  assert.ok(idx.includes('id="doc-skip-open"') && loc.includes('id="doc-skip-open"'), 'Both bundles should include Documentation skip-opening-spiel toggle');
 
   // No 1.9MB embedded BASE_HTML_EDIT_HERE duplicate inside index.html
   assert.equal(idx.includes('BASE_HTML_EDIT_HERE'), false);

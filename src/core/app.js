@@ -105,7 +105,7 @@ function load(data){let s=null;if(data===undefined)try{s=localStorage.getItem('p
 /* website name */
 function siteName(){return String(appData.settings.title||'').trim()||DEF_NAME}
 function fileName(){return siteName().replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'paano_ba_yan'}
-function applySiteName(fill){const n=siteName();$('brand').textContent=n;$('brand').title=n;document.title=n;if(fill){$('site-name-input').value=n;const a=$('agent-name-input');if(a){a.value=(appData.settings&&appData.settings.agentName)||'';a.placeholder='Ataraxia'}if(window.paintNewChatKey)window.paintNewChatKey();if(window.paintNavKeys)window.paintNavKeys();if(window.paintCopyFill)window.paintCopyFill();if(window.paintCkLock)window.paintCkLock()}}
+function applySiteName(fill){const n=siteName();$('brand').textContent=n;$('brand').title=n;document.title=n;if(fill){$('site-name-input').value=n;const a=$('agent-name-input');if(a){a.value=(appData.settings&&appData.settings.agentName)||'';a.placeholder='Ataraxia'}if(window.paintNewChatKey)window.paintNewChatKey();if(window.paintNavKeys)window.paintNavKeys();if(window.paintCopyFill)window.paintCopyFill();if(window.paintCkLock)window.paintCkLock();if(window.paintDocSkipOpen)window.paintDocSkipOpen()}}
 /* theme */
 function applyTheme(){const s=appData.settings,r=document.documentElement;
  const dark=s.mode==='dark'||s.mode==='black'||(s.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
@@ -2486,7 +2486,7 @@ function makeVar(pid,i,tok){
  if(v.contentEditable!=='plaintext-only')v.contentEditable='true';
  v.spellcheck=false;v.dataset.k=k;v.dataset.ph=tok;v.dataset.pid=pid;v.dataset.i=i;
  v.setAttribute('role','textbox');v.setAttribute('aria-label',VLABEL[k]||'Fill in');v.setAttribute('autocapitalize','off');v.setAttribute('autocorrect','off');
- if(k==='amt'||k==='fmt')v.setAttribute('inputmode','decimal');
+ if(k==='fmt')v.setAttribute('inputmode','decimal');
  const saved=(varVals[pid]||{})[i];
  if(saved){v.textContent=saved;v.classList.add('filled')}else v.textContent=(tok==='XXX'||tok==='XXX/NA'||tok==='XX/XX/XXXX'||k==='amt'||k==='fmt')?'':tok;
  if(tok==='XXX/NA')v.dataset.na='1';
@@ -2571,7 +2571,7 @@ function pillNewChat(e){let c=chats.find(x=>!x.t0&&chatEmpty(x));
  if(window.SmartScheduleManager)SmartScheduleManager.evaluate()}
 function fmtPolicy(v){const d=v.replace(/\D/g,'');if(!/^[\d\s]*$/.test(v)||d.length>9)return v.trim();return[d.slice(0,2),d.slice(2,6),d.slice(6)].filter(Boolean).join(' ')}
 function fmtEff(v){if(!/^[\d/]*$/.test(v))return v.trim();return fmtDate(v.replace(/\D/g,'').slice(0,8))}
-let lastChatId='';
+let lastChatId='',hoveredChatId='';
 /* a chat counts as documented once a template from Notations or What if has been copied from it */
 function isNotation(p){const sp=appData.pages.find(x=>x.id===p.src);return !!sp&&DOC_LIB.some(l=>l.id===sp.chapterId)}/* Notations and What if both count: a what-if is still documented */
 /* the Quote Formatter hands over the new premium: it goes into the chat you used last (or the only one open) */
@@ -2596,7 +2596,8 @@ function nicePop(e,text){let x,y;/* above the click, or above the mouse when the
  else if(_mouse.on){x=_mouse.x;y=_mouse.y}else{x=innerWidth/2;y=innerHeight/2}
  const d=document.createElement('div');d.className='nice-pop'+(text?' long':'');d.textContent=text||'Nice';
  d.style.left=Math.max(40,Math.min(innerWidth-40,x))+'px';d.style.top=Math.max(50,y)+'px';document.body.append(d);setTimeout(()=>d.remove(),text?2300:1000)}
-function openingOnce(chat,e){if(chatEmpty(chat)||chat.opened)return;chat.opened=true;chatSave();copyOpening(e)}/* the opening spiel is copied only the first time a chat with content is closed or cleared (an undo does not re-arm it) */
+function skipClearOpen(){return !(appData&&appData.settings&&appData.settings.skipClearOpen===false)}
+function openingOnce(chat,e){if(skipClearOpen()||chatEmpty(chat)||chat.opened)return;chat.opened=true;chatSave();copyOpening(e)}/* skipped by default (Settings > General > Documentation clear & close); when enabled, copies opening spiel on first clear/close */
 function copyOpening(e){const t=openingText();if(!t){showToast('Set your name in Settings (General > Your name) to copy the opening spiel.');return}return copyText(t,false,()=>nicePop(e))}
 
 /* search every template (board name + template or variant title + Notations / What if), one row per variant */
@@ -2640,8 +2641,10 @@ function chatEl(chat,idx){
  const flag=el('span','chat-flag');flag.textContent='Notation not yet written';flag.title='Copy a Notations or What if template to clear this';
  root._flag=()=>{flag.hidden=!((chat.name||chat.pages.length)&&!chat.noted)};
  root.addEventListener('focusin',()=>{lastChatId=chat.id});root.addEventListener('pointerdown',()=>{lastChatId=chat.id});
- const x=el('button','ib sm',CHAT_X);x.title='Close this chat (copies the opening spiel the first time)';x.setAttribute('aria-label','Close chat '+(idx+1));x.onclick=e=>{openingOnce(chat,e);closeChat(chat)};
- const tr=el('button','ib sm',ic('trash'));tr.title='Clear this chat (copies the opening spiel the first time)';tr.setAttribute('aria-label','Clear chat '+(idx+1));tr.onclick=e=>{openingOnce(chat,e);clearChat(chat)};
+ root.addEventListener('pointerenter',()=>{hoveredChatId=chat.id});root.addEventListener('pointerleave',()=>{if(hoveredChatId===chat.id)hoveredChatId=''});
+ const skipO=skipClearOpen();
+ const x=el('button','ib sm',CHAT_X);x.title=skipO?'Close this chat':'Close this chat (copies the opening spiel the first time)';x.setAttribute('aria-label','Close chat '+(idx+1));x.onclick=e=>{openingOnce(chat,e);closeChat(chat)};
+ const tr=el('button','ib sm',ic('trash'));tr.title=skipO?'Clear this chat (or press Delete while hovering)':'Clear this chat (copies the opening spiel the first time; or press Delete while hovering)';tr.setAttribute('aria-label','Clear chat '+(idx+1));tr.onclick=e=>{openingOnce(chat,e);clearChat(chat)};
  const acts=el('div','chat-acts');acts.append(tr,x);const br=el('span','chat-br');
  h.append(lb,nm,flag);
  const s=el('div','chat-s'),si=el('input');si.type='text';si.autocomplete='off';si.spellcheck=false;si.placeholder='Search templates (e.g. vehicle, payment)';si.setAttribute('aria-label','Search documentation for chat '+(idx+1));s.append(si,acts);
@@ -2734,7 +2737,7 @@ function selectAllIn(v){if(document.activeElement!==v)return;
  if(!v.classList.contains('filled')&&v.textContent!=='')v.textContent='';/* still showing its placeholder: empty it, so no piece of XXX is left behind. It comes back on its own if you leave it blank */
  const r=document.createRange();r.selectNodeContents(v);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function commitVar(v){const k=v.dataset.k,t=v.textContent.trim();
- const filled=t!==''&&t!==v.dataset.ph&&!(k==='amt'&&/^\$?$/.test(t));
+ const filled=t!==''&&t!==v.dataset.ph&&!(k==='amt'&&/^[+-]?\$?$/.test(t));
  const m=varVals[v.dataset.pid]||(varVals[v.dataset.pid]={});
  if(filled){m[v.dataset.i]=t;v.classList.add('filled')}else{delete m[v.dataset.i];v.classList.remove('filled')}
  return filled}
@@ -2744,16 +2747,32 @@ function finishVar(v){const f=commitVar(v);if(f)v.textContent=v.textContent.trim
 function insertIntoVar(v,t){v.focus();let ok=false;try{ok=document.execCommand('insertText',false,t)}catch(e){}
  if(!ok){const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);r.deleteContents();const n=document.createTextNode(t);r.insertNode(n);r.setStartAfter(n);r.collapse(true);s.removeAllRanges();s.addRange(r);v.dispatchEvent(new Event('input',{bubbles:true}))}}
 function pasteIntoVar(v,raw){let t=String(raw||'').replace(/\s*[\r\n]+\s*/g,' ').trim();
- if(v.dataset.k==='amt'){const m=t.match(/\d[\d,]*(?:\.\d+)?|\.\d+/);if(m)t=m[0];else if(!/[A-Za-z]/.test(t)){showToast('No amount found in the pasted text.');return}}/* an amount, or words like N/A */
- else if(v.dataset.k==='date'&&/^\d{5,8}$/.test(t))t=fmtDate(t);
+ if(v.dataset.k==='date'&&/^\d{5,8}$/.test(t))t=fmtDate(t);
  if(t)insertIntoVar(v,t)}
 function onVarInput(v,e){const k=v.dataset.k;
  if(v.childElementCount||/[\r\n]/.test(v.textContent)){const c=caretOff(v);v.textContent=v.textContent.replace(/\s*[\r\n]+\s*/g,' ');setCaret(v,c==null?v.textContent.length:c)}
  const t=v.textContent;
- if((k==='amt'||(k==='fmt'&&v.dataset.optdef))&&/[A-Za-z]/.test(t)){if(k==='amt'&&/^\$[^\d]*$/.test(t)){const off=caretOff(v);v.textContent=t.slice(1);setCaret(v,Math.max(0,(off==null?t.length:off)-1))}}
- else if(k==='amt'){const off=caretOff(v);let n=t.replace(/[^\d.,]/g,'');const d=n.indexOf('.');if(d>=0)n=n.slice(0,d+1)+n.slice(d+1).replace(/\./g,'');
-  const want='$'+n;
-  if(t!==want){const keep=t.slice(0,off==null?t.length:off).replace(/[^\d.,]/g,'').length;v.textContent=want;setCaret(v,1+Math.min(keep,n.length))}}
+ if(k==='amt'){
+  // Allow empty, bare sign/dollar while typing, or any freeform text/phrases (e.g. "Increased to $200")
+  if(!t||/^[+-]?\$?$/.test(t)){/* keep as typed */}
+  else{
+   const m=/^\s*([+-])?\s*\$?\s*([+-])?\s*([\d.,]+)\s*$/.exec(t);
+   if(m){
+    const off=caretOff(v),sgn=m[1]||m[2]||'';
+    let n=m[3];const d=n.indexOf('.');if(d>=0)n=n.slice(0,d+1)+n.slice(d+1).replace(/\./g,'');
+    const want=sgn+'$'+n;
+    if(t!==want){
+     const before=t.slice(0,off==null?t.length:off);
+     const keepDig=before.replace(/[^\d.,]/g,'').length;
+     const pos=(sgn?1:0)+1+Math.min(keepDig,n.length);
+     v.textContent=want;setCaret(v,Math.min(pos,want.length));
+    }
+   }else if(/^\$[A-Za-z]/.test(t)){
+    const off=caretOff(v);v.textContent=t.slice(1);setCaret(v,Math.max(0,(off==null?t.length:off)-1));
+   }
+  }
+ }
+ else if(k==='fmt'&&v.dataset.optdef&&/[A-Za-z]/.test(t)){/* allow text inside optional formatted var */}
  else if(k==='fmt'){
   const off=caretOff(v);
   const pattern = v.dataset.ph.slice(1, -1);
@@ -2958,6 +2977,15 @@ document.addEventListener('keydown',e=>{
  if(editingTarget(e.target)||document.querySelector('.ov.open'))return;
  if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const r=e.target.getBoundingClientRect();if(showContextMenu(e.target,r.left+12,r.top+12,true))e.preventDefault()}
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='c'&&getSelection().isCollapsed){const card=e.target.closest('.card[data-pid]'),board=e.target.closest('.cbox[data-cid]');if(card){e.preventDefault();copyPage(card.dataset.pid)}else if(board){e.preventDefault();copyBoardData(board.dataset.cid)}}
+ if(e.key==='Delete'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&appData.activeChapterId===DOC_CHATS_ID){
+  const chBox=$('chats'),isl=$('isl-root');
+  if(chBox&&!chBox.hidden&&!(isl&&isl.classList.contains('srch'))){
+   const focusedEl=document.activeElement instanceof Element?document.activeElement.closest('.chat[data-id]'):null;
+   const targetId=hoveredChatId||(focusedEl&&focusedEl.dataset.id)||lastChatId||(chats.length===1?chats[0].id:'');
+   const target=chats.find(c=>c.id===targetId);
+   if(target&&(!chatEmpty(target)||target.t0)){e.preventDefault();e.stopPropagation();openingOnce(target,null);clearChat(target)}
+  }
+ }
 },true);
 document.addEventListener('paste',e=>{
  if(!document.documentElement.classList.contains('unlocked')||document.querySelector('.ov.open')||editingTarget(e.target)||e.target.closest('.chat'))return;

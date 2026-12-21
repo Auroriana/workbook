@@ -24,6 +24,12 @@ function paint(){const v=on();B.classList.toggle('on',v);B.setAttribute('aria-ch
 window.paintCkLock=paint;
 B.onclick=()=>{appData.settings.ckLock=!on();persistLocal();paint();showToast(on()?'Double-click copy is locked until the checklist is done.':'Checklist lock off.')};
 paint()})();
+(function(){const B=document.getElementById('doc-skip-open');if(!B)return;
+const on=()=>!((appData.settings||{}).skipClearOpen===false);
+function paint(){const v=on();B.classList.toggle('on',v);B.setAttribute('aria-checked',v?'true':'false')}
+window.paintDocSkipOpen=paint;
+B.onclick=()=>{appData.settings.skipClearOpen=!on();persistLocal();paint();if(typeof renderChats==='function'&&appData.activeChapterId===DOC_CHATS_ID)renderChats();showToast(on()?'Opening spiel will not be copied when clearing or closing a chat.':'Opening spiel will be copied when clearing or closing a chat.')};
+paint()})();
 /* automatic tagging switches (Settings > General > Break reminders). Saved with the workspace, so they sync like the rest of your data */
 (function(){const M=window.SmartScheduleManager,T=document.getElementById('auto-tag'),S=document.getElementById('auto-start'),E=document.getElementById('auto-end'),sub=document.getElementById('auto-sub');if(!M||!T||!S||!E||!sub)return;
 const A=()=>M.cfg().auto;

@@ -42,9 +42,9 @@ html.lite #island[data-tone=late]{animation:none!important;box-shadow:0 0 0 2px 
 .chip-ch:hover{background:var(--surf)}.chip-ch.on{background:var(--p);color:var(--on-p);border-color:var(--p)}
 .empty{color:var(--mut);font-size:14px;padding:8px 4px}
 /* main */
-main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:8px 24px 40px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:12px 24px 40px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .wrap{margin:0 auto}
-.hero{display:flex;align-items:flex-start;gap:12px;margin-top:8px;padding:14px 14px 14px 20px;border-radius:20px;background:radial-gradient(circle at 100% 0,hsl(var(--h) 40% 50%/.18),transparent 45%),radial-gradient(circle at 0 100%,hsl(var(--h) 40% 50%/.12),transparent 40%),var(--surf)}
+.hero{display:flex;align-items:flex-start;gap:12px;margin-top:0;padding:14px 14px 14px 20px;border-radius:20px;background:radial-gradient(circle at 100% 0,hsl(var(--h) 40% 50%/.18),transparent 45%),radial-gradient(circle at 0 100%,hsl(var(--h) 40% 50%/.12),transparent 40%),var(--surf)}
 .hero-in{flex:1;min-width:0}
 .hero-top{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:28px}
 .hero h1{font-size:clamp(19px,2.2vw,22px);font-weight:400;line-height:1.25;overflow-wrap:anywhere}
@@ -52,7 +52,7 @@ main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:8px 24px 40px;scrol
 .chip b{width:5px;height:5px;border-radius:50%;background:var(--p)}
 .hero p{margin-top:2px;font-size:13.5px;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}
 .acts{display:flex;align-items:center;gap:6px;flex:none;min-height:28px}
-.ph{position:sticky;top:-8px;z-index:3;display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:12px;padding:18px 0 12px;margin-top:0;background:var(--bg)}
+.ph{position:sticky;top:-12px;z-index:3;display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:12px;padding:12px 0;margin-top:0;background:var(--bg)}
 .ph h2{flex:1;min-width:0;font-size:19px;font-weight:400}
 /* freeform workspace: pages and boards share one fine grid (1 unit = 8px) */
 :root{--g:8px;--gn:hsl(var(--h) 25% 50%/.12);--gm:hsl(var(--h) 25% 50%/.26)}
@@ -64,7 +64,7 @@ main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:8px 24px 40px;scrol
 .ph .pt-sub[hidden]{display:none}
 .ph .pt-sub .pt-sep{margin:0 11px;height:.85em}
 /* Documentation chats: up to 3 customers side by side */
-#chats{display:flex;gap:14px;align-items:stretch;margin-top:4px;height:calc(max(440px,100vh - 300px)/var(--cz,1))}
+#chats{display:flex;gap:16px;align-items:stretch;margin-top:0;padding:12px;height:calc(max(440px,100vh - 300px)/var(--cz,1))}
 #chats[hidden]{display:none}
 .chat{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .chat-h{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;background:var(--pc);color:var(--on-pc);flex:none}
@@ -116,7 +116,7 @@ main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:8px 24px 40px;scrol
 .ph .pt{cursor:pointer;color:var(--mut);transition:color .15s;user-select:none}
 .ph .pt:hover{color:var(--txt)}
 .ph .pt.on{color:var(--txt);cursor:default}
-.ph .pt-sep{display:inline-block;width:1px;height:.9em;margin:0 14px;background:var(--line);vertical-align:-1px}
+.ph .pt-sep{display:inline-block;flex:none;width:1px;height:.9em;margin:0 14px;background:var(--line);vertical-align:-1px}
 .snapsw{display:inline-flex;align-items:center;gap:8px;flex:none;height:34px;padding:0 14px 0 10px;border-radius:999px;background:var(--pc);color:var(--on-pc);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
 .snapsw[hidden]{display:none}
 .snapsw .tr{position:relative;width:30px;height:18px;border-radius:9px;background:var(--line);transition:background .15s;flex:none}
