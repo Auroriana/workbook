@@ -72,7 +72,7 @@ function paintUndo(){const u=$('undo');clearTimeout(_undoT);if(!_undo.length){u.
 let _pT=0,_pD=false;
 let storageWarning=false;
 function flushLocal(){clearTimeout(_pT);if(!_pD||window.__noFlush)return;try{localStorage.setItem('paano_ba_yan_data',JSON.stringify(appData));_pD=false;storageWarning=false}catch(e){if(!storageWarning){storageWarning=true;showToast('Device storage is full or blocked. Export a backup in Settings to keep your changes.')}}}
-function persistView(){_pD=true;clearTimeout(_pT);_pT=setTimeout(flushLocal,400)}/* view-only changes (which book, chapter or variant is open): kept on this device, never synced */
+function persistView(){_pD=true;clearTimeout(_pT);_pT=setTimeout(flushLocal,400)}/* view-only changes (which book, chapter or variant is open): kept on this device */
 function persistLocal(){persistView();if(window.onPersist)window.onPersist()}
 addEventListener('pagehide',flushLocal);addEventListener('beforeunload',flushLocal);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLocal()});
 function hex(v){return /^#[0-9a-f]{6}$/i.test(v||'')?String(v).toLowerCase():''}
@@ -102,7 +102,7 @@ function load(data){let s=null;if(data===undefined)try{s=localStorage.getItem('p
  if(!appData.books.length)appData.books=[{id:'b_'+Date.now(),name:'Notes'}];
  if(!appData.books.find(b=>b.id===appData.activeBookId))appData.activeBookId=appData.books[0].id;
  appData.settings=Object.assign({mode:'auto',accent:'Purple',title:DEF_NAME,snap:true},appData.settings||{})}
-/* website name */
+/* workbook name */
 function siteName(){return String(appData.settings.title||'').trim()||DEF_NAME}
 function fileName(){return siteName().replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'paano_ba_yan'}
 function applySiteName(fill){const n=siteName();$('brand').textContent=n;$('brand').title=n;document.title=n;if(fill){$('site-name-input').value=n;const a=$('agent-name-input');if(a){a.value=(appData.settings&&appData.settings.agentName)||'';a.placeholder='Ataraxia'}if(window.paintNewChatKey)window.paintNewChatKey();if(window.paintNavKeys)window.paintNavKeys();if(window.paintCopyFill)window.paintCopyFill();if(window.paintCkLock)window.paintCkLock();if(window.paintDocSkipOpen)window.paintDocSkipOpen()}}
@@ -475,7 +475,7 @@ window.SmartScheduleManager = {
     return this.state;
   },
   saveState(quiet) { /* quiet = housekeeping only: written here, not stamped and not sent to the other devices */
-    if (!quiet) { this.state.t = Date.now() + (window.__srvSkew || 0); this.legacy = false; } /* stamped in server time (see brkListen) so a device with a wrong clock can't win or lose sync */
+    if (!quiet) { this.state.t = Date.now() + (window.__srvSkew || 0); this.legacy = false; } /* stamped with clock skew adjustment */
     try { localStorage.setItem('ataraxia_break_state', JSON.stringify(this.state)); } catch (e) {}
     if (!quiet) this.pushState();
   },
@@ -483,7 +483,7 @@ window.SmartScheduleManager = {
   _seen() { if (!this._sn) { try { this._sn = JSON.parse(localStorage.getItem('ataraxia_alarm_seen') || '{}') || {}; } catch (e) { this._sn = {}; } } return this._sn; },
   alarmMark(k) { const s = this._seen(); s[k] = Date.now(); const ks = Object.keys(s); if (ks.length > 40) ks.sort((a, b) => s[a] - s[b]).slice(0, ks.length - 40).forEach(x => delete s[x]); try { localStorage.setItem('ataraxia_alarm_seen', JSON.stringify(s)); } catch (e) {} },
   ackAlarm() { if (this._alarmKey) this.alarmMark(this._alarmKey); }, /* Got it, or a tap on the pill, while a break is coming up / about to end */
-  pushState() { if (window.onBreakState) { try { window.onBreakState(this.state); } catch (e) {} } }, /* sync code: sends this to your other devices as it is */
+  pushState() { if (window.onBreakState) { try { window.onBreakState(this.state); } catch (e) {} } },
   applyRemote(r) { /* the newest tag / back / shift start made on another device. Last change wins (t = when it was made) */
     const cur = this.loadState(); if (!r || !(+r.t > (cur.t || 0))) return false;
     const newShift = (+r.shiftStart || 0) !== cur.shiftStart;
@@ -831,7 +831,7 @@ function openImageWidgetModal(id){imgwTarget=typeof id==='string'?id:null;
 async function imgwTake(file){
  if(!file||imgwBusy)return;
  if(file.type&&!file.type.startsWith('image/')){$('imgw-status').textContent='That is not an image.';return}
- imgwBusy=true;$('imgw-drop').classList.add('busy');$('imgw-status').textContent='Compressing and uploading…';
+ imgwBusy=true;$('imgw-drop').classList.add('busy');$('imgw-status').textContent='Compressing and saving…';
  try{
   if(!window.PageImages)throw new Error('Image uploads are not ready yet.');
   const r=await window.PageImages.upload(file);
@@ -1671,7 +1671,7 @@ function buildChecklistWidget(ui, p) {
 }
 
 /* ---------- Daily Summary: month-to-date numbers, month-end reset and the archive ----------
-   Everything lives inside appData (the CSAT counts in the widget, chatLog, csatLog, sumMonth, sumArchive), so it is saved on this device and synced with the rest of your workspace.
+   Everything lives inside appData (the CSAT counts in the widget, chatLog, csatLog, sumMonth, sumArchive), so it is saved with the rest of your workspace.
    Months follow the island's time zone. When a new month starts: the old month's AHT + CSAT is written to sumArchive (with the time it was recorded), the CSAT counts go back to 0
    (the target stays) and last month's chats leave the history. */
 function sumMonthKey(ts){return window.SmartScheduleManager.dayOf(ts==null?Date.now():ts).slice(0,7)}
@@ -2002,7 +2002,7 @@ function renderVTabs(){const box=$('vt-scroll');box.replaceChildren();
  const add=el('button','vt-add');add.type='button';add.textContent='+';add.title='Add a variant';add.setAttribute('aria-label','Add a variant');add.onclick=addEditVariant;box.append(add);
  const d=$('vt-del');d.innerHTML=ic('trash');d.hidden=vs.length<2;d.title='Delete variant '+(vcur+1);
  const on=box.querySelector('.on');if(on){const l=on.offsetLeft-box.offsetLeft,r=l+on.offsetWidth;if(l<box.scrollLeft)box.scrollLeft=l-4;else if(r>box.scrollLeft+box.clientWidth)box.scrollLeft=r-box.clientWidth+4}}
-function switchEditVariant(i){if(i===vcur||!vs[i])return;if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function switchEditVariant(i){if(i===vcur||!vs[i])return;if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();vsLoad(i);const mb=$('page-modal').querySelector('.mb');if(mb)mb.scrollTop=0}
 
 /* ---- page editor: checklist block (one list per variant, kept in vs[i].checks) ---- */
@@ -2020,10 +2020,10 @@ function paintChecksEd(){const box=$('page-ck-list');box.replaceChildren();
   del.onclick=()=>{editChecks.splice(i,1);paintChecksEd()};
   row.append(inp,mv('Move up','\u2191',i-1),mv('Move down','\u2193',i+1),del);box.append(row)});
  $('page-ck-clear').hidden=!editChecks.length}
-function addEditVariant(){if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function addEditVariant(){if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();vs.push(blankVariant());vsLoad(vs.length-1);const mb=$('page-modal').querySelector('.mb');if(mb)mb.scrollTop=0;
  const box=$('vt-scroll');box.scrollLeft=box.scrollWidth;$('page-title-input').focus()}
-async function removeEditVariant(){if(vs.length<2)return;if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+async function removeEditVariant(){if(vs.length<2)return;if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  if(!await askConfirm('Delete variant '+(vcur+1)+'? Its text and image are removed when you save the page.',null,'Delete variant'))return;
  vsCapture();vs.splice(vcur,1);vsLoad(Math.min(vcur,vs.length-1))}
 
@@ -2039,7 +2039,7 @@ function openEditPageModal(id){const p=appData.pages.find(x=>x.id===id);if(!p)re
  vsLoad(0);
  openModal('page-modal')}
 
-function savePage(){if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function savePage(){if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();const id=$('page-id-input').value;
  let list=vs.map(v=>({title:v.title.trim(),content:v.content,image:pageImageProps(v).image||null,key:v.key||'',checks:cleanChecks(v.checks)}));
  if(list.length>1){list=list.filter(v=>v.title||v.content.trim()||v.image);list.forEach((v,i)=>{if(!v.title)v.title='Variant '+(i+1)})}
@@ -2510,7 +2510,7 @@ function copyPage(id){const p=appData.pages.find(x=>x.id===id);if(!p)return;if(w
  const card=nodes.get(id);if(card){card.classList.remove('copy-ok');void card.offsetWidth;card.classList.add('copy-ok');setTimeout(()=>card.classList.remove('copy-ok'),1200)}})}
 /* ---------- Documentation chats: up to 3 customers at once ----------
    Each chat holds working COPIES of templates, so filling one in never touches the template itself or another chat.
-   Chats live only in sessionStorage: they survive a refresh, are cleared when the tab closes, and are never part of appData, so they never sync or get backed up. */
+   Chats live only in sessionStorage: they survive a refresh, are cleared when the tab closes, and are never part of appData. */
 const CHAT_MAX=3,CHAT_KEY='ataraxia_chats';
 let chats=[],chatUI={},_chatT=0;
 const CHAT_X='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';

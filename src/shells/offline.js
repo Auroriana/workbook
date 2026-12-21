@@ -1,5 +1,5 @@
-/* Offline-only profile, password lock, IndexedDB image store, effortless save/auto-save,
-   and universal legacy backup importer (.txt, .json, legacy embedded/plain .html). No network access. */
+/* Local profile, password lock, IndexedDB image store, local file saving,
+   and legacy backup importer (.txt, .json, legacy embedded/plain .html). */
 (function(){
 'use strict';
 const G=id=>document.getElementById(id);
@@ -90,7 +90,7 @@ window.localMedia=async(path,b={})=>{
  if(locked)throw new Error('Unlock first.');
  if(path!=='media')throw new Error('Not available.');
  await ensureMediaMigrated();
- if(b.action==='upload'){
+ if(b.action==='store'||b.action==='upload'){
   if(typeof b.data!=='string'||!/^[A-Za-z0-9+/=]+$/.test(b.data))throw new Error('Bad image.');
   const all=await getAllMedia();
   const used=Object.values(all).reduce((n,i)=>n+(+i.size||0),0);
@@ -120,7 +120,7 @@ window.localMedia=async(path,b={})=>{
  throw new Error('Not available.');
 };
 
-/* ---------- In-place workspace adoption (shared API with online.js) ---------- */
+/* ---------- In-place workspace adoption ---------- */
 function adopt(o,keep){
  if(!validAppData(o))throw new Error('Invalid workspace data');
  const sigP=p=>JSON.stringify([p.variants&&p.variants.length?p.variants.map(v=>v.content):p.content,p.activeVariant||0]);
@@ -376,7 +376,7 @@ async function attempt(e){
   }else if(mode==='import'&&pendParsed){
    let payload;
    try{payload=await BK.decryptEnvelope(pendParsed.envelope,pw)}
-   catch(_){return fail('Wrong file password. Use the password from when the file was saved (not your online account password).')}
+   catch(_){return fail('Wrong file password. Enter the password used when this file was saved.')}
    if(!payload||!validAppData(payload.appData))return fail('The data file is not valid.');
    const h=pendHandle;pendParsed=null;pendHandle=null;
    const L=getAuth()?localData():null,D=L?BK.diffData(L,payload.appData):null;
@@ -546,7 +546,7 @@ function downloadBlankOfflineHtml(){
  if(typeof generateUpdatedHtmlString!=='function'){toast('Cannot export blank HTML right now.');return}
  const raw=generateUpdatedHtmlString(BK.EMPTY_DATA);
  BK.downloadBlob(new Blob([raw],{type:'text/html;charset=utf-8'}),'Ataraxia_base.html');
- toast('Downloaded blank offline app (Ataraxia_base.html).');
+ toast('Downloaded blank workbook (Ataraxia_base.html).');
 }
 
 const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';

@@ -388,7 +388,7 @@ html.unlocked #lock{opacity:0;visibility:hidden;pointer-events:none;transform:sc
 .lk-lnk:hover,.lk-lnk:focus-visible{opacity:1;outline:none}.lk-lnk[hidden]{display:none}
 .btn[hidden]{display:none}
 .fs-row{margin-top:10px}.fs-n{font-size:13px;font-weight:600}.fs-row .hint{margin:2px 0 6px}
-/* sidebar footer: lock + sync status */
+/* sidebar footer */
 .chip-ch{display:flex;align-items:center;gap:8px}
 .cgrip{flex:none;display:grid;place-items:center;width:20px;height:24px;margin-left:-6px;border-radius:6px;opacity:.5;cursor:grab;touch-action:none}
 .cgrip:hover{opacity:1;background:rgba(127,127,127,.18)}.cgrip svg{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -851,7 +851,7 @@ html.lite .copy-pop{-webkit-backdrop-filter:none;backdrop-filter:none;background
 .pi input.pi-alt{flex:1;min-width:160px;width:auto;height:36px;padding:0 14px;border-radius:999px;font-size:14px}
 #page-image-preview:empty,#page-image-library:empty{display:none}#page-image-preview img{border-radius:12px;border:1px solid var(--line)}#page-image-library .seg{align-items:center;justify-content:space-between;margin-top:6px}
 .page-image-box{position:relative;width:fit-content;max-width:100%;margin:8px 0;min-height:40px}.page-image-box img{display:block;max-width:100%;height:auto;border-radius:8px}#page-image-preview img{max-height:180px}#page-image-library{max-height:180px;overflow:auto}
-/* compact page-image editor: icon buttons, arrow for position, trash on the image, upload icon for the library */
+/* compact page-image editor: icon buttons, arrow for position, trash on the image, library icon */
 .pi .btn.out.sm.ico{width:36px;height:36px;min-width:0;padding:0;display:inline-grid;place-items:center;flex:none;position:relative}
 .pi .ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #page-image-pos-btn[data-pos="below"] .pos-up,#page-image-pos-btn[data-pos="above"] .pos-down{display:none}
@@ -1095,7 +1095,7 @@ html.dark .imp-line.add .imp-g{color:#81c784}
 </head>
 <body>
 <a href="#ws" class="skip-link">Skip to workspace</a>
-<div id="lock" role="dialog" aria-modal="true" aria-label="Offline profile unlock">
+<div id="lock" role="dialog" aria-modal="true" aria-label="Profile unlock">
  <div class="lk-time"><div class="lk-date" id="lk-date"></div><div class="lk-clock" id="lk-clock"></div></div>
  <form class="lk-card" id="lk-card" data-m="login" autocomplete="off">
   <div class="lk-av" id="lk-av"></div>
@@ -1161,8 +1161,8 @@ html.dark .imp-line.add .imp-g{color:#81c784}
  <div class="stabs" id="stabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="tp-general" class="on" data-t="general">General</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-island" data-t="island">Island &amp; breaks</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-look" data-t="look">Appearance</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-account" data-t="account">Account</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-data" data-t="data">Data &amp; files</button></div>
  <div class="mb">
   <div class="tp on" data-t="general" role="tabpanel" id="tp-general">
-   <details class="sec acc" data-k="profile" open><summary><span class="acc-t">Profile<small>Website name and your name</small></span></summary><div class="acc-b">
-    <div><label for="site-name-input">Website name</label><input type="text" id="site-name-input" maxlength="40" autocomplete="off"><p class="hint">Shown at the top left and used as the file name when you save.</p></div>
+   <details class="sec acc" data-k="profile" open><summary><span class="acc-t">Profile<small>Workbook name and your name</small></span></summary><div class="acc-b">
+    <div><label for="site-name-input">Workbook name</label><input type="text" id="site-name-input" maxlength="40" autocomplete="off"><p class="hint">Shown at the top left and used as the file name when you save.</p></div>
     <div><label for="agent-name-input">Your name</label><input type="text" id="agent-name-input" maxlength="40" autocomplete="off" placeholder="Your name"><p class="hint">Used in the opening greeting copied when you start, clear, or close a chat. Leave it empty to use the name written in the Opening page of General.</p></div>
    </div></details>
    <details class="sec acc" data-k="keys"><summary><span class="acc-t">Keybinds<small>New chat, and jumping between Workspace, Tools and Documentation</small></span></summary><div class="acc-b">
@@ -1251,7 +1251,7 @@ html.dark .imp-line.add .imp-g{color:#81c784}
   </div>
   <div class="tp" data-t="account" role="tabpanel" id="tp-account">
    <details class="sec acc" data-k="acct" open><summary><span class="acc-t">Local profile<small>Profile picture and optional lock password</small></span></summary><div class="acc-b">
-    <div><div class="lk-row"><div class="lk-av sm" id="set-av"></div><div class="seg"><button class="btn tone sm" id="av-up" type="button">Upload</button><button class="btn out sm" id="av-rm" type="button">Remove</button></div><input type="file" id="av-file" accept="image/*" hidden></div><p class="hint" id="acct-st"></p><p class="hint">Your picture is shrunk to 256 px and saved locally and in your userdata file.</p>
+    <div><div class="lk-row"><div class="lk-av sm" id="set-av"></div><div class="seg"><button class="btn tone sm" id="av-up" type="button">Choose photo</button><button class="btn out sm" id="av-rm" type="button">Remove</button></div><input type="file" id="av-file" accept="image/*" hidden></div><p class="hint" id="acct-st"></p><p class="hint">Your picture is shrunk to 256 px and saved locally and in your userdata file.</p>
     <p class="hint" style="margin-bottom:4px">Change password</p><div style="display:grid;gap:6px"><input type="password" id="st-pw0" placeholder="Current password (blank if none)" autocomplete="off" aria-label="Current password"><input type="password" id="st-pw1" placeholder="New password (leave blank to remove)" autocomplete="off" aria-label="New password"><input type="password" id="st-pw2" placeholder="Confirm new password" autocomplete="off" aria-label="Confirm new password"></div><div class="seg" style="margin-top:6px"><button class="btn tone sm" id="st-pwgo" type="button">Update password</button></div><p class="hint">If you leave the new password blank, the app opens right away without a login prompt. Updating your password automatically updates your linked userdata file when connected.</p></div>
    </div></details>
    <details class="sec acc" data-k="lock"><summary><span class="acc-t">Lock<small>Cover the screen until you unlock again</small></span></summary><div class="acc-b">
@@ -1268,15 +1268,15 @@ html.dark .imp-line.add .imp-g{color:#81c784}
      </div>
      <p class="hint" id="fs-st" style="margin-top:8px" role="status"></p>
      <button type="button" class="snapsw on" id="fs-auto" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Auto-save to linked userdata file</span></button>
-     <p class="hint">Your work is always kept in this browser, and synced to a separate <b>Ataraxia_userdata.txt</b> file on disk so you never overwrite this HTML app. In Chrome or Edge, pick <b>Ataraxia_userdata.txt</b> once—after that, Save, Ctrl+S, and Auto-save update it in place. After a browser restart, click Save once to grant write permission again.</p>
+     <p class="hint">Your work is always kept in this browser, and saved to a separate <b>Ataraxia_userdata.txt</b> file on disk so you never overwrite this HTML workbook. In Chrome or Edge, pick <b>Ataraxia_userdata.txt</b> once—after that, Save, Ctrl+S, and Auto-save update it in place. After a browser restart, click Save once to grant write permission again.</p>
      <p class="hint" style="margin-bottom:6px">Backup &amp; transfer</p>
      <div class="seg">
       <button class="btn out" id="bk-save" type="button" title="Download a fresh copy of Ataraxia_userdata.txt without changing your linked file">Download copy (.txt)</button>
       <button class="btn out" id="bk-imp" type="button" title="Import any .txt, .json, or older embedded .html backup file">Import old / other file</button>
-      <button class="btn out" id="bk-base" type="button" title="Download a clean blank copy of this offline HTML app with no user data">Download blank app (.html)</button>
+      <button class="btn out" id="bk-base" type="button" title="Download a clean blank copy of this HTML workbook with no user data">Download blank workbook (.html)</button>
      </div>
      <input type="file" id="bk-file" accept=".txt,.json,.html,.htm" style="display:none">
-     <p class="hint"><b>Legacy files supported:</b> you can load any older <b>Ataraxia_userdata.txt</b> (from the website or previous offline versions), plain <b>.json</b> backup, or older self-contained <b>.html</b> copy. Passwordless files open without a prompt; if this device already has work, you can review and keep anything unique before replacing. Customer chats are never saved.</p></div>
+     <p class="hint"><b>Legacy files supported:</b> you can load any older <b>Ataraxia_userdata.txt</b>, plain <b>.json</b> backup, or older self-contained <b>.html</b> copy. Passwordless files open without a prompt; if this device already has work, you can review and keep anything unique before replacing. Customer chats are never saved.</p></div>
    </div></details>
   </div>
   <p class="credit">ataraxia</p>
@@ -1295,7 +1295,7 @@ html.dark .imp-line.add .imp-g{color:#81c784}
   <details><summary>Documentation</summary><p><b>Chats</b>: up to 3 customers at once. Type the customer name, search a template, and its Name / Updated Premium fields fill in. Double-click a template in a chat to copy it. Each chat has a scratch pad; press <kbd>Delete</kbd> while hovering a chat (outside text boxes) to quickly clear its contents—clearing or closing a chat can be undone in History. <b>Notations</b> and <b>What if</b> hold the templates (edit them like any page). The download icon makes a stand-alone Documentation HTML file you can open anywhere. In it you can add your own categories and sections, and pick a message to copy when you clear or close a chat.</p></details>
   <details><summary>The island (bottom right)</summary><p>Live PH clock. Dots = break, lunch, break. <b>Start shift</b> in its panel, then it warns before breaks (yellow), alerts when due, counts your break and flags overbreak (red). <b>Upcoming</b> shows imported days. <b>Other Tag</b> logs custom time away. <b>Automatic tagging</b> and chat tracker are in Settings. The <b>+</b> tab under it starts a new chat and copies your opening spiel. Drag it anywhere.</p></details>
   <details><summary>Search and keybinds</summary><ul><li><kbd>/</kbd> opens global search across every book. Type <b>doc vehicle</b> to drop a template straight into a chat.</li><li>Page keybind: set it in the page editor.</li><li>New chat keybind and the 1 / 2 / 3 jump keys for Workspace, Tools, Documentation: Settings &gt; General.</li></ul></details>
-  <details><summary>Account, sync, backup</summary><p>Log in to sync across devices. Settings &gt; Data &amp; files imports your saved user data txt (from the live site or the offline copy), saves a txt for the offline copy, and has a manual Save app file button. <b>Lock now</b> covers the screen until you retype your password.</p></details>
+  <details><summary>Profile &amp; local backups</summary><p>Your work stays on this device in your browser and saves to a local <b>Ataraxia_userdata.txt</b> file via <b>Settings &gt; Data &amp; files</b>. You can also import older <b>.txt</b>, <b>.json</b>, or <b>.html</b> backups. <b>Lock now</b> covers the screen until you unlock again.</p></details>
   <details><summary>Settings</summary><p>Open Settings with the gear at the top left. It has tabs (General, Island &amp; breaks, Appearance, Account, Data &amp; files) and each tab is split into sections you can open or close; the app remembers which ones you left open. The <b>?</b> button for this help is at the top right of Settings.</p></details><details><summary>Look and feel</summary><p>Settings &gt; Appearance has Light / Dark / Black and accent colors. The theme editor changes colors, corners, font, lock screen and island glass. Light mode and Flat island in Settings help slow computers.</p></details>
  </div>
  <div class="mf"><button class="btn tone" onclick="closeModal('help-modal')">Close</button></div>
@@ -1516,7 +1516,6 @@ html.dark .imp-line.add .imp-g{color:#81c784}
 </div></div></div>
 </div><button type="button" class="isl-plus" id="isl-plus" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><div id="isl-pv" hidden role="region" aria-label="Upcoming schedule"></div></div>
 <script id="data-script">
-window.__ATARAXIA_MODE__ = "offline";
 const INITIAL_DATA = /*DATA_START*/{
   "activeBookId": "b_asc",
   "activeChapterId": "c_asc_gen",
@@ -1654,7 +1653,7 @@ function paintUndo(){const u=$('undo');clearTimeout(_undoT);if(!_undo.length){u.
 let _pT=0,_pD=false;
 let storageWarning=false;
 function flushLocal(){clearTimeout(_pT);if(!_pD||window.__noFlush)return;try{localStorage.setItem('paano_ba_yan_data',JSON.stringify(appData));_pD=false;storageWarning=false}catch(e){if(!storageWarning){storageWarning=true;showToast('Device storage is full or blocked. Export a backup in Settings to keep your changes.')}}}
-function persistView(){_pD=true;clearTimeout(_pT);_pT=setTimeout(flushLocal,400)}/* view-only changes (which book, chapter or variant is open): kept on this device, never synced */
+function persistView(){_pD=true;clearTimeout(_pT);_pT=setTimeout(flushLocal,400)}/* view-only changes (which book, chapter or variant is open): kept on this device */
 function persistLocal(){persistView();if(window.onPersist)window.onPersist()}
 addEventListener('pagehide',flushLocal);addEventListener('beforeunload',flushLocal);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLocal()});
 function hex(v){return /^#[0-9a-f]{6}$/i.test(v||'')?String(v).toLowerCase():''}
@@ -1684,7 +1683,7 @@ function load(data){let s=null;if(data===undefined)try{s=localStorage.getItem('p
  if(!appData.books.length)appData.books=[{id:'b_'+Date.now(),name:'Notes'}];
  if(!appData.books.find(b=>b.id===appData.activeBookId))appData.activeBookId=appData.books[0].id;
  appData.settings=Object.assign({mode:'auto',accent:'Purple',title:DEF_NAME,snap:true},appData.settings||{})}
-/* website name */
+/* workbook name */
 function siteName(){return String(appData.settings.title||'').trim()||DEF_NAME}
 function fileName(){return siteName().replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'paano_ba_yan'}
 function applySiteName(fill){const n=siteName();$('brand').textContent=n;$('brand').title=n;document.title=n;if(fill){$('site-name-input').value=n;const a=$('agent-name-input');if(a){a.value=(appData.settings&&appData.settings.agentName)||'';a.placeholder='Ataraxia'}if(window.paintNewChatKey)window.paintNewChatKey();if(window.paintNavKeys)window.paintNavKeys();if(window.paintCopyFill)window.paintCopyFill();if(window.paintCkLock)window.paintCkLock();if(window.paintDocSkipOpen)window.paintDocSkipOpen()}}
@@ -2057,7 +2056,7 @@ window.SmartScheduleManager = {
     return this.state;
   },
   saveState(quiet) { /* quiet = housekeeping only: written here, not stamped and not sent to the other devices */
-    if (!quiet) { this.state.t = Date.now() + (window.__srvSkew || 0); this.legacy = false; } /* stamped in server time (see brkListen) so a device with a wrong clock can't win or lose sync */
+    if (!quiet) { this.state.t = Date.now() + (window.__srvSkew || 0); this.legacy = false; } /* stamped with clock skew adjustment */
     try { localStorage.setItem('ataraxia_break_state', JSON.stringify(this.state)); } catch (e) {}
     if (!quiet) this.pushState();
   },
@@ -2065,7 +2064,7 @@ window.SmartScheduleManager = {
   _seen() { if (!this._sn) { try { this._sn = JSON.parse(localStorage.getItem('ataraxia_alarm_seen') || '{}') || {}; } catch (e) { this._sn = {}; } } return this._sn; },
   alarmMark(k) { const s = this._seen(); s[k] = Date.now(); const ks = Object.keys(s); if (ks.length > 40) ks.sort((a, b) => s[a] - s[b]).slice(0, ks.length - 40).forEach(x => delete s[x]); try { localStorage.setItem('ataraxia_alarm_seen', JSON.stringify(s)); } catch (e) {} },
   ackAlarm() { if (this._alarmKey) this.alarmMark(this._alarmKey); }, /* Got it, or a tap on the pill, while a break is coming up / about to end */
-  pushState() { if (window.onBreakState) { try { window.onBreakState(this.state); } catch (e) {} } }, /* sync code: sends this to your other devices as it is */
+  pushState() { if (window.onBreakState) { try { window.onBreakState(this.state); } catch (e) {} } },
   applyRemote(r) { /* the newest tag / back / shift start made on another device. Last change wins (t = when it was made) */
     const cur = this.loadState(); if (!r || !(+r.t > (cur.t || 0))) return false;
     const newShift = (+r.shiftStart || 0) !== cur.shiftStart;
@@ -2413,7 +2412,7 @@ function openImageWidgetModal(id){imgwTarget=typeof id==='string'?id:null;
 async function imgwTake(file){
  if(!file||imgwBusy)return;
  if(file.type&&!file.type.startsWith('image/')){$('imgw-status').textContent='That is not an image.';return}
- imgwBusy=true;$('imgw-drop').classList.add('busy');$('imgw-status').textContent='Compressing and uploading…';
+ imgwBusy=true;$('imgw-drop').classList.add('busy');$('imgw-status').textContent='Compressing and saving…';
  try{
   if(!window.PageImages)throw new Error('Image uploads are not ready yet.');
   const r=await window.PageImages.upload(file);
@@ -3253,7 +3252,7 @@ function buildChecklistWidget(ui, p) {
 }
 
 /* ---------- Daily Summary: month-to-date numbers, month-end reset and the archive ----------
-   Everything lives inside appData (the CSAT counts in the widget, chatLog, csatLog, sumMonth, sumArchive), so it is saved on this device and synced with the rest of your workspace.
+   Everything lives inside appData (the CSAT counts in the widget, chatLog, csatLog, sumMonth, sumArchive), so it is saved with the rest of your workspace.
    Months follow the island's time zone. When a new month starts: the old month's AHT + CSAT is written to sumArchive (with the time it was recorded), the CSAT counts go back to 0
    (the target stays) and last month's chats leave the history. */
 function sumMonthKey(ts){return window.SmartScheduleManager.dayOf(ts==null?Date.now():ts).slice(0,7)}
@@ -3584,7 +3583,7 @@ function renderVTabs(){const box=$('vt-scroll');box.replaceChildren();
  const add=el('button','vt-add');add.type='button';add.textContent='+';add.title='Add a variant';add.setAttribute('aria-label','Add a variant');add.onclick=addEditVariant;box.append(add);
  const d=$('vt-del');d.innerHTML=ic('trash');d.hidden=vs.length<2;d.title='Delete variant '+(vcur+1);
  const on=box.querySelector('.on');if(on){const l=on.offsetLeft-box.offsetLeft,r=l+on.offsetWidth;if(l<box.scrollLeft)box.scrollLeft=l-4;else if(r>box.scrollLeft+box.clientWidth)box.scrollLeft=r-box.clientWidth+4}}
-function switchEditVariant(i){if(i===vcur||!vs[i])return;if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function switchEditVariant(i){if(i===vcur||!vs[i])return;if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();vsLoad(i);const mb=$('page-modal').querySelector('.mb');if(mb)mb.scrollTop=0}
 
 /* ---- page editor: checklist block (one list per variant, kept in vs[i].checks) ---- */
@@ -3602,10 +3601,10 @@ function paintChecksEd(){const box=$('page-ck-list');box.replaceChildren();
   del.onclick=()=>{editChecks.splice(i,1);paintChecksEd()};
   row.append(inp,mv('Move up','\u2191',i-1),mv('Move down','\u2193',i+1),del);box.append(row)});
  $('page-ck-clear').hidden=!editChecks.length}
-function addEditVariant(){if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function addEditVariant(){if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();vs.push(blankVariant());vsLoad(vs.length-1);const mb=$('page-modal').querySelector('.mb');if(mb)mb.scrollTop=0;
  const box=$('vt-scroll');box.scrollLeft=box.scrollWidth;$('page-title-input').focus()}
-async function removeEditVariant(){if(vs.length<2)return;if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+async function removeEditVariant(){if(vs.length<2)return;if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  if(!await askConfirm('Delete variant '+(vcur+1)+'? Its text and image are removed when you save the page.',null,'Delete variant'))return;
  vsCapture();vs.splice(vcur,1);vsLoad(Math.min(vcur,vs.length-1))}
 
@@ -3621,7 +3620,7 @@ function openEditPageModal(id){const p=appData.pages.find(x=>x.id===id);if(!p)re
  vsLoad(0);
  openModal('page-modal')}
 
-function savePage(){if(window.PageImages?.uploading){showToast('Wait for the image upload to finish.');return}
+function savePage(){if(window.PageImages?.uploading){showToast('Wait for the image to finish saving.');return}
  vsCapture();const id=$('page-id-input').value;
  let list=vs.map(v=>({title:v.title.trim(),content:v.content,image:pageImageProps(v).image||null,key:v.key||'',checks:cleanChecks(v.checks)}));
  if(list.length>1){list=list.filter(v=>v.title||v.content.trim()||v.image);list.forEach((v,i)=>{if(!v.title)v.title='Variant '+(i+1)})}
@@ -4092,7 +4091,7 @@ function copyPage(id){const p=appData.pages.find(x=>x.id===id);if(!p)return;if(w
  const card=nodes.get(id);if(card){card.classList.remove('copy-ok');void card.offsetWidth;card.classList.add('copy-ok');setTimeout(()=>card.classList.remove('copy-ok'),1200)}})}
 /* ---------- Documentation chats: up to 3 customers at once ----------
    Each chat holds working COPIES of templates, so filling one in never touches the template itself or another chat.
-   Chats live only in sessionStorage: they survive a refresh, are cleared when the tab closes, and are never part of appData, so they never sync or get backed up. */
+   Chats live only in sessionStorage: they survive a refresh, are cleared when the tab closes, and are never part of appData. */
 const CHAT_MAX=3,CHAT_KEY='ataraxia_chats';
 let chats=[],chatUI={},_chatT=0;
 const CHAT_X='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
@@ -5176,25 +5175,29 @@ function validAppData(d){return d&&typeof d==='object'&&!Array.isArray(d)&&
 </script>
 <script id="page-images-script">
 window.PageImages=(()=>{
- const IS_OFFLINE=window.__ATARAXIA_MODE__==='offline';
  const $=id=>document.getElementById(id);
- const request=body=>(IS_OFFLINE?window.localMedia:window.serverRequest)('media',body);
- let draft=null,uploading=false,editorGeneration=0,epoch=0;
+ const FALLBACK_BK={
+  request:body=>{if(!window.localMedia)throw new Error('Image storage is not ready.');return window.localMedia('media',body)},
+  cap:25*1024*1024,capLabel:'25 MB',manageLabel:'Manage saved images',
+  keyRe:/^(?:[a-f0-9]{64}\/[a-f0-9]{48}|img_[A-Za-z0-9]{4,40})$/,
+  savingMsg:'Compressing and saving…',savedPrefix:'Saved · ',usageNote:'',
+  deletePrompt:name=>'Delete "'+name+'" from local storage? Pages using it will lose the image.'
+ };
+ const bk=()=>window.__MEDIA_BACKEND__||FALLBACK_BK;
+ const request=body=>bk().request(body);
+ let draft=null,saving=false,editorGeneration=0,epoch=0;
  const cache=new Map();
  const info=text=>{const el=$('page-image-status');if(el)el.textContent=text};
- const CAP=IS_OFFLINE?25*1024*1024:5*1024*1024;
- const CAP_LABEL=IS_OFFLINE?'25 MB':'5 MB';
- const MANAGE_LABEL=IS_OFFLINE?'Manage saved images':'Manage images';
  let used=null;
  const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(0,Math.round(n/1024))+' KB';
  function paintUsage(){const ring=$('page-image-ring'),b=$('page-image-manage');if(!ring||!b)return;
-  if(used==null){ring.removeAttribute('data-level');ring.style.setProperty('--left','0');b.title=MANAGE_LABEL;b.setAttribute('aria-label',MANAGE_LABEL);return}
-  const left=Math.max(0,CAP-used),pct=Math.min(100,left/CAP*100),t=fmtSize(left)+' of '+CAP_LABEL+' left';
+  const B=bk();
+  if(used==null){ring.removeAttribute('data-level');ring.style.setProperty('--left','0');b.title=B.manageLabel;b.setAttribute('aria-label',B.manageLabel);return}
+  const left=Math.max(0,B.cap-used),pct=Math.min(100,left/B.cap*100),t=fmtSize(left)+' of '+B.capLabel+' left';
   ring.style.setProperty('--left',pct.toFixed(1));ring.dataset.level=pct<=10?'low':pct<=20?'warn':'ok';
-  b.title=MANAGE_LABEL+' · '+t;b.setAttribute('aria-label',MANAGE_LABEL+'. '+t)}
+  b.title=B.manageLabel+' · '+t;b.setAttribute('aria-label',B.manageLabel+'. '+t)}
  async function refreshUsage(){try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage()}catch(e){}}
- const KEY_RE=IS_OFFLINE?/^(?:[a-f0-9]{64}\/[a-f0-9]{48}|img_[A-Za-z0-9]{4,40})$/:/^[a-f0-9]{64}\/[a-f0-9]{48}$/;
- function props(p){const i=p?.image;return i&&KEY_RE.test(i.key)?{image:{key:i.key,position:i.position==='above'?'above':'below',alt:String(i.alt||'').slice(0,200)}}:{}}
+ function props(p){const i=p?.image;return i&&bk().keyRe.test(i.key)?{image:{key:i.key,position:i.position==='above'?'above':'below',alt:String(i.alt||'').slice(0,200)}}:{}}
  function syncPos(){const b=$('page-image-pos-btn'),s=$('page-image-position');if(!b||!s)return;const v=s.value==='above'?'above':'below',t=v==='above'?'Image above text':'Image below text';b.dataset.pos=v;b.title=t+' (click to switch)';b.setAttribute('aria-label',t+'. Click to switch.')}
  function edit(p){editorGeneration++;draft=props(p).image||null;{const d=$('page-img-sec');if(d)d.open=!!draft}$('page-image-file').value='';$('page-image-position').value=draft?.position||'below';$('page-image-alt').value=draft?.alt||'';syncPos();$('page-image-preview').replaceChildren();info(draft?'Image attached.':'No image attached.');if(draft)mount($('page-image-preview'),{image:draft});}
  function value(){return draft?{...draft,position:$('page-image-position').value,alt:$('page-image-alt').value.trim().slice(0,200)}:null}
@@ -5331,23 +5334,22 @@ window.PageImages=(()=>{
  }
  const toB64=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)});
  async function encode(file){return toB64(await compress(file,false))}
- async function attach(f){if(!f||uploading)return;const gen=editorGeneration;uploading=true;info(IS_OFFLINE?'Compressing and saving…':'Compressing and uploading…');try{const data=await encode(f),r=await request({action:'upload',data,name:f.name});if(gen!==editorGeneration)return;draft={key:r.key,position:$('page-image-position').value,alt:$('page-image-alt').value};$('page-image-preview').replaceChildren();mount($('page-image-preview'),{image:draft});info((IS_OFFLINE?'Saved · ':'Uploaded · ')+Math.ceil(r.size/1024)+' KB. Save the page to attach it.');refreshUsage();}catch(e){if(gen===editorGeneration)info(String(e.message||e));}finally{uploading=false;$('page-image-file').value=''}}
+ async function attach(f){if(!f||saving)return;const gen=editorGeneration,B=bk();saving=true;info(B.savingMsg);try{const data=await encode(f),r=await request({action:'store',data,name:f.name});if(gen!==editorGeneration)return;draft={key:r.key,position:$('page-image-position').value,alt:$('page-image-alt').value};$('page-image-preview').replaceChildren();mount($('page-image-preview'),{image:draft});info(B.savedPrefix+Math.ceil(r.size/1024)+' KB. Save the page to attach it.');refreshUsage();}catch(e){if(gen===editorGeneration)info(String(e.message||e));}finally{saving=false;$('page-image-file').value=''}}
  $('page-image-file').onchange=()=>attach($('page-image-file').files[0]);
  const shot=b=>new File([b],'Screenshot '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','-'),{type:b.type});
  document.addEventListener('paste',e=>{if(!$('page-modal').classList.contains('open'))return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(!f)return;e.preventDefault();e.stopPropagation();attach(shot(f))},true);
  $('page-image-paste').onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t)return attach(shot(await it.getType(t)))}info('No image on the clipboard. Press Win + Shift + S, select an area, then try again.')}catch(e){info('The browser blocked clipboard access. Press Ctrl + V here instead.')}};
  $('page-image-pos-btn').onclick=()=>{const s=$('page-image-position');s.value=s.value==='above'?'below':'above';syncPos()};syncPos();
  $('page-image-remove').onclick=()=>{draft=null;$('page-image-preview').replaceChildren();info('Image detached. Save the page to keep this change.');};
- $('page-image-manage').onclick=async()=>{const list=$('page-image-library');list.replaceChildren();try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage();info(Math.ceil(used/1024)+' KB of '+CAP_LABEL+' used.'+(IS_OFFLINE?'':' Deleting affects all shared copies.'));for(const i of r.images){const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');row.className='seg';label.textContent=i.name+' · '+Math.ceil(i.size/1024)+' KB';b.type='button';b.className='btn out sm';b.textContent='Delete image';b.onclick=async()=>{const prompt=IS_OFFLINE?'Delete "'+i.name+'" from local storage? Pages using it will lose the image.':'Delete "'+i.name+'" from the server? Every page and shared copy using this image will lose it. This can\'t be undone.';if(!await askConfirm(prompt,'Delete image','Delete image'))return;try{await request({action:'delete',key:i.key});cache.get(i.key)?.then(URL.revokeObjectURL,()=>{});cache.delete(i.key);if(draft?.key===i.key){draft=null;$('page-image-preview').replaceChildren()}window.dispatchEvent(new CustomEvent('page-image-deleted',{detail:{key:i.key}}));row.remove();refreshUsage();info('Image deleted.');}catch(e){info(String(e.message||e))}};row.append(label,b);list.append(row)}}catch(e){info(String(e.message||e))}};
+ $('page-image-manage').onclick=async()=>{const list=$('page-image-library'),B=bk();list.replaceChildren();try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage();info(Math.ceil(used/1024)+' KB of '+B.capLabel+' used.'+B.usageNote);for(const i of r.images){const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');row.className='seg';label.textContent=i.name+' · '+Math.ceil(i.size/1024)+' KB';b.type='button';b.className='btn out sm';b.textContent='Delete image';b.onclick=async()=>{if(!await askConfirm(B.deletePrompt(i.name),'Delete image','Delete image'))return;try{await request({action:'delete',key:i.key});cache.get(i.key)?.then(URL.revokeObjectURL,()=>{});cache.delete(i.key);if(draft?.key===i.key){draft=null;$('page-image-preview').replaceChildren()}window.dispatchEvent(new CustomEvent('page-image-deleted',{detail:{key:i.key}}));row.remove();refreshUsage();info('Image deleted.');}catch(e){info(String(e.message||e))}};row.append(label,b);list.append(row)}}catch(e){info(String(e.message||e))}};
  window.addEventListener('app-locked',()=>{used=null;paintUsage();epoch++;editorGeneration++;for(const v of cache.values())v.then(URL.revokeObjectURL,()=>{});cache.clear();draft=null;$('page-image-preview').replaceChildren();$('page-image-library').replaceChildren();lbClose();document.querySelectorAll('.page-image-box img').forEach(i=>i.removeAttribute('src'));document.querySelectorAll('.page-img-zoom').forEach(b=>{b.hidden=true});});
- async function upload(f){const blob=await compress(f,true),r=await request({action:'upload',data:await toB64(blob),name:f.name});refreshUsage();return {...r,thumb:URL.createObjectURL(blob)}}
- return {edit,value,mount,props,upload,enlarge,refreshUsage,get uploading(){return uploading}};
+ async function store(f){const blob=await compress(f,true),r=await request({action:'store',data:await toB64(blob),name:f.name});refreshUsage();return {...r,thumb:URL.createObjectURL(blob)}}
+ return {edit,value,mount,props,upload:store,enlarge,refreshUsage,get uploading(){return saving}};
 })();
 renderPages();
 </script>
 <script id="backup-common-script">
-/* Shared backup, encryption, legacy-format parsing, diff/merge, and themed dialog helpers.
-   Used by both online (index.html) and offline (local.html) shells. */
+/* Shared backup, encryption, legacy-format parsing, diff/merge, and themed dialog helpers. */
 window.AtaraxiaBackup=(function(){
 'use strict';
 const te=new TextEncoder(),td=new TextDecoder(),ITER=310000;
@@ -5381,7 +5383,7 @@ async function decryptEnvelope(h,pw){
 }
 
 /* Parse any supported backup format:
-   1. Encrypted ataraxia-userdata .txt (from live site or old/new offline HTML)
+   1. Encrypted ataraxia-userdata .txt
    2. Legacy self-contained .html carrying an embedded ATX_USERDATA block
    3. Plain .json backup ({ appData, lockData } or raw { books, chapters, pages })
    4. Legacy exported .html carrying /*DATA_START* /.../*DATA_END* / */
@@ -5402,7 +5404,7 @@ function parseAnyBackupText(txt){
   }
   throw 'bad';
  }
- // 2: Legacy offline HTML with embedded encrypted ATX_USERDATA block
+ // 2: Legacy HTML with embedded encrypted ATX_USERDATA block
  const idx=s.indexOf(EMBED_MARK);
  if(idx>=0){
   const start=idx+EMBED_MARK.length,end=s.indexOf('<'+'/script>',start);
@@ -5887,7 +5889,7 @@ function openPasswordDialog({title,subtitle,onSubmit,onCancel,mountIn}){
  let settled=false;
  const {mb,mf,close}=openDialog({
   title:title||'Enter file password',
-  subtitle:subtitle||'Type the password this file was saved with (this is the file password, not your online account password).',
+  subtitle:subtitle||'Type the password this file was saved with.',
   width:'440px',mountIn,
   onClose:()=>{if(!settled&&onCancel)onCancel()}
  });
@@ -5949,8 +5951,8 @@ return {
 </script>
 <script type="text/plain" id="ATX_USERDATA"></script>
 <script id="lock-script">
-/* Offline-only profile, password lock, IndexedDB image store, effortless save/auto-save,
-   and universal legacy backup importer (.txt, .json, legacy embedded/plain .html). No network access. */
+/* Local profile, password lock, IndexedDB image store, local file saving,
+   and legacy backup importer (.txt, .json, legacy embedded/plain .html). */
 (function(){
 'use strict';
 const G=id=>document.getElementById(id);
@@ -6041,7 +6043,7 @@ window.localMedia=async(path,b={})=>{
  if(locked)throw new Error('Unlock first.');
  if(path!=='media')throw new Error('Not available.');
  await ensureMediaMigrated();
- if(b.action==='upload'){
+ if(b.action==='store'||b.action==='upload'){
   if(typeof b.data!=='string'||!/^[A-Za-z0-9+/=]+$/.test(b.data))throw new Error('Bad image.');
   const all=await getAllMedia();
   const used=Object.values(all).reduce((n,i)=>n+(+i.size||0),0);
@@ -6071,7 +6073,7 @@ window.localMedia=async(path,b={})=>{
  throw new Error('Not available.');
 };
 
-/* ---------- In-place workspace adoption (shared API with online.js) ---------- */
+/* ---------- In-place workspace adoption ---------- */
 function adopt(o,keep){
  if(!validAppData(o))throw new Error('Invalid workspace data');
  const sigP=p=>JSON.stringify([p.variants&&p.variants.length?p.variants.map(v=>v.content):p.content,p.activeVariant||0]);
@@ -6327,7 +6329,7 @@ async function attempt(e){
   }else if(mode==='import'&&pendParsed){
    let payload;
    try{payload=await BK.decryptEnvelope(pendParsed.envelope,pw)}
-   catch(_){return fail('Wrong file password. Use the password from when the file was saved (not your online account password).')}
+   catch(_){return fail('Wrong file password. Enter the password used when this file was saved.')}
    if(!payload||!validAppData(payload.appData))return fail('The data file is not valid.');
    const h=pendHandle;pendParsed=null;pendHandle=null;
    const L=getAuth()?localData():null,D=L?BK.diffData(L,payload.appData):null;
@@ -6497,7 +6499,7 @@ function downloadBlankOfflineHtml(){
  if(typeof generateUpdatedHtmlString!=='function'){toast('Cannot export blank HTML right now.');return}
  const raw=generateUpdatedHtmlString(BK.EMPTY_DATA);
  BK.downloadBlob(new Blob([raw],{type:'text/html;charset=utf-8'}),'Ataraxia_base.html');
- toast('Downloaded blank offline app (Ataraxia_base.html).');
+ toast('Downloaded blank workbook (Ataraxia_base.html).');
 }
 
 const fmtT=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
@@ -6665,7 +6667,7 @@ function makeWheel(host,defs,cb,opt){opt=opt||{};
  w.onpointermove=e=>{if(act)move(e)};w.onpointerup=w.onpointercancel=()=>{act=null};
  host.append(w,rows);paint()}
 
-/* ---------- website theme (Main = background, Accent = buttons, Secondary = highlights) ---------- */
+/* ---------- app theme (Main = background, Accent = buttons, Secondary = highlights) ---------- */
 const TK=['--bg','--bg2','--surf','--card','--line','--bar','--txt','--mut','--p','--on-p','--pc','--on-pc','--danger','--lk1','--lk2','--lk1s','--lk2s','--lk-ang','--lk-blur','--lk-fg','--r0','--r1','--r2','--r3','--r4','--r5','--ff','--cs','--sh','--pad-bg','--pad-blur','--pad-fg','--pad-in'];
 const clone=o=>o?JSON.parse(JSON.stringify(o)):null;
 const RGB=x=>{const n=parseInt(x.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
@@ -7006,7 +7008,7 @@ function paint(){const v=on();B.classList.toggle('on',v);B.setAttribute('aria-ch
 window.paintDocSkipOpen=paint;
 B.onclick=()=>{appData.settings.skipClearOpen=!on();persistLocal();paint();if(typeof renderChats==='function'&&appData.activeChapterId===DOC_CHATS_ID)renderChats();showToast(on()?'Opening spiel will not be copied when clearing or closing a chat.':'Opening spiel will be copied when clearing or closing a chat.')};
 paint()})();
-/* automatic tagging switches (Settings > General > Break reminders). Saved with the workspace, so they sync like the rest of your data */
+/* automatic tagging switches (Settings > Island & breaks). Saved with the workspace. */
 (function(){const M=window.SmartScheduleManager,T=document.getElementById('auto-tag'),S=document.getElementById('auto-start'),E=document.getElementById('auto-end'),sub=document.getElementById('auto-sub');if(!M||!T||!S||!E||!sub)return;
 const A=()=>M.cfg().auto;
 function paint(){const a=A();[[T,!!a.on],[S,!!a.start],[E,!!a.end]].forEach(([b,v])=>{b.classList.toggle('on',v);b.setAttribute('aria-checked',v?'true':'false')});sub.hidden=!a.on}

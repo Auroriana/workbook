@@ -379,7 +379,7 @@ html.unlocked #lock{opacity:0;visibility:hidden;pointer-events:none;transform:sc
 .lk-lnk:hover,.lk-lnk:focus-visible{opacity:1;outline:none}.lk-lnk[hidden]{display:none}
 .btn[hidden]{display:none}
 .fs-row{margin-top:10px}.fs-n{font-size:13px;font-weight:600}.fs-row .hint{margin:2px 0 6px}
-/* sidebar footer: lock + sync status */
+/* sidebar footer */
 .chip-ch{display:flex;align-items:center;gap:8px}
 .cgrip{flex:none;display:grid;place-items:center;width:20px;height:24px;margin-left:-6px;border-radius:6px;opacity:.5;cursor:grab;touch-action:none}
 .cgrip:hover{opacity:1;background:rgba(127,127,127,.18)}.cgrip svg{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -842,7 +842,7 @@ html.lite .copy-pop{-webkit-backdrop-filter:none;backdrop-filter:none;background
 .pi input.pi-alt{flex:1;min-width:160px;width:auto;height:36px;padding:0 14px;border-radius:999px;font-size:14px}
 #page-image-preview:empty,#page-image-library:empty{display:none}#page-image-preview img{border-radius:12px;border:1px solid var(--line)}#page-image-library .seg{align-items:center;justify-content:space-between;margin-top:6px}
 .page-image-box{position:relative;width:fit-content;max-width:100%;margin:8px 0;min-height:40px}.page-image-box img{display:block;max-width:100%;height:auto;border-radius:8px}#page-image-preview img{max-height:180px}#page-image-library{max-height:180px;overflow:auto}
-/* compact page-image editor: icon buttons, arrow for position, trash on the image, upload icon for the library */
+/* compact page-image editor: icon buttons, arrow for position, trash on the image, library icon */
 .pi .btn.out.sm.ico{width:36px;height:36px;min-width:0;padding:0;display:inline-grid;place-items:center;flex:none;position:relative}
 .pi .ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #page-image-pos-btn[data-pos="below"] .pos-up,#page-image-pos-btn[data-pos="above"] .pos-down{display:none}

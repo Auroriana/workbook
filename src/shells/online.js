@@ -39,6 +39,14 @@ window.serverRequest=async(path,body={})=>{
  if(!document.documentElement.classList.contains('unlocked')||!auth?.currentUser)throw new Error('Sign in online to use cloud images and sync.');
  return api(path,{...body,token:await auth.currentUser.getIdToken()});
 };
+window.__MEDIA_BACKEND__={
+ request:body=>window.serverRequest('media',body&&body.action==='store'?Object.assign({},body,{action:'upload'}):body),
+ cap:5*1024*1024,capLabel:'5 MB',manageLabel:'Manage images',
+ keyRe:/^[a-f0-9]{64}\/[a-f0-9]{48}$/,
+ savingMsg:'Compressing and uploading…',savedPrefix:'Uploaded · ',
+ usageNote:' Deleting affects all shared copies.',
+ deletePrompt:name=>'Delete "'+name+'" from the server? Every page and shared copy using this image will lose it. This can\'t be undone.'
+};
 
 /* ---------- login screen ---------- */
 const DEFMSG={login:'Log in to your account',key:'Enter the master key to continue',signup:'Create your account',reset:'Reset your password with the master key'};

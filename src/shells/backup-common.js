@@ -1,5 +1,4 @@
-/* Shared backup, encryption, legacy-format parsing, diff/merge, and themed dialog helpers.
-   Used by both online (index.html) and offline (local.html) shells. */
+/* Shared backup, encryption, legacy-format parsing, diff/merge, and themed dialog helpers. */
 window.AtaraxiaBackup=(function(){
 'use strict';
 const te=new TextEncoder(),td=new TextDecoder(),ITER=310000;
@@ -33,7 +32,7 @@ async function decryptEnvelope(h,pw){
 }
 
 /* Parse any supported backup format:
-   1. Encrypted ataraxia-userdata .txt (from live site or old/new offline HTML)
+   1. Encrypted ataraxia-userdata .txt
    2. Legacy self-contained .html carrying an embedded ATX_USERDATA block
    3. Plain .json backup ({ appData, lockData } or raw { books, chapters, pages })
    4. Legacy exported .html carrying /*DATA_START* /.../*DATA_END* / */
@@ -54,7 +53,7 @@ function parseAnyBackupText(txt){
   }
   throw 'bad';
  }
- // 2: Legacy offline HTML with embedded encrypted ATX_USERDATA block
+ // 2: Legacy HTML with embedded encrypted ATX_USERDATA block
  const idx=s.indexOf(EMBED_MARK);
  if(idx>=0){
   const start=idx+EMBED_MARK.length,end=s.indexOf('<'+'/script>',start);
@@ -539,7 +538,7 @@ function openPasswordDialog({title,subtitle,onSubmit,onCancel,mountIn}){
  let settled=false;
  const {mb,mf,close}=openDialog({
   title:title||'Enter file password',
-  subtitle:subtitle||'Type the password this file was saved with (this is the file password, not your online account password).',
+  subtitle:subtitle||'Type the password this file was saved with.',
   width:'440px',mountIn,
   onClose:()=>{if(!settled&&onCancel)onCancel()}
  });

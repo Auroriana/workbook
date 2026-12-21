@@ -45,7 +45,7 @@ function makeWheel(host,defs,cb,opt){opt=opt||{};
  w.onpointermove=e=>{if(act)move(e)};w.onpointerup=w.onpointercancel=()=>{act=null};
  host.append(w,rows);paint()}
 
-/* ---------- website theme (Main = background, Accent = buttons, Secondary = highlights) ---------- */
+/* ---------- app theme (Main = background, Accent = buttons, Secondary = highlights) ---------- */
 const TK=['--bg','--bg2','--surf','--card','--line','--bar','--txt','--mut','--p','--on-p','--pc','--on-pc','--danger','--lk1','--lk2','--lk1s','--lk2s','--lk-ang','--lk-blur','--lk-fg','--r0','--r1','--r2','--r3','--r4','--r5','--ff','--cs','--sh','--pad-bg','--pad-blur','--pad-fg','--pad-in'];
 const clone=o=>o?JSON.parse(JSON.stringify(o)):null;
 const RGB=x=>{const n=parseInt(x.slice(1),16);return[n>>16&255,n>>8&255,n&255]};

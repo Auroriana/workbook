@@ -1,23 +1,27 @@
 window.PageImages=(()=>{
- const IS_OFFLINE=window.__ATARAXIA_MODE__==='offline';
  const $=id=>document.getElementById(id);
- const request=body=>(IS_OFFLINE?window.localMedia:window.serverRequest)('media',body);
- let draft=null,uploading=false,editorGeneration=0,epoch=0;
+ const FALLBACK_BK={
+  request:body=>{if(!window.localMedia)throw new Error('Image storage is not ready.');return window.localMedia('media',body)},
+  cap:25*1024*1024,capLabel:'25 MB',manageLabel:'Manage saved images',
+  keyRe:/^(?:[a-f0-9]{64}\/[a-f0-9]{48}|img_[A-Za-z0-9]{4,40})$/,
+  savingMsg:'Compressing and saving…',savedPrefix:'Saved · ',usageNote:'',
+  deletePrompt:name=>'Delete "'+name+'" from local storage? Pages using it will lose the image.'
+ };
+ const bk=()=>window.__MEDIA_BACKEND__||FALLBACK_BK;
+ const request=body=>bk().request(body);
+ let draft=null,saving=false,editorGeneration=0,epoch=0;
  const cache=new Map();
  const info=text=>{const el=$('page-image-status');if(el)el.textContent=text};
- const CAP=IS_OFFLINE?25*1024*1024:5*1024*1024;
- const CAP_LABEL=IS_OFFLINE?'25 MB':'5 MB';
- const MANAGE_LABEL=IS_OFFLINE?'Manage saved images':'Manage images';
  let used=null;
  const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(0,Math.round(n/1024))+' KB';
  function paintUsage(){const ring=$('page-image-ring'),b=$('page-image-manage');if(!ring||!b)return;
-  if(used==null){ring.removeAttribute('data-level');ring.style.setProperty('--left','0');b.title=MANAGE_LABEL;b.setAttribute('aria-label',MANAGE_LABEL);return}
-  const left=Math.max(0,CAP-used),pct=Math.min(100,left/CAP*100),t=fmtSize(left)+' of '+CAP_LABEL+' left';
+  const B=bk();
+  if(used==null){ring.removeAttribute('data-level');ring.style.setProperty('--left','0');b.title=B.manageLabel;b.setAttribute('aria-label',B.manageLabel);return}
+  const left=Math.max(0,B.cap-used),pct=Math.min(100,left/B.cap*100),t=fmtSize(left)+' of '+B.capLabel+' left';
   ring.style.setProperty('--left',pct.toFixed(1));ring.dataset.level=pct<=10?'low':pct<=20?'warn':'ok';
-  b.title=MANAGE_LABEL+' · '+t;b.setAttribute('aria-label',MANAGE_LABEL+'. '+t)}
+  b.title=B.manageLabel+' · '+t;b.setAttribute('aria-label',B.manageLabel+'. '+t)}
  async function refreshUsage(){try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage()}catch(e){}}
- const KEY_RE=IS_OFFLINE?/^(?:[a-f0-9]{64}\/[a-f0-9]{48}|img_[A-Za-z0-9]{4,40})$/:/^[a-f0-9]{64}\/[a-f0-9]{48}$/;
- function props(p){const i=p?.image;return i&&KEY_RE.test(i.key)?{image:{key:i.key,position:i.position==='above'?'above':'below',alt:String(i.alt||'').slice(0,200)}}:{}}
+ function props(p){const i=p?.image;return i&&bk().keyRe.test(i.key)?{image:{key:i.key,position:i.position==='above'?'above':'below',alt:String(i.alt||'').slice(0,200)}}:{}}
  function syncPos(){const b=$('page-image-pos-btn'),s=$('page-image-position');if(!b||!s)return;const v=s.value==='above'?'above':'below',t=v==='above'?'Image above text':'Image below text';b.dataset.pos=v;b.title=t+' (click to switch)';b.setAttribute('aria-label',t+'. Click to switch.')}
  function edit(p){editorGeneration++;draft=props(p).image||null;{const d=$('page-img-sec');if(d)d.open=!!draft}$('page-image-file').value='';$('page-image-position').value=draft?.position||'below';$('page-image-alt').value=draft?.alt||'';syncPos();$('page-image-preview').replaceChildren();info(draft?'Image attached.':'No image attached.');if(draft)mount($('page-image-preview'),{image:draft});}
  function value(){return draft?{...draft,position:$('page-image-position').value,alt:$('page-image-alt').value.trim().slice(0,200)}:null}
@@ -154,16 +158,16 @@ window.PageImages=(()=>{
  }
  const toB64=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)});
  async function encode(file){return toB64(await compress(file,false))}
- async function attach(f){if(!f||uploading)return;const gen=editorGeneration;uploading=true;info(IS_OFFLINE?'Compressing and saving…':'Compressing and uploading…');try{const data=await encode(f),r=await request({action:'upload',data,name:f.name});if(gen!==editorGeneration)return;draft={key:r.key,position:$('page-image-position').value,alt:$('page-image-alt').value};$('page-image-preview').replaceChildren();mount($('page-image-preview'),{image:draft});info((IS_OFFLINE?'Saved · ':'Uploaded · ')+Math.ceil(r.size/1024)+' KB. Save the page to attach it.');refreshUsage();}catch(e){if(gen===editorGeneration)info(String(e.message||e));}finally{uploading=false;$('page-image-file').value=''}}
+ async function attach(f){if(!f||saving)return;const gen=editorGeneration,B=bk();saving=true;info(B.savingMsg);try{const data=await encode(f),r=await request({action:'store',data,name:f.name});if(gen!==editorGeneration)return;draft={key:r.key,position:$('page-image-position').value,alt:$('page-image-alt').value};$('page-image-preview').replaceChildren();mount($('page-image-preview'),{image:draft});info(B.savedPrefix+Math.ceil(r.size/1024)+' KB. Save the page to attach it.');refreshUsage();}catch(e){if(gen===editorGeneration)info(String(e.message||e));}finally{saving=false;$('page-image-file').value=''}}
  $('page-image-file').onchange=()=>attach($('page-image-file').files[0]);
  const shot=b=>new File([b],'Screenshot '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','-'),{type:b.type});
  document.addEventListener('paste',e=>{if(!$('page-modal').classList.contains('open'))return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(!f)return;e.preventDefault();e.stopPropagation();attach(shot(f))},true);
  $('page-image-paste').onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t)return attach(shot(await it.getType(t)))}info('No image on the clipboard. Press Win + Shift + S, select an area, then try again.')}catch(e){info('The browser blocked clipboard access. Press Ctrl + V here instead.')}};
  $('page-image-pos-btn').onclick=()=>{const s=$('page-image-position');s.value=s.value==='above'?'below':'above';syncPos()};syncPos();
  $('page-image-remove').onclick=()=>{draft=null;$('page-image-preview').replaceChildren();info('Image detached. Save the page to keep this change.');};
- $('page-image-manage').onclick=async()=>{const list=$('page-image-library');list.replaceChildren();try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage();info(Math.ceil(used/1024)+' KB of '+CAP_LABEL+' used.'+(IS_OFFLINE?'':' Deleting affects all shared copies.'));for(const i of r.images){const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');row.className='seg';label.textContent=i.name+' · '+Math.ceil(i.size/1024)+' KB';b.type='button';b.className='btn out sm';b.textContent='Delete image';b.onclick=async()=>{const prompt=IS_OFFLINE?'Delete "'+i.name+'" from local storage? Pages using it will lose the image.':'Delete "'+i.name+'" from the server? Every page and shared copy using this image will lose it. This can\'t be undone.';if(!await askConfirm(prompt,'Delete image','Delete image'))return;try{await request({action:'delete',key:i.key});cache.get(i.key)?.then(URL.revokeObjectURL,()=>{});cache.delete(i.key);if(draft?.key===i.key){draft=null;$('page-image-preview').replaceChildren()}window.dispatchEvent(new CustomEvent('page-image-deleted',{detail:{key:i.key}}));row.remove();refreshUsage();info('Image deleted.');}catch(e){info(String(e.message||e))}};row.append(label,b);list.append(row)}}catch(e){info(String(e.message||e))}};
+ $('page-image-manage').onclick=async()=>{const list=$('page-image-library'),B=bk();list.replaceChildren();try{const r=await request({action:'list'});used=r.images.reduce((n,i)=>n+(+i.size||0),0);paintUsage();info(Math.ceil(used/1024)+' KB of '+B.capLabel+' used.'+B.usageNote);for(const i of r.images){const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');row.className='seg';label.textContent=i.name+' · '+Math.ceil(i.size/1024)+' KB';b.type='button';b.className='btn out sm';b.textContent='Delete image';b.onclick=async()=>{if(!await askConfirm(B.deletePrompt(i.name),'Delete image','Delete image'))return;try{await request({action:'delete',key:i.key});cache.get(i.key)?.then(URL.revokeObjectURL,()=>{});cache.delete(i.key);if(draft?.key===i.key){draft=null;$('page-image-preview').replaceChildren()}window.dispatchEvent(new CustomEvent('page-image-deleted',{detail:{key:i.key}}));row.remove();refreshUsage();info('Image deleted.');}catch(e){info(String(e.message||e))}};row.append(label,b);list.append(row)}}catch(e){info(String(e.message||e))}};
  window.addEventListener('app-locked',()=>{used=null;paintUsage();epoch++;editorGeneration++;for(const v of cache.values())v.then(URL.revokeObjectURL,()=>{});cache.clear();draft=null;$('page-image-preview').replaceChildren();$('page-image-library').replaceChildren();lbClose();document.querySelectorAll('.page-image-box img').forEach(i=>i.removeAttribute('src'));document.querySelectorAll('.page-img-zoom').forEach(b=>{b.hidden=true});});
- async function upload(f){const blob=await compress(f,true),r=await request({action:'upload',data:await toB64(blob),name:f.name});refreshUsage();return {...r,thumb:URL.createObjectURL(blob)}}
- return {edit,value,mount,props,upload,enlarge,refreshUsage,get uploading(){return uploading}};
+ async function store(f){const blob=await compress(f,true),r=await request({action:'store',data:await toB64(blob),name:f.name});refreshUsage();return {...r,thumb:URL.createObjectURL(blob)}}
+ return {edit,value,mount,props,upload:store,enlarge,refreshUsage,get uploading(){return saving}};
 })();
 renderPages();

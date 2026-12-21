@@ -49,7 +49,11 @@ function buildHtml(mode) {
 
   const body = shellBody
     .replace('{{LOCK_HTML}}', lockHtml)
-    .replace('{{SETTINGS_ACCOUNT_AND_DATA_HTML}}', settingsHtml);
+    .replace('{{SETTINGS_ACCOUNT_AND_DATA_HTML}}', settingsHtml)
+    .replaceAll('{{APP_NAME_LABEL}}', isOffline ? 'Workbook name' : 'Website name')
+    .replace('{{HELP_ACCOUNT_HTML}}', isOffline
+      ? '<details><summary>Profile &amp; local backups</summary><p>Your work stays on this device in your browser and saves to a local <b>Ataraxia_userdata.txt</b> file via <b>Settings &gt; Data &amp; files</b>. You can also import older <b>.txt</b>, <b>.json</b>, or <b>.html</b> backups. <b>Lock now</b> covers the screen until you unlock again.</p></details>'
+      : '<details><summary>Account, sync, backup</summary><p>Log in to sync across devices. Settings &gt; Data &amp; files imports your saved user data txt, exports an encrypted txt backup, downloads a standalone local HTML file, and lets you restore automatic cloud backups. <b>Lock now</b> covers the screen until you retype your password.</p></details>');
 
   const safeData = initialData.replace(/</g, '\\u003c');
 
@@ -64,7 +68,7 @@ function buildHtml(mode) {
     `<style>\n${css}\n</style>`,
     '</head>',
     body,
-    `<script id="data-script">\nwindow.__ATARAXIA_MODE__ = ${JSON.stringify(mode)};\nconst INITIAL_DATA = /*DATA_START*/${safeData}/*DATA_END*/;\n</script>`,
+    `<script id="data-script">\nconst INITIAL_DATA = /*DATA_START*/${safeData}/*DATA_END*/;\n</script>`,
     `<script>\n${safeInlineScript(coreApp, 'src/core/app.js')}\n</script>`,
     `<script id="page-images-script">\n${safeInlineScript(pageImages, 'src/core/page-images.js')}\n</script>`,
     `<script id="backup-common-script">\n${safeInlineScript(backupCommon, 'src/shells/backup-common.js')}\n</script>`,

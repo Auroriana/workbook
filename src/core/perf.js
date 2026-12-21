@@ -30,7 +30,7 @@ function paint(){const v=on();B.classList.toggle('on',v);B.setAttribute('aria-ch
 window.paintDocSkipOpen=paint;
 B.onclick=()=>{appData.settings.skipClearOpen=!on();persistLocal();paint();if(typeof renderChats==='function'&&appData.activeChapterId===DOC_CHATS_ID)renderChats();showToast(on()?'Opening spiel will not be copied when clearing or closing a chat.':'Opening spiel will be copied when clearing or closing a chat.')};
 paint()})();
-/* automatic tagging switches (Settings > General > Break reminders). Saved with the workspace, so they sync like the rest of your data */
+/* automatic tagging switches (Settings > Island & breaks). Saved with the workspace. */
 (function(){const M=window.SmartScheduleManager,T=document.getElementById('auto-tag'),S=document.getElementById('auto-start'),E=document.getElementById('auto-end'),sub=document.getElementById('auto-sub');if(!M||!T||!S||!E||!sub)return;
 const A=()=>M.cfg().auto;
 function paint(){const a=A();[[T,!!a.on],[S,!!a.start],[E,!!a.end]].forEach(([b,v])=>{b.classList.toggle('on',v);b.setAttribute('aria-checked',v?'true':'false')});sub.hidden=!a.on}

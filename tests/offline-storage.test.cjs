@@ -167,9 +167,17 @@ test('built single-file index.html and local.html are clean, self-contained, and
   assert.equal(idx.includes('BASE_HTML_EDIT_HERE'), false);
   assert.ok(Buffer.byteLength(idx, 'utf8') < 2.2 * 1024 * 1024, 'index.html should be ~1.9MB without duplicated BASE_HTML');
 
-  // local.html has strict offline CSP and zero external network tags
+  // local.html has strict offline CSP, zero external network tags, and zero website/cloud/server mentions
   assert.ok(loc.includes("connect-src 'none'"));
   assert.equal(/<(?:script|link)\b[^>]+(?:src|href)=['"]https?:\/\//i.test(loc), false);
+  const locNoVendor = loc.slice(0, loc.indexOf('id="workbook-upgrades"')) + loc.slice(loc.indexOf('/* ===== Workbook add-ons v2:'));
+  for (const forbidden of [
+    'vercel', 'firebase', 'gstatic', 'googleapis', 'github', 'ataraxia.app',
+    'live site', 'website', 'online account', 'serverRequest', 'from the server',
+    'sync across devices', 'log in to sync', 'fetch(', 'XMLHttpRequest', 'WebSocket'
+  ]) {
+    assert.equal(locNoVendor.toLowerCase().includes(forbidden.toLowerCase()), false, `local.html must not reference "${forbidden}"`);
+  }
 
   // PAN / credit-card detector & removed features completely wiped out from BOTH bundles
   for (const [name, content] of [['index.html', idx], ['local.html', loc]]) {
