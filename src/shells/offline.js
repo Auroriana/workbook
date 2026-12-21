@@ -498,6 +498,40 @@ async function saveDataFile(o){
  }finally{saving=false;paintFs();if(again){again=false;setTimeout(tickAutoSave,300)}}
 }
 
+async function saveCopyAs(){
+ if(locked){toast('Unlock first.');return false}
+ if(typeof flushLocal==='function')flushLocal();
+ try{
+  let h=null;
+  if(canFS()){
+   try{
+    h=await showSaveFilePicker({
+     id:'ataraxia-userdata-saveas',
+     suggestedName:curName(),
+     types:[{description:'Ataraxia user data (.txt)',accept:{'text/plain':['.txt']}}]
+    });
+   }catch(e){if(e&&e.name==='AbortError')return false;throw e}
+   if(/\.html?$/i.test(h.name)){
+    toast('Pick a .txt file (like Ataraxia_userdata.txt), not your .html app file.');
+    return false;
+   }
+  }
+  const txt=await makeDataTxt(await buildFullSnapshot(),Date.now());
+  if(h){
+   const w=await h.createWritable();
+   try{await w.write(txt);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}
+   toast('Saved a copy to '+h.name+'.');
+  }else{
+   BK.downloadBlob(new Blob([txt],{type:'text/plain;charset=utf-8'}),curName());
+   toast('Downloaded a copy ('+curName()+').');
+  }
+  return true;
+ }catch(e){
+  if(e&&e.name!=='AbortError')toast('Could not save a copy ('+((e&&e.name)||'error')+').');
+  return false;
+ }
+}
+
 async function downloadCopyTxt(){
  if(locked){toast('Unlock first.');return}
  if(typeof flushLocal==='function')flushLocal();
@@ -575,6 +609,7 @@ G('av-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 G('av-rm').onclick=async()=>{await saveAvatar('');toast('Profile picture removed.')};
 G('set-lock').onclick=()=>{closeModal('settings-modal');lockNow()};
 G('fs-save').onclick=()=>saveDataFile();
+G('fs-save-as').onclick=saveCopyAs;
 G('fs-as').onclick=()=>saveDataFile({as:true});
 G('fs-load').onclick=()=>openAndImport(true,false);
 G('fs-auto').onclick=()=>{if(!canFS())return;link.auto=!link.auto;idbSet(FS_DB,FS_ST,'auto',link.auto).catch(()=>{});paintFs();toast(link.auto?'Auto-save on.':'Auto-save off.')};

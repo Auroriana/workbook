@@ -110,20 +110,230 @@ const pageSig=p=>JSON.stringify([p.title||'',p.content||'',p.variants||null,p.ch
 
 function diffData(L,I){
  const ib=new Set((I.books||[]).map(x=>x.id)),ic=new Set((I.chapters||[]).map(x=>x.id)),ip=new Map((I.pages||[]).map(x=>[x.id,x])),
-  lb=new Map((L.books||[]).map(x=>[x.id,x])),lc=new Map((L.chapters||[]).map(x=>[x.id,x])),bn=id=>(lb.get(id)||{}).name||'Book',
-  path=pg=>{if(pg.chapterId==='__tools__')return 'Tools \u203a '+(pg.title||'Widget');if(/^__doc/.test(pg.chapterId))return 'Documentation \u203a '+(pg.title||'Untitled');const c=lc.get(pg.chapterId);return bn(c&&c.bookId)+' \u203a '+((c&&c.name)||'Chapter')+' \u203a '+(pg.title||'Untitled')};
- const o={pages:[],chapters:[],books:[],edited:[],renamed:[]};
+  lc=new Map((L.chapters||[]).map(x=>[x.id,x])),lp=new Map((L.pages||[]).map(x=>[x.id,x])),
+  ibMap=new Map((I.books||[]).map(x=>[x.id,x])),icMap=new Map((I.chapters||[]).map(x=>[x.id,x])),
+  lbMap=new Map((L.books||[]).map(x=>[x.id,x])),
+  mkPath=(bMap,cMap)=>pg=>{if(pg.chapterId==='__tools__')return 'Tools \u203a '+(pg.title||'Widget');if(/^__doc/.test(pg.chapterId))return 'Documentation \u203a '+(pg.title||'Untitled');const c=cMap.get(pg.chapterId);return ((bMap.get(c&&c.bookId)||{}).name||'Book')+' \u203a '+((c&&c.name)||'Chapter')+' \u203a '+(pg.title||'Untitled')},
+  lPath=mkPath(lbMap,lc),iPath=mkPath(ibMap,icMap),bn=id=>(lbMap.get(id)||{}).name||'Book';
+ const o={pages:[],chapters:[],books:[],edited:[],renamed:[],added:[]};
  (L.pages||[]).forEach(pg=>{
   if(untouched(pg)||(pg.chapterId==='__tools__'&&!pg.importData))return;
   const q=ip.get(pg.id);
-  if(!q)o.pages.push({id:pg.id,label:path(pg)});
-  else if(pageSig(q)!==pageSig(pg))o.edited.push({id:pg.id,label:path(pg)});
+  if(!q)o.pages.push({id:pg.id,label:lPath(pg),local:clone(pg)});
+  else if(pageSig(q)!==pageSig(pg))o.edited.push({id:pg.id,label:lPath(pg),local:clone(pg),incoming:clone(q)});
+ });
+ (I.pages||[]).forEach(pg=>{
+  if(untouched(pg)||(pg.chapterId==='__tools__'&&!pg.importData))return;
+  if(!lp.has(pg.id))o.added.push({id:pg.id,label:iPath(pg),incoming:clone(pg)});
  });
  (L.chapters||[]).forEach(c=>{if(!ic.has(c.id)&&!seedChap(c)&&!(L.pages||[]).some(x=>x.chapterId===c.id))o.chapters.push({id:c.id,label:bn(c.bookId)+' \u203a '+c.name+' (empty chapter)'})});
  (L.books||[]).forEach(b=>{if(!ib.has(b.id)&&!seedBook(b)&&!(L.chapters||[]).some(x=>x.bookId===b.id))o.books.push({id:b.id,label:b.name+' (empty book)'})});
- (L.books||[]).forEach(b=>{const q=(I.books||[]).find(x=>x.id===b.id);if(q&&q.name!==b.name)o.renamed.push({k:'rb:'+b.id,label:'Book \u201c'+b.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
- (L.chapters||[]).forEach(c=>{const q=(I.chapters||[]).find(x=>x.id===c.id);if(q&&q.name!==c.name)o.renamed.push({k:'rc:'+c.id,label:'Chapter \u201c'+c.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ (L.books||[]).forEach(b=>{const q=(I.books||[]).find(x=>x.id===b.id);if(q&&q.name!==b.name)o.renamed.push({k:'rb:'+b.id,kind:'Book',localName:b.name,incomingName:q.name,label:'Book \u201c'+b.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
+ (L.chapters||[]).forEach(c=>{const q=(I.chapters||[]).find(x=>x.id===c.id);if(q&&q.name!==c.name)o.renamed.push({k:'rc:'+c.id,kind:'Chapter',localName:c.name,incomingName:q.name,label:'Chapter \u201c'+c.name+'\u201d is called \u201c'+q.name+'\u201d in the file'})});
  return o;
+}
+
+/* ---------- Visual diff helpers (safe DOM nodes, zero innerHTML) ---------- */
+function diffSeq(a,b){
+ if(a.length===b.length&&a.every((v,i)=>v===b[i]))return a.map(t=>({op:'same',t}));
+ // Trim common prefix & suffix first for speed and clean alignment
+ let p=0,sa=a.length,sb=b.length;
+ while(p<sa&&p<sb&&a[p]===b[p])p++;
+ while(sa>p&&sb>p&&a[sa-1]===b[sb-1]){sa--;sb--}
+ const midA=a.slice(p,sa),midB=b.slice(p,sb);
+ const out=[];
+ for(let i=0;i<p;i++)out.push({op:'same',t:a[i]});
+ if(!midA.length){midB.forEach(t=>out.push({op:'add',t}))}
+ else if(!midB.length){midA.forEach(t=>out.push({op:'del',t}))}
+ else if(midA.length*midB.length<=50000){
+  const m=midA.length,n=midB.length,dp=new Uint32Array((m+1)*(n+1)),W=n+1;
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i*W+j]=midA[i]===midB[j]?dp[(i+1)*W+j+1]+1:Math.max(dp[(i+1)*W+j],dp[i*W+j+1]);
+  let i=0,j=0;
+  while(i<m&&j<n){
+   if(midA[i]===midB[j]){out.push({op:'same',t:midA[i]});i++;j++}
+   else if(dp[(i+1)*W+j]>=dp[i*W+j+1]){out.push({op:'del',t:midA[i++]})}
+   else{out.push({op:'add',t:midB[j++]})}
+  }
+  while(i<m)out.push({op:'del',t:midA[i++]});
+  while(j<n)out.push({op:'add',t:midB[j++]});
+ }else{
+  midA.forEach(t=>out.push({op:'del',t}));
+  midB.forEach(t=>out.push({op:'add',t}));
+ }
+ for(let i=sa;i<a.length;i++)out.push({op:'same',t:a[i]});
+ return out;
+}
+
+function pageBlocks(pg){
+ if(!pg)return {title:'',sections:[]};
+ const title=String(pg.title||'Untitled');
+ if(Array.isArray(pg.variants)&&pg.variants.length){
+  return {
+   title,
+   hasVariants:true,
+   sections:pg.variants.map((v,i)=>({
+    name:'Variant '+(i+1)+(v&&v.title?': '+v.title:''),
+    vTitle:String((v&&v.title)||''),
+    text:String((v&&v.content)||''),
+    checks:Array.isArray(v&&v.checks)?v.checks.map(c=>String((c&&c.t)||'')).filter(Boolean):[]
+   }))
+  };
+ }
+ return {
+  title,
+  hasVariants:false,
+  sections:[{
+   name:'Content',
+   vTitle:'',
+   text:String(pg.content||''),
+   checks:Array.isArray(pg.checks)?pg.checks.map(c=>String((c&&c.t)||'')).filter(Boolean):[]
+  }]
+ };
+}
+
+function changeSummaryTags(loc,inc){
+ const tags=[];
+ if((loc.title||'')!==(inc.title||''))tags.push('Title');
+ const lv=Array.isArray(loc.variants)&&loc.variants.length?loc.variants:null;
+ const iv=Array.isArray(inc.variants)&&inc.variants.length?inc.variants:null;
+ if(!!lv!==!!iv||(lv&&iv&&lv.length!==iv.length))tags.push('Variants');
+ else if(lv&&iv){
+  if(lv.some((v,i)=>String(v.title||'')!==String(iv[i].title||'')||String(v.content||'')!==String(iv[i].content||'')))tags.push('Variants');
+  if(lv.some((v,i)=>JSON.stringify(v.checks||[])!==JSON.stringify(iv[i].checks||[])))tags.push('Checklist');
+ }else{
+  if(String(loc.content||'')!==String(inc.content||''))tags.push('Content');
+  if(JSON.stringify(loc.checks||[])!==JSON.stringify(inc.checks||[]))tags.push('Checklist');
+ }
+ if(!tags.length&&(loc.activeVariant||0)!==(inc.activeVariant||0))tags.push('Active tab');
+ return tags.length?tags:['Updated'];
+}
+
+function appendInlineWords(el,oldStr,newStr,side){
+ const tok=s=>String(s||'').match(/\S+|\s+/g)||[];
+ const ops=diffSeq(tok(oldStr),tok(newStr));
+ const want=side==='left'?'del':'add',cls=side==='left'?'imp-hl-del':'imp-hl-add';
+ let any=false;
+ ops.forEach(op=>{
+  if(op.op==='same'){el.append(document.createTextNode(op.t));any=true}
+  else if(op.op===want){
+   const m=document.createElement('mark');m.className=cls;m.textContent=op.t;el.append(m);any=true;
+  }
+ });
+ if(!any){const sp=document.createElement('span');sp.className='imp-empty';sp.textContent='(empty)';el.append(sp)}
+}
+
+function pairLineDiff(oldText,newText){
+ const aLines=String(oldText||'').replace(/\r\n/g,'\n').split('\n');
+ const bLines=String(newText||'').replace(/\r\n/g,'\n').split('\n');
+ const ops=diffSeq(aLines,bLines),pairs=[];
+ let i=0;
+ while(i<ops.length){
+  if(ops[i].op==='same'){pairs.push({type:'same',left:ops[i].t,right:ops[i].t});i++;continue}
+  const dels=[],adds=[];
+  while(i<ops.length&&ops[i].op!=='same'){
+   if(ops[i].op==='del')dels.push(ops[i].t);else adds.push(ops[i].t);
+   i++;
+  }
+  const n=Math.max(dels.length,adds.length);
+  for(let k=0;k<n;k++){
+   const hasL=k<dels.length,hasR=k<adds.length;
+   pairs.push({type:hasL&&hasR?'mod':hasL?'del':'add',left:hasL?dels[k]:null,right:hasR?adds[k]:null});
+  }
+ }
+ return pairs;
+}
+
+function buildTextDiffEl(oldText,newText){
+ const wrap=document.createElement('div');wrap.className='imp-rows';
+ const pairs=pairLineDiff(oldText,newText);
+ pairs.forEach(p=>{
+  const row=document.createElement('div');row.className='imp-cols imp-pair';
+  const lRow=document.createElement('div'),rRow=document.createElement('div');
+  lRow.className='imp-line '+(p.type==='same'?'same':p.left!==null?'del':'pad');
+  rRow.className='imp-line '+(p.type==='same'?'same':p.right!==null?'add':'pad');
+  const lG=document.createElement('span');lG.className='imp-g';lG.textContent=p.type==='same'?' ':p.left!==null?'\u2212':'';
+  const rG=document.createElement('span');rG.className='imp-g';rG.textContent=p.type==='same'?' ':p.right!==null?'+':'';
+  const lT=document.createElement('span');lT.className='imp-t';
+  const rT=document.createElement('span');rT.className='imp-t';
+  if(p.type==='mod'){
+   appendInlineWords(lT,p.left,p.right,'left');
+   appendInlineWords(rT,p.left,p.right,'right');
+  }else if(p.type==='same'){
+   lT.textContent=p.left||'\u00a0';rT.textContent=p.right||'\u00a0';
+  }else{
+   lT.textContent=p.left!==null?(p.left||'\u00a0'):'\u00a0';
+   rT.textContent=p.right!==null?(p.right||'\u00a0'):'\u00a0';
+  }
+  lRow.append(lG,lT);rRow.append(rG,rT);
+  row.append(lRow,rRow);
+  wrap.append(row);
+ });
+ return wrap;
+}
+
+function buildVisualPageDiff(loc,inc){
+ const box=document.createElement('div');box.className='imp-diff';
+ const hdr=document.createElement('div');hdr.className='imp-cols imp-colheads';
+ const hL=document.createElement('div');hL.className='imp-colhead local';hL.textContent='On this device (current)';
+ const hR=document.createElement('div');hR.className='imp-colhead incoming';hR.textContent='In imported file (incoming)';
+ hdr.append(hL,hR);box.append(hdr);
+
+ const lb=pageBlocks(loc),ib=pageBlocks(inc);
+ if(lb.title!==ib.title){
+  const cap=document.createElement('div');cap.className='imp-subcap';cap.textContent='Page title';
+  box.append(cap,buildTextDiffEl(lb.title,ib.title));
+ }
+ const count=Math.max(lb.sections.length,ib.sections.length);
+ let renderedAny=lb.title!==ib.title;
+ for(let i=0;i<count;i++){
+  const ls=lb.sections[i]||{name:'Variant '+(i+1),vTitle:'',text:'',checks:[]};
+  const is=ib.sections[i]||{name:'Variant '+(i+1),vTitle:'',text:'',checks:[]};
+  const showCap=count>1||lb.hasVariants||ib.hasVariants;
+  const titleChanged=ls.vTitle!==is.vTitle;
+  const textChanged=ls.text!==is.text;
+  const chkChanged=JSON.stringify(ls.checks)!==JSON.stringify(is.checks);
+  if(!titleChanged&&!textChanged&&!chkChanged&&count>1)continue;
+  renderedAny=true;
+  if(showCap){
+   const cap=document.createElement('div');cap.className='imp-subcap';
+   cap.textContent=ls.name===is.name?ls.name:(ls.name+' \u2192 '+is.name);
+   box.append(cap);
+  }
+  if(textChanged||(!chkChanged&&!titleChanged)){
+   box.append(buildTextDiffEl(ls.text,is.text));
+  }
+  if(chkChanged){
+   const cCap=document.createElement('div');cCap.className='imp-subcap';cCap.textContent='Checklist items';
+   const fmtC=arr=>arr.length?arr.map(t=>'\u2022 '+t).join('\n'):'';
+   box.append(cCap,buildTextDiffEl(fmtC(ls.checks),fmtC(is.checks)));
+  }
+ }
+ if(!renderedAny){
+  const note=document.createElement('div');note.className='imp-note';
+  note.textContent='Active tab changed ('+((loc.activeVariant||0)+1)+' \u2192 '+((inc.activeVariant||0)+1)+'). Content is identical.';
+  box.append(note);
+ }
+ return box;
+}
+
+function buildPagePreview(pg,tone){
+ const box=document.createElement('div');box.className='imp-prev '+(tone||'');
+ const pb=pageBlocks(pg);
+ pb.sections.forEach((sec,i)=>{
+  if(pb.sections.length>1){
+   const cap=document.createElement('div');cap.className='imp-subcap';cap.textContent=sec.name;
+   box.append(cap);
+  }
+  const pre=document.createElement('div');pre.className='imp-prev-txt';
+  pre.textContent=sec.text||'(empty page)';
+  box.append(pre);
+  if(sec.checks.length){
+   const ck=document.createElement('div');ck.className='imp-prev-txt';
+   ck.textContent='Checklist:\n'+sec.checks.map(t=>'\u2022 '+t).join('\n');
+   box.append(ck);
+  }
+ });
+ return box;
 }
 
 function hasDiff(D){return !!(D&&(D.pages.length||D.chapters.length||D.books.length||D.edited.length||D.renamed.length))}
@@ -213,28 +423,107 @@ function openReviewDialog({D,subtitle,onImport,onCancel,mountIn}){
  let settled=false;
  const {mb,mf,close}=openDialog({
   title:'Review changes before importing',
-  subtitle:subtitle||'This file replaces your current workspace. Tick anything unique to this device that you want to keep.',
-  width:'580px',mountIn,
+  subtitle:subtitle||'This file replaces what is currently on this device. Compare the changes below and tick anything from this device you want to keep.',
+  width:'min(780px, 94vw)',mountIn,
   onClose:()=>{if(!settled&&onCancel)onCancel()}
  });
  const rows=[];
- function sect(title,note,list,mk){
-  if(!list.length)return;
-  const h=document.createElement('div');h.style.cssText='font-weight:700;font-size:13.5px;margin-top:8px';h.textContent=title+' ('+list.length+')';
-  const n=document.createElement('p');n.className='hint';n.style.margin='2px 0 6px';n.textContent=note;
-  mb.append(h,n);
-  list.forEach(x=>{
-   const l=document.createElement('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:5px 2px;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;color:var(--txt);margin:0';
-   const c=document.createElement('input');c.type='checkbox';c.style.cssText='width:auto;margin-top:3px;flex:none';
-   const sp=document.createElement('span');sp.textContent=x.label;
-   l.append(c,sp);mb.append(l);rows.push({c,key:mk(x)});
-  });
+ function makeCard(x,mk,opts){
+  opts=opts||{};
+  const card=document.createElement('div');card.className='imp-card';
+  const head=document.createElement('div');head.className='imp-head';
+  const lbl=document.createElement('label');lbl.className='imp-chk';
+  const c=document.createElement('input');c.type='checkbox';
+  const tx=document.createElement('span');tx.className='imp-lbl';
+  if(opts.kind==='renamed'&&x.localName!=null&&x.incomingName!=null){
+   tx.append(document.createTextNode((x.kind||'Item')+' '));
+   const b1=document.createElement('span');b1.className='imp-pill del';b1.textContent=x.localName;
+   const ar=document.createElement('span');ar.className='imp-arrow';ar.textContent=' \u2192 ';
+   const b2=document.createElement('span');b2.className='imp-pill add';b2.textContent=x.incomingName;
+   tx.append(b1,ar,b2);
+  }else{
+   tx.textContent=x.label;
+  }
+  lbl.append(c,tx);
+  head.append(lbl);
+  rows.push({c,key:mk(x)});
+
+  const right=document.createElement('div');right.className='imp-head-r';
+  if(opts.tags&&opts.tags.length){
+   opts.tags.forEach(t=>{const tg=document.createElement('span');tg.className='imp-tag';tg.textContent=t;right.append(tg)});
+  }
+  let bodyEl=null;
+  if(opts.buildBody){
+   const tog=document.createElement('button');tog.type='button';tog.className='imp-tog';
+   let open=!!opts.openByDefault;
+   const paintTog=()=>{
+    tog.textContent=open?(opts.hideLabel||'Hide'):(opts.showLabel||'Compare');
+    tog.setAttribute('aria-expanded',String(open));
+    if(open&&!bodyEl){bodyEl=opts.buildBody();card.append(bodyEl)}
+    if(bodyEl)bodyEl.hidden=!open;
+   };
+   tog.onclick=()=>{open=!open;paintTog()};
+   right.append(tog);
+   head.append(right);
+   card.append(head);
+   paintTog();
+  }else{
+   if(right.childNodes.length)head.append(right);
+   card.append(head);
+  }
+  return card;
  }
- sect('Only here, not in the file','These pages will disappear unless ticked.',D.pages,x=>'p:'+x.id);
- sect('Empty chapters only here','Tick to keep.',D.chapters,x=>'c:'+x.id);
- sect('Empty books only here','Tick to keep.',D.books,x=>'b:'+x.id);
- sect('Edited in both places','The file\u2019s version is used. Tick to also keep yours as \u201c(my version)\u201d.',D.edited,x=>'e:'+x.id);
- sect('Renamed in the file','The file\u2019s name is used. Tick to keep your name.',D.renamed,x=>x.k);
+
+ function sect(title,note,list,mk,opts){
+  if(!list||!list.length)return;
+  const wrap=document.createElement('div');wrap.className='imp-sec';
+  const h=document.createElement('div');h.className='imp-sec-h';h.textContent=title+' ('+list.length+')';
+  const n=document.createElement('p');n.className='hint';n.style.margin='2px 0 8px';n.textContent=note;
+  wrap.append(h,n);
+  list.forEach(x=>{
+   const itemOpts=typeof opts==='function'?opts(x):opts;
+   wrap.append(makeCard(x,mk,itemOpts));
+  });
+  mb.append(wrap);
+ }
+
+ const autoOpenEdited=D.edited.length<=3;
+ sect('Edited in both places','The imported file\u2019s version is used. Tick any item to also keep your current version as \u201c(my version)\u201d.',D.edited,x=>'e:'+x.id,x=>({
+  tags:x.local&&x.incoming?changeSummaryTags(x.local,x.incoming):[],
+  openByDefault:autoOpenEdited,
+  showLabel:'Compare',hideLabel:'Hide diff',
+  buildBody:x.local&&x.incoming?()=>buildVisualPageDiff(x.local,x.incoming):null
+ }));
+ sect('Only on this device (not in imported file)','These pages will be removed unless ticked.',D.pages,x=>'p:'+x.id,x=>({
+  openByDefault:false,
+  showLabel:'Preview',hideLabel:'Hide',
+  buildBody:x.local?()=>buildPagePreview(x.local,'del'):null
+ }));
+ sect('Empty chapters only on this device','Tick to keep.',D.chapters,x=>'c:'+x.id);
+ sect('Empty books only on this device','Tick to keep.',D.books,x=>'b:'+x.id);
+ sect('Renamed in the imported file','The file\u2019s name will be used. Tick to keep your current name.',D.renamed,x=>x.k,{kind:'renamed'});
+
+ if(D.added&&D.added.length){
+  const det=document.createElement('details');det.className='imp-added';
+  const sum=document.createElement('summary');sum.textContent='Also adding '+D.added.length+' new '+(D.added.length===1?'page':'pages')+' from the imported file';
+  det.append(sum);
+  const listWrap=document.createElement('div');listWrap.className='imp-added-list';
+  D.added.forEach(x=>{
+   const row=document.createElement('div');row.className='imp-card';
+   const hd=document.createElement('div');hd.className='imp-head';
+   const tx=document.createElement('span');tx.className='imp-lbl';tx.textContent='+ '+x.label;
+   hd.append(tx);
+   if(x.incoming){
+    const tog=document.createElement('button');tog.type='button';tog.className='imp-tog';tog.textContent='Preview';tog.setAttribute('aria-expanded','false');
+    let pv=null,open=false;
+    tog.onclick=()=>{open=!open;tog.textContent=open?'Hide':'Preview';tog.setAttribute('aria-expanded',String(open));if(open&&!pv){pv=buildPagePreview(x.incoming,'add');row.append(pv)}if(pv)pv.hidden=!open};
+    hd.append(tog);
+   }
+   row.append(hd);listWrap.append(row);
+  });
+  det.append(listWrap);
+  mb.append(det);
+ }
 
  const back=mkBtn('Cancel','out');back.style.marginRight='auto';
  const all=mkBtn('Keep all of mine','tone');
@@ -305,7 +594,7 @@ function openChoiceDialog({title,subtitle,choices,mountIn}){
 return {
  ITER,EMBED_MARK,EMPTY_DATA,b64,unb64,rnd,verif,akey,
  encryptEnvelope,decryptEnvelope,parseAnyBackupText,tryAutoDecrypt,downloadBlob,
- diffData,hasDiff,mergeKeep,
+ diffData,hasDiff,mergeKeep,diffSeq,pairLineDiff,changeSummaryTags,
  openDialog,openReviewDialog,openPasswordDialog,openChoiceDialog,mkBtn
 };
 })();

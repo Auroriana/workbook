@@ -124,7 +124,19 @@ test('diffData detects variant/checklist edits and mergeKeep preserves __tools__
   const D = BK.diffData(local, incoming);
   assert.equal(BK.hasDiff(D), true);
   assert.deepEqual(Array.from(D.edited, x => x.id), ['p1']);
+  assert.equal(D.edited[0].local.variants[0].content, 'Local Variant Edit');
+  assert.equal(D.edited[0].incoming.variants[0].content, 'Incoming Variant');
+  assert.deepEqual(Array.from(BK.changeSummaryTags(D.edited[0].local, D.edited[0].incoming)), ['Variants']);
   assert.deepEqual(Array.from(D.pages, x => x.id).sort(), ['p_local', 'p_tool']);
+  assert.equal(D.pages.find(x => x.id === 'p_local').local.content, 'Keep me');
+
+  const pairs = Array.from(BK.pairLineDiff('Line 1\nOld line\nLine 3', 'Line 1\nNew line\nLine 3\nAdded'));
+  assert.equal(pairs[0].type, 'same');
+  assert.equal(pairs[1].type, 'mod');
+  assert.equal(pairs[1].left, 'Old line');
+  assert.equal(pairs[1].right, 'New line');
+  assert.equal(pairs[3].type, 'add');
+  assert.equal(pairs[3].right, 'Added');
 
   const merged = BK.mergeKeep(incoming, local, new Set(['p:p_tool', 'p:p_local', 'e:p1']));
   // __tools__ container must be preserved!
@@ -145,6 +157,9 @@ test('built single-file index.html and local.html are clean, self-contained, and
   assert.ok(idx.includes('data:image/webp;base64,'));
   assert.ok(loc.includes('data:image/webp;base64,'));
   assert.ok(idx.includes('id="workbook-upgrades"') && loc.includes('id="workbook-upgrades"'));
+  assert.ok(loc.includes('id="fs-save-as"'), 'local.html should include Save As folder button');
+  assert.ok(idx.includes('id="bk-save-as"'), 'index.html should include Save As folder button');
+  assert.ok(idx.includes('openCellMenu') && loc.includes('openCellMenu'), 'Both bundles should include Excel cell context menu');
 
   // No 1.9MB embedded BASE_HTML_EDIT_HERE duplicate inside index.html
   assert.equal(idx.includes('BASE_HTML_EDIT_HERE'), false);

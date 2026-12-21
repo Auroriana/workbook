@@ -192,29 +192,38 @@ const dataDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('ataraxia-live-dat
 async function idbRead(key){const d=await dataDB();return new Promise((ok,no)=>{const t=d.transaction('files');const q=t.objectStore('files').get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);t.oncomplete=()=>d.close()})}
 async function idbWrite(key,val){const d=await dataDB();return new Promise((ok,no)=>{const t=d.transaction('files','readwrite');t.objectStore('files').put(val,key);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)}})}
 
-async function saveLocalTxt(){
+async function saveLocalTxt(opts){
+ const asCopy=!!(opts&&opts.asCopy);
  const p1=G('bk-pw1').value,p2=G('bk-pw2').value;
  if(p1!==p2){toast("The file passwords don't match.");return}
  if(typeof flushLocal==='function')flushLocal();
  const store={};
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ataraxia_[a-z0-9_]{1,60}$/.test(k)&&!SKIP.has(k))store[k]=localStorage.getItem(k)}
  try{
+  let target=null;
   if(window.showSaveFilePicker){
-   if(!dataHandle)dataHandle=await idbRead('userdata').catch(()=>null);
-   if(dataHandle&&await dataHandle.queryPermission({mode:'readwrite'})!=='granted'&&await dataHandle.requestPermission({mode:'readwrite'})!=='granted')return;
-   if(!dataHandle){
-    dataHandle=await showSaveFilePicker({suggestedName:'Ataraxia_userdata.txt',types:[{description:'User data',accept:{'text/plain':['.txt']}}]});
-    await idbWrite('userdata',dataHandle).catch(()=>{});
+   if(asCopy){
+    target=await showSaveFilePicker({id:'ataraxia-userdata-saveas',suggestedName:'Ataraxia_userdata.txt',types:[{description:'User data',accept:{'text/plain':['.txt']}}]});
+    if(/\.html?$/i.test(target.name)){toast('Pick a .txt file (like Ataraxia_userdata.txt), not an .html file.');return}
+   }else{
+    if(!dataHandle)dataHandle=await idbRead('userdata').catch(()=>null);
+    if(dataHandle&&await dataHandle.queryPermission({mode:'readwrite'})!=='granted'&&await dataHandle.requestPermission({mode:'readwrite'})!=='granted')return;
+    if(!dataHandle){
+     dataHandle=await showSaveFilePicker({id:'ataraxia-userdata-save',suggestedName:'Ataraxia_userdata.txt',types:[{description:'User data',accept:{'text/plain':['.txt']}}]});
+     await idbWrite('userdata',dataHandle).catch(()=>{});
+    }
+    target=dataHandle;
    }
   }
   const user=(rd(KL)||'user').slice(0,40),salt=BK.b64(BK.rnd(16)),stamp=Date.now();
   const authObj={u:user,s:salt,i:BK.ITER,v:await BK.verif(p1,salt,BK.ITER)};
   const txt=await BK.encryptEnvelope({user,auth:authObj,appData,store},p1,stamp,BK.ITER);
   const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-  if(dataHandle){const w=await dataHandle.createWritable();try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}}
+  if(target){const w=await target.createWritable();try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}}
   else BK.downloadBlob(blob,'Ataraxia_userdata.txt');
   G('bk-pw1').value='';G('bk-pw2').value='';G('bk-show').checked=false;G('bk-pw1').type=G('bk-pw2').type='password';
-  toast(p1?'Saved Ataraxia_userdata.txt (password protected).':'Saved Ataraxia_userdata.txt (no password — loads in one click offline).');
+  const fname=target?target.name:'Ataraxia_userdata.txt';
+  toast(asCopy?'Saved a copy to '+fname+'.':(p1?'Saved '+fname+' (password protected).':'Saved '+fname+' (no password — loads in one click offline).'));
  }catch(e){if(e&&e.name!=='AbortError')toast('Could not create the data file.')}
 }
 
@@ -321,7 +330,8 @@ G('av-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 G('av-rm').onclick=async()=>{await saveAvatar('');toast('Profile picture removed.')};
 G('set-lock').onclick=()=>{closeModal('settings-modal');lockNow()};
 G('logout').onclick=()=>{if(typeof closeModal==='function')closeModal('settings-modal');logout()};
-G('bk-save').onclick=saveLocalTxt;
+G('bk-save').onclick=()=>saveLocalTxt();
+G('bk-save-as').onclick=()=>saveLocalTxt({asCopy:true});
 G('bk-base').onclick=downloadBaseHtml;
 G('bk-show').onchange=e=>{['bk-pw1','bk-pw2'].forEach(id=>G(id).type=e.target.checked?'text':'password')};
 
