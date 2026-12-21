@@ -1,0 +1,16 @@
+<div id="lock" role="dialog" aria-modal="true" aria-label="Offline profile unlock">
+ <div class="lk-time"><div class="lk-date" id="lk-date"></div><div class="lk-clock" id="lk-clock"></div></div>
+ <form class="lk-card" id="lk-card" data-m="login" autocomplete="off">
+  <div class="lk-av" id="lk-av"></div>
+  <input class="lk-in" id="lk-user" data-for="signup" type="text" placeholder="Your name (optional)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" aria-label="Your name">
+  <div class="lk-pw2" id="w-pass" data-for="login signup import"><input class="lk-in" id="lk-pass" type="password" placeholder="Password (leave blank for none)" autocomplete="off" aria-label="Password"><button class="lk-go" type="submit" aria-label="Continue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+  <div class="lk-pw2" data-for="signup"><input class="lk-in" id="lk-pass2" type="password" placeholder="Confirm password (optional)" autocomplete="off" aria-label="Confirm password"><button class="lk-go" type="submit" aria-label="Continue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+  <div class="lk-msg" id="lk-msg" role="alert"></div>
+  <div class="lk-links">
+   <button type="button" class="lk-lnk" id="lk-imp" data-for="login signup">Load saved data file (.txt, .json, .html)</button>
+   <button type="button" class="lk-lnk" id="lk-show" data-for="login signup import">Show password</button>
+   <button type="button" class="lk-lnk" id="lk-cancel" data-for="import">Cancel</button>
+  </div>
+  <input type="file" id="lk-impf" accept=".txt,.json,.html,.htm" hidden>
+ </form>
+</div>

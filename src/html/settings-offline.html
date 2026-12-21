@@ -1,0 +1,29 @@
+  <div class="tp" data-t="account" role="tabpanel" id="tp-account">
+   <details class="sec acc" data-k="acct" open><summary><span class="acc-t">Local profile<small>Profile picture and optional lock password</small></span></summary><div class="acc-b">
+    <div><div class="lk-row"><div class="lk-av sm" id="set-av"></div><div class="seg"><button class="btn tone sm" id="av-up" type="button">Upload</button><button class="btn out sm" id="av-rm" type="button">Remove</button></div><input type="file" id="av-file" accept="image/*" hidden></div><p class="hint" id="acct-st"></p><p class="hint">Your picture is shrunk to 256 px and saved locally and in your userdata file.</p>
+    <p class="hint" style="margin-bottom:4px">Change password</p><div style="display:grid;gap:6px"><input type="password" id="st-pw0" placeholder="Current password (blank if none)" autocomplete="off" aria-label="Current password"><input type="password" id="st-pw1" placeholder="New password (leave blank to remove)" autocomplete="off" aria-label="New password"><input type="password" id="st-pw2" placeholder="Confirm new password" autocomplete="off" aria-label="Confirm new password"></div><div class="seg" style="margin-top:6px"><button class="btn tone sm" id="st-pwgo" type="button">Update password</button></div><p class="hint">If you leave the new password blank, the app opens right away without a login prompt. Updating your password automatically updates your linked userdata file when connected.</p></div>
+   </div></details>
+   <details class="sec acc" data-k="lock"><summary><span class="acc-t">Lock<small>Cover the screen until you unlock again</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">Use Lock now to cover the workspace at any time.</p><div class="seg" style="margin-top:8px"><button class="btn tone sm" type="button" id="set-lock">Lock now</button></div></div>
+   </div></details>
+  </div>
+  <div class="tp" data-t="data" role="tabpanel" id="tp-data">
+   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Your userdata file<small>Saved to Ataraxia_userdata.txt (keep this HTML app separate)</small></span></summary><div class="acc-b">
+    <div><div class="seg">
+      <button class="btn tone" id="fs-save" type="button" title="Save your changes to the linked Ataraxia_userdata.txt file (Ctrl+S)">Save now (Ctrl+S)</button>
+      <button class="btn out" id="fs-as" type="button" title="Choose or switch the Ataraxia_userdata.txt file to save to">Choose save file</button>
+      <button class="btn out" id="fs-load" type="button" title="Open and link an existing userdata file (.txt, .json, or legacy .html)">Load / Import file</button>
+     </div>
+     <p class="hint" id="fs-st" style="margin-top:8px" role="status"></p>
+     <button type="button" class="snapsw on" id="fs-auto" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Auto-save to linked userdata file</span></button>
+     <p class="hint">Your work is always kept in this browser, and synced to a separate <b>Ataraxia_userdata.txt</b> file on disk so you never overwrite this HTML app. In Chrome or Edge, pick <b>Ataraxia_userdata.txt</b> once—after that, Save, Ctrl+S, and Auto-save update it in place. After a browser restart, click Save once to grant write permission again.</p>
+     <p class="hint" style="margin-bottom:6px">Backup &amp; transfer</p>
+     <div class="seg">
+      <button class="btn out" id="bk-save" type="button" title="Download a fresh copy of Ataraxia_userdata.txt without changing your linked file">Download copy (.txt)</button>
+      <button class="btn out" id="bk-imp" type="button" title="Import any .txt, .json, or older embedded .html backup file">Import old / other file</button>
+      <button class="btn out" id="bk-base" type="button" title="Download a clean blank copy of this offline HTML app with no user data">Download blank app (.html)</button>
+     </div>
+     <input type="file" id="bk-file" accept=".txt,.json,.html,.htm" style="display:none">
+     <p class="hint"><b>Legacy files supported:</b> you can load any older <b>Ataraxia_userdata.txt</b> (from the website or previous offline versions), plain <b>.json</b> backup, or older self-contained <b>.html</b> copy. Passwordless files open without a prompt; if this device already has work, you can review and keep anything unique before replacing. Customer chats are never saved.</p></div>
+   </div></details>
+  </div>

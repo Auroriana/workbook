@@ -1,0 +1,372 @@
+<body>
+<a href="#ws" class="skip-link">Skip to workspace</a>
+{{LOCK_HTML}}
+<div id="thpanel" role="dialog" aria-modal="false" aria-labelledby="thpanel-title" hidden>
+ <h2 id="thpanel-title" class="th-head">Customize theme</h2>
+ <p class="hint">Pick a mode, a prime color and a preset. Everything else follows. Changes show live.</p>
+ <div id="thwheel"></div>
+ <div class="th-act"><button class="btn out" type="button" id="th-cancel">Cancel</button><button class="btn fill" type="button" id="th-save">Save</button></div>
+</div>
+<div id="lkprev" hidden><div class="lkp"><div class="lkp-in"><small id="lkp-d"></small><b id="lkp-c"></b><div class="av" id="lkp-av"></div><small id="lkp-u">username</small><div class="pw">Password</div></div></div><div class="cap">Lock screen preview</div></div>
+<div id="toast" role="status" class=""></div>
+<div id="undo" role="status" aria-live="polite"></div>
+<div id="szbadge" style="display: none;"></div>
+<header>
+ <button class="ib tone" type="button" style="background:var(--pc);color:var(--on-pc)" onclick="openModal('settings-modal')" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+ <span class="brand" id="brand" title="Ataraxia">Ataraxia</span>
+ <nav id="books" class="scroll-x" aria-label="Books"></nav>
+ <button class="ib tg" type="button" id="edit-toggle" onclick="setEdit(!editMode)" title="Move / edit layout" aria-label="Move or edit layout" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"></path></svg></button>
+ <button type="button" class="snapsw on" id="snap-toggle" role="switch" aria-checked="true" onclick="toggleSnap()" title="Snapping: pages and boards keep a fixed gap and snap to each other when dragged close" hidden><span class="tr"></span><span class="lbl">Snapping</span></button>
+ <button class="btn fill xs" type="button" id="save-layout" onclick="saveLayout()" title="Save this layout and lock it" hidden>Save</button>
+ <button class="btn fill" type="button" onclick="openAddBookModal()">+ Book</button>
+</header>
+<div class="shell">
+ <aside class="side">
+  <div class="side-top">
+   <button class="btn tone sm" type="button" onclick="openAddChapterModal()">+ Chapter</button>
+   <button type="button" class="ib" id="side-col" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button type="button" class="ib paste-action" id="paste-chapter-btn" onclick="startPaste('chapter')" title="Paste chapter into this book" aria-label="Paste chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button>
+  </div>
+  <nav id="chs" aria-label="Chapters"></nav>
+  <div class="side-rz" id="side-rz" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize. Double-click to reset"></div>
+ </aside>
+ <div class="mcol"><main><div class="wrap">
+  <section class="hero">
+   <div class="hero-in">
+    <div class="hero-top"><h1 id="ht">General</h1><span class="chip"><b></b><span id="hc">2 pages</span></span></div>
+    <p id="hd">General customer greetings and standard responses.</p>
+   </div>
+   <div class="acts" id="hacts"></div>
+  </section>
+  <div class="ph"><h2><button type="button" class="ph-search" id="ph-search" title="Search pages, chapters and folders (press / or Ctrl+K)" aria-label="Search" onclick="window.openSearch&amp;&amp;window.openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button><span class="pt on" id="pt-ws" role="button" tabindex="0" title="Your chapter workspace" onclick="closeTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTools()}">Workspace</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-tools" role="button" tabindex="0" title="Your widgets, available from any chapter" onclick="openTools()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTools()}">Tools</span><span class="pt-sep" aria-hidden="true"></span><span class="pt" id="pt-docs" role="button" tabindex="0" title="Your documentation, available from any book" onclick="openDocs()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocs()}">Documentation</span><span class="edit-hint" id="edit-hint" hidden="">Move mode · 8px grid</span></h2><button type="button" class="ib paste-action" id="paste-main-btn" onclick="startPaste()" title="Paste page, board, chapter or book" aria-label="Paste page, board, chapter or book"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></button><button type="button" class="ib paste-action" id="dl-tools-btn" onclick="downloadToolsBundle()" title="Download Quote Formatter + CSAT Calculator as one HTML file" aria-label="Download Quote Formatter and CSAT Calculator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="ib paste-action" id="dl-docs-btn" onclick="downloadDocsHtml()" title="Download Documentation as a stand-alone HTML file" aria-label="Download Documentation as HTML" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button><button type="button" class="btn tone" id="undo-chat-btn" onclick="event.stopPropagation();histToggle(this)" title="History: chats you clear or close are listed here" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v5h5"></path></svg><span>History</span></button><button type="button" class="btn tone" id="undo-last-btn" onclick="undoLastChat()" title="No cleared chats to restore" aria-label="Undo: restore the last cleared chat" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button><span class="chapter-zoom" id="chapter-zoom" role="group" aria-label="Chapter zoom"><button type="button" class="ib" id="chapter-zoom-out" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)-5)" title="Zoom out" aria-label="Zoom out">−</button><button type="button" class="ib" id="chapter-zoom-in" onclick="setWorkspaceZoom(Math.round(workspaceZoom()*100)+5)" title="Zoom in" aria-label="Zoom in">+</button></span><button class="btn tone" id="add-board-btn" onclick="openAddContainerModal()" title="Add a board you can place anywhere in the workspace">+ Board</button><button class="btn fill" id="add-main-btn" onclick="openAddHubModal()">+ Add</button><div class="pt-sub" id="pt-sub" hidden></div></div>
+  <div class="empty" id="ws-empty" hidden="">No pages yet. Use + Add to create one, or + Board for a board.</div>
+  <div class="workspace-zoom" id="workspace-zoom"><label for="workspace-zoom-range">Zoom</label><input id="workspace-zoom-range" type="range" min="50" max="150" step="5" value="100" aria-label="Workspace zoom" oninput="setWorkspaceZoom(this.value)"><button type="button" id="workspace-zoom-reset" onclick="setWorkspaceZoom(100)" title="Reset zoom to 100%">100%</button></div>
+  <div id="chats" hidden></div>
+  <div id="ws"><div id="wsc" data-zone="" class="" style="height: 400px; min-width: max(100%, 664px);"></div></div>
+ </div></main><div id="hbar"><div id="hthumb"></div></div></div>
+</div>
+
+<div class="ov" id="settings-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+ <div class="mh"><span id="settings-modal-title">Settings</span><button class="ib help-btn" type="button" style="background:var(--pc);color:var(--on-pc)" onclick="openModal('help-modal')" title="How this app works" aria-label="Help">?</button><button class="ib" type="button" onclick="closeModal('settings-modal')" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+ <div class="stabs" id="stabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="tp-general" class="on" data-t="general">General</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-island" data-t="island">Island &amp; breaks</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-look" data-t="look">Appearance</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-account" data-t="account">Account</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-data" data-t="data">Data &amp; files</button></div>
+ <div class="mb">
+  <div class="tp on" data-t="general" role="tabpanel" id="tp-general">
+   <details class="sec acc" data-k="profile" open><summary><span class="acc-t">Profile<small>Website name and your name</small></span></summary><div class="acc-b">
+    <div><label for="site-name-input">Website name</label><input type="text" id="site-name-input" maxlength="40" autocomplete="off"><p class="hint">Shown at the top left and used as the file name when you save.</p></div>
+    <div><label for="agent-name-input">Your name</label><input type="text" id="agent-name-input" maxlength="40" autocomplete="off" placeholder="Your name"><p class="hint">Used in the opening greeting copied when you start, clear, or close a chat. Leave it empty to use the name written in the Opening page of General.</p></div>
+   </div></details>
+   <details class="sec acc" data-k="keys"><summary><span class="acc-t">Keybinds<small>New chat, and jumping between Workspace, Tools and Documentation</small></span></summary><div class="acc-b">
+    <div><label for="newchat-key-input">New chat keybind</label><input type="text" id="newchat-key-input" readonly placeholder="Click here, then press your keys (e.g. Alt + N)" aria-label="Keybind for a new chat" autocomplete="off"><div class="seg" style="margin-top:8px"><button class="btn out sm" type="button" id="newchat-key-clear" hidden>Clear</button></div><p class="hint" id="newchat-key-hint"></p></div>
+    <div><label>Navigation keybinds</label><p class="hint">Jump between Workspace, Tools and Documentation by pressing a key anywhere you are not typing.</p>
+     <div class="set-grid">
+      <div><label for="nav-key-ws">Workspace</label><input type="text" id="nav-key-ws" readonly placeholder="Click, then press a key" aria-label="Keybind for Workspace" autocomplete="off"></div>
+      <div><label for="nav-key-tools">Tools</label><input type="text" id="nav-key-tools" readonly placeholder="Click, then press a key" aria-label="Keybind for Tools" autocomplete="off"></div>
+      <div><label for="nav-key-docs">Documentation</label><input type="text" id="nav-key-docs" readonly placeholder="Click, then press a key" aria-label="Keybind for Documentation" autocomplete="off"></div>
+     </div>
+     <div class="seg" style="margin-top:8px"><button class="btn out sm" type="button" id="nav-key-reset">Reset to 1 / 2 / 3</button></div><p class="hint" id="nav-key-hint"></p></div>
+   </div></details>
+   <details class="sec acc" data-k="copyfill"><summary><span class="acc-t">Empty variables when copying<small>What an empty variable turns into when copied from Documentation</small></span></summary><div class="acc-b">
+    <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
+     <button type="button" class="snapsw" id="fill-na" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">N/A</span></button>
+     <p class="hint" style="margin:0 0 8px">A variable left empty is copied as N/A. "Name: XXX" is copied as "Name: N/A".</p>
+     <button type="button" class="snapsw on" id="fill-blank" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Blank</span></button>
+     <p class="hint" style="margin:0">A variable left empty is copied as blank spaces. "Name: XXX" is copied as "Name:     ".</p>
+    </div>
+   </div></details>
+   <details class="sec acc" data-k="cklock"><summary><span class="acc-t">Checklist lock<small>Hold back double-click copy until a page's checklist is done</small></span></summary><div class="acc-b">
+    <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
+     <button type="button" class="snapsw" id="ck-lock" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Restrict copying until the checklist is complete</span></button>
+     <p class="hint" style="margin:0">When on, double-clicking a Documentation page does nothing until every item on that page's checklist is ticked (the tab on its left edge turns green). Pages without a checklist copy as usual. The copy button, keybinds and Ctrl + C are not restricted.</p>
+    </div>
+   </div></details>
+   <details class="sec acc" data-k="menus"><summary><span class="acc-t">Page and board menus<small>Right-click, hold and 3-dots behavior (this device only)</small></span></summary><div class="acc-b">
+    <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
+     <button type="button" class="snapsw" id="ui-hold" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Hold to open menu</span></button>
+     <p class="hint" style="margin:0 0 8px">On touch screens, press and hold a page, board or the empty workspace to open the same menu as right-click.</p>
+     <button type="button" class="snapsw" id="ui-dots" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Show 3-dots and pencil buttons on pages and boards</span></button>
+     <p class="hint" style="margin:0">Off by default. Adds the ⋮ menu button back to each page, and the pencil and ⋮ buttons back to each board header. Everything stays available on right-click.</p>
+    </div>
+   </div></details>
+  </div>
+  <div class="tp" data-t="island" role="tabpanel" id="tp-island">
+   <details class="sec acc" data-k="breaks" open><summary><span class="acc-t">Break reminders<small>Early-break limit for the live clock island</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">Used by the live clock island at the bottom right. Breaks are 15 min and lunch is 1 hour, so you only enter when each one starts. Reminders are automatic: 10 min before a break or lunch starts, and 2 min (break) / 5 min (lunch) before it ends.</p>
+     <div class="set-grid"><div><label for="set-early">Allow taking a break early up to (minutes before)</label><input type="number" id="set-early" min="0" max="180"></div></div></div>
+   </div></details>
+   <details class="sec acc" data-k="isldisp" open><summary><span class="acc-t">Island display<small>Full, a clock circle, or hidden. This device only</small></span></summary><div class="acc-b">
+    <div class="seg" id="isl-disp"><button type="button" class="btn out" data-v="full">Full</button><button type="button" class="btn out" data-v="mini">Circle (clock only)</button><button type="button" class="btn out" data-v="hidden">Hidden</button></div>
+    <p class="hint">The island keeps tracking your shift and breaks, and alarms still sound, in every mode. In the circle it pulses yellow or red when a break is due or you are over. Hidden also hides the chat tracker; search (/) still opens. Alt+I switches between them.</p>
+   </div></details>
+   <details class="sec acc" data-k="autotag"><summary><span class="acc-t">Automatic tagging<small>Let the island tag you out and back in</small></span></summary><div class="acc-b">
+    <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
+     <button type="button" class="snapsw" id="auto-tag" role="switch" aria-checked="false" aria-controls="auto-sub"><span class="tr"></span><span class="lbl">Automatic tagging</span></button>
+     <p class="hint" style="margin:0">Automatically tags you out and back in at your scheduled break times.</p>
+     <div class="auto-sub" id="auto-sub" hidden>
+      <button type="button" class="snapsw" id="auto-start" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Incoming break</span></button>
+      <p class="hint" style="margin:0 0 6px">Tags you out automatically the moment a scheduled break or lunch starts.</p>
+      <button type="button" class="snapsw" id="auto-end" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Breaks almost over</span></button>
+      <p class="hint" style="margin:0">Tags you back in automatically when the "be back by" reminder begins (2 min before a break ends, 5 min before lunch ends).</p>
+     </div>
+    </div>
+   </div></details>
+   <details class="sec acc" data-k="tracker"><summary><span class="acc-t">Chat tracker<small>The + tab, hold timers and handling-time history</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">The + tab under the island, the customer rows with handling and hold timers, and the Average Handling Time history in the Daily Summary (Tools). Turning it off hides all of it and stops new timers. Your saved history is kept.</p><div class="seg" style="margin-top:8px"><button type="button" class="snapsw on" id="chat-trk" role="switch" aria-checked="true"><span class="tr"></span><span class="lbl">Chat tracker</span></button></div></div>
+   </div></details>
+   <details class="sec acc" data-k="islpos"><summary><span class="acc-t">Island position<small>Put the clock island back in its default spot</small></span></summary><div class="acc-b">
+    <div class="seg"><button class="btn tone sm" type="button" id="isl-reset">Reset island position</button></div>
+   </div></details>
+  </div>
+  <div class="tp" data-t="look" role="tabpanel" id="tp-look">
+   <details class="sec acc" data-k="theme" open><summary><span class="acc-t">Mode &amp; accent color<small>Light, dark or black, and the main color</small></span></summary><div class="acc-b">
+    <div><label>Appearance</label><div class="seg" id="modes"><button>Auto</button><button class="on">Light</button><button>Dark</button><button>Black</button></div></div>
+    <div><label>Accent color</label><div class="sw" id="accents"></div></div>
+   </div></details>
+   <details class="sec acc" data-k="custom"><summary><span class="acc-t">Custom theme<small>Prime color, presets, lock screen, corners, font and island glass</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">One prime color builds the whole theme (Light, Dark or Black), plus presets, lock screen, corners and font. This overrides Appearance while on.</p><div class="seg" style="margin-top:8px"><button class="btn tone sm" type="button" id="th-open">Open theme editor</button><button class="btn out sm" type="button" id="th-reset">Turn off</button></div></div>
+   </div></details>
+   <details class="sec acc" data-k="perf"><summary><span class="acc-t">Performance<small>For slow computers (this device only)</small></span></summary><div class="acc-b">
+    <div class="seg" style="flex-direction:column;align-items:flex-start;gap:6px">
+     <button type="button" class="snapsw" id="perf-lite" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Light mode</span></button>
+     <p class="hint" style="margin:0 0 8px">Turns off blur, animations and glow everywhere. Alerts still show, just without the pulsing.</p>
+     <button type="button" class="snapsw" id="perf-flat" role="switch" aria-checked="false"><span class="tr"></span><span class="lbl">Flat island</span></button>
+     <p class="hint" style="margin:0">The clock island becomes a plain solid panel in your theme colors instead of frosted glass.</p>
+    </div>
+   </div></details>
+  </div>
+  {{SETTINGS_ACCOUNT_AND_DATA_HTML}}
+  <p class="credit">ataraxia</p>
+ </div>
+ <div class="mf"><button class="btn tone" onclick="closeModal('settings-modal')">Close</button></div>
+</div></div>
+
+<div class="ov" id="help-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+ <div class="mh"><span id="help-modal-title">How this app works</span></div>
+ <div class="mb hlp">
+  <details open><summary>Books, chapters, pages</summary><p>Top tabs are <b>books</b>. The left list holds the book's <b>chapters</b>. A chapter holds <b>pages</b> (one spiel each) and <b>boards</b> (boxes that group pages). Use <b>+ Book</b>, <b>+ Chapter</b>, <b>+ Add</b>, <b>+ Board</b>. Drag a chapter's grip to reorder, drag a book tab to reorder.</p><p>Copy a page with its copy button, by double-clicking it (when it has no variables), <kbd>Ctrl</kbd>+<kbd>C</kbd> on a focused page, or <kbd>Enter</kbd> inside a variable. Right-click (or press and hold on touch) a page, board, chapter, book or empty space for copy / duplicate / paste / delete.</p></details>
+  <details><summary>Variables and variants</summary><ul><li><b>XXX</b> any text. <b>XX/XX/XXXX</b> date (shows as / / until filled; slashes added as you type). <b>$XXX</b> amount. <b>XXX/NA</b> text that always copies as N/A when empty.</li><li><b>Width</b>: add a number in brackets, like <b>XXX(14)</b>, to set a bubble's width in Documentation.</li><li><b>[00 0000 000]</b> number that formats itself.</li><li><b>[Yes]</b> / <b>[No]</b> click to flip.</li><li><b>[A|B|C]</b> pick one. <b>[N/A|[XXX]]</b> gives N/A or lets you type your own.</li><li><kbd>Enter</kbd> jumps to the next variable; <kbd>Enter</kbd> on the last one copies the page.</li><li><b>Variants</b>: a page can hold several versions. Add them with the numbered tabs in the page editor, then click the page title to switch.</li></ul></details>
+  <details><summary>Checklists</summary><ul><li>In <b>Edit page</b>, add checklist items above the Keybind box. A checklist is optional, and every variant has its own.</li><li>A page with a checklist shows a small tab on its left edge. <b>Hover it</b> (or tap / click it) and the page slides aside to show the checklist card. The tab is <b>red</b> until every item is ticked, then <b>green</b>. <b>Reset</b> unticks everything.</li><li><b>Settings &gt; General &gt; Checklist lock</b>: when on, double-clicking a page to copy does nothing until its checklist is complete.</li></ul></details>
+  <details><summary>Move mode, boards, zoom</summary><p>The cross-arrows button turns on move mode: drag pages and boards, drag their edges to resize, drop a page onto a board. <b>Snapping</b> keeps a fixed gap and grows boards to fit. Press <b>Save</b> to keep the layout; turning move mode off without Save discards it. The slider at the bottom right zooms the chapter.</p></details>
+  <details><summary>Tools</summary><ul><li><b>Time Calculator</b>: 12:01 AM effective-date rule, US to PH time.</li><li><b>Quote Formatter</b>: cleans a pasted quote and copies it; the new premium goes to your last-used chat.</li><li><b>Schedule Import</b>: paste the weekly schedule, get a clean PH-time view that also feeds the island.</li><li><b>Daily Summary</b>: CSAT calculator, average handling time, monthly archive.</li><li><b>Scratch Pad</b> and <b>Image</b> widgets. Download icon saves Quote Formatter + CSAT as one HTML file.</li></ul></details>
+  <details><summary>Documentation</summary><p><b>Chats</b>: up to 3 customers at once. Type the customer name, search a template, and its Name / Updated Premium fields fill in. Double-click a template in a chat to copy it. Each chat has a scratch pad; clearing or closing a chat can be undone. <b>Notations</b> and <b>What if</b> hold the templates (edit them like any page). The download icon makes a stand-alone Documentation HTML file you can open anywhere. In it you can add your own categories and sections, and pick a message to copy when you clear or close a chat.</p></details>
+  <details><summary>The island (bottom right)</summary><p>Live PH clock. Dots = break, lunch, break. <b>Start shift</b> in its panel, then it warns before breaks (yellow), alerts when due, counts your break and flags overbreak (red). <b>Upcoming</b> shows imported days. <b>Other Tag</b> logs custom time away. <b>Automatic tagging</b> and chat tracker are in Settings. The <b>+</b> tab under it starts a new chat and copies your opening spiel. Drag it anywhere.</p></details>
+  <details><summary>Search and keybinds</summary><ul><li><kbd>/</kbd> opens global search across every book. Type <b>doc vehicle</b> to drop a template straight into a chat.</li><li>Page keybind: set it in the page editor.</li><li>New chat keybind and the 1 / 2 / 3 jump keys for Workspace, Tools, Documentation: Settings &gt; General.</li></ul></details>
+  <details><summary>Account, sync, backup</summary><p>Log in to sync across devices. Settings &gt; Data &amp; files imports your saved user data txt (from the live site or the offline copy), saves a txt for the offline copy, and has a manual Save app file button. <b>Lock now</b> covers the screen until you retype your password.</p></details>
+  <details><summary>Settings</summary><p>Open Settings with the gear at the top left. It has tabs (General, Island &amp; breaks, Appearance, Account, Data &amp; files) and each tab is split into sections you can open or close; the app remembers which ones you left open. The <b>?</b> button for this help is at the top right of Settings.</p></details><details><summary>Look and feel</summary><p>Settings &gt; Appearance has Light / Dark / Black and accent colors. The theme editor changes colors, corners, font, lock screen and island glass. Light mode and Flat island in Settings help slow computers.</p></details>
+ </div>
+ <div class="mf"><button class="btn tone" onclick="closeModal('help-modal')">Close</button></div>
+</div></div>
+<div class="ov" id="book-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+ <div class="mh"><span id="book-modal-title">Edit Book</span></div>
+ <div class="mb"><input type="hidden" id="book-id-input"><div><label for="book-title-input">Book title</label><input type="text" id="book-title-input" placeholder="e.g. ASC, Legacy..."></div>
+  <div id="book-move-row"><label>Position</label><div class="seg"><button class="btn tone sm" type="button" id="book-left" onclick="moveBook(-1)">&larr; Move left</button><button class="btn tone sm" type="button" id="book-right" onclick="moveBook(1)">Move right &rarr;</button></div><p class="hint" style="margin-top:8px">You can also drag a book tab at the top, or press Alt + Left / Right on a focused tab.</p></div>
+  <div><label>Share as a file</label><div class="seg"><button class="btn out sm" type="button" id="book-dl" onclick="downloadBook($('book-id-input').value)">Download book (.txt)</button><button class="btn out sm" type="button" onclick="$('import-book-file').click()">Import book</button></div><input type="file" id="import-book-file" accept=".txt,.json,text/plain" style="display:none" onchange="importBookFile(event)"><p class="hint" style="margin-top:8px">Download saves this book's chapters, boards and pages. Import adds a book from one of those files as a new book. Nothing you already have is replaced.</p></div></div>
+ <div class="mf"><button class="btn out danger" id="book-del" onclick="deleteBook()" style="margin-right:auto">Delete</button><button class="btn out" onclick="closeModal('book-modal')">Cancel</button><button class="btn fill" onclick="saveBook()">Save Book</button></div>
+</div></div>
+
+<div class="ov" id="chapter-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
+ <div class="mh"><span id="chapter-modal-title">Add Chapter</span></div>
+ <div class="mb"><input type="hidden" id="chapter-id-input">
+  <div><label for="chapter-name-input">Chapter title</label><input type="text" id="chapter-name-input" placeholder="e.g. Refunds, Billing..."></div>
+  <div><label for="chapter-desc-input">Description</label><textarea id="chapter-desc-input" placeholder="Overview or quick guidance for this chapter..."></textarea></div>
+  <div><label for="chapter-link-input">Reference link</label><input type="text" id="chapter-link-input" placeholder="https://..."></div>
+ </div>
+ <div class="mf"><button class="btn out" onclick="closeModal('chapter-modal')">Cancel</button><button class="btn fill" onclick="saveChapter()">Save</button></div>
+</div></div>
+
+<div class="ov" id="page-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="page-modal-title">
+ <div class="mh"><span id="page-modal-title">Edit Page</span></div>
+ <div class="mb"><input type="hidden" id="page-id-input"><input type="hidden" id="page-container-input">
+
+
+  <details class="sec acc" id="page-img-sec"><summary><span class="acc-t">Page image<small>optional</small></span></summary><div class="acc-b"><div class="pi">
+   <div class="pi-row">
+    <label class="btn out sm ico pi-pick" title="Choose image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" id="page-image-file" accept="image/jpeg,image/png,image/webp" aria-label="Choose an image"></label>
+    <button type="button" class="btn out sm ico" id="page-image-paste" title="Paste screenshot" aria-label="Paste screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button>
+    <button type="button" class="btn out sm ico" id="page-image-pos-btn" data-pos="below" title="Image below text (click to switch)" aria-label="Image below text. Click to switch."><svg class="pos-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><svg class="pos-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
+    <select id="page-image-position" aria-label="Image position" hidden><option value="above">Above text</option><option value="below" selected>Below text</option></select>
+    <input type="text" id="page-image-alt" class="pi-alt" maxlength="200" placeholder="Description" aria-label="Image description">
+    <span class="pi-ring" id="page-image-ring"><button type="button" class="btn out sm ico" id="page-image-manage" title="Manage images" aria-label="Manage images"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></button></span>
+   </div>
+   <div class="pi-prev"><div id="page-image-preview"></div><button type="button" class="pi-trash" id="page-image-remove" title="Detach image" aria-label="Detach image"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button></div>
+   <p class="hint" id="page-image-status" role="status"></p>
+   <div id="page-image-library"></div>
+   <p class="hint">Win + Shift + S, then Ctrl + V anywhere in this window.</p>
+  </div></div></details>
+  <div class="vbar" style="background:var(--surf); padding:8px 12px; border-radius:12px; margin:12px 0 16px; border:1px solid var(--line); display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+   <span class="vl" style="margin-right:auto; font-weight:600;">Insert Variable:</span>
+   <button type="button" class="btn xs tone" onmousedown="event.preventDefault()" onclick="insertVar('XXX',event)" title="Fill in anything. Shift + click for XXX/NA (always copies as N/A when empty)">XXX</button>
+   <button type="button" class="btn xs tone" onmousedown="event.preventDefault()" onclick="insertVar('DATE')" title="Date format">DATE</button>
+   <button type="button" class="btn xs tone" onmousedown="event.preventDefault()" onclick="insertVar('AMT')" title="Dollar amount">AMT</button>
+   <button type="button" class="btn xs tone" onmousedown="event.preventDefault()" onclick="insertVar('FMT')" title="Formatted Number (e.g. Account)">[00 0000]</button>
+   <button type="button" class="btn xs tone" onmousedown="event.preventDefault()" onclick="insertVar('YN',event)" title="Yes/No toggle. Hold Shift while clicking to insert [No] instead of [Yes]">Y/N</button>
+  </div>
+  <div id="page-normal-edit" style="display:flex;flex-direction:column;gap:16px">
+   <div><label for="page-title-input">Title</label><input type="text" id="page-title-input" placeholder="e.g. Coverage - Renters/Homes"></div>
+   <div>
+    <label for="page-content-input">Content</label>
+    <textarea id="page-content-input" placeholder="Type or paste your text here..." style="min-height:90px;"></textarea>
+    <p class="hint" style="margin-top:8px;">Y/N adds a Yes/No toggle. Shift + click XXX for XXX/NA. Type XXX(14) to set a bubble's width in Documentation. Type [Opt1|Opt2] for options.</p>
+   </div>
+  </div>
+ <section class="sec pi" id="page-ck-sec">
+   <div class="pi-title">Checklist<small>optional</small></div>
+   <div class="pi-row">
+    <input type="text" id="page-ck-input" class="pi-alt" maxlength="300" placeholder="Add an item and press Enter" aria-label="New checklist item" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();addEditCheck()}">
+    <button type="button" class="btn out sm" onclick="addEditCheck()">Add</button>
+    <button type="button" class="btn out sm" id="page-ck-clear" onclick="clearEditChecks()" hidden>Remove checklist</button>
+   </div>
+   <div class="ck-ed-list" id="page-ck-list"></div>
+   <p class="hint" id="page-ck-hint">Leave it empty for no checklist. Items you add show on a card behind this page, opened from the tab on its left edge. With Checklist lock on in Settings, double-click copy stays off until every item is ticked. Each variant has its own list.</p>
+  </section>
+ <section class="sec pi" id="page-key-sec">
+   <div class="pi-title">Keybind<small>optional</small></div>
+   <div class="pi-row">
+    <input type="text" id="page-key-input" class="pi-alt" readonly placeholder="Press keys" aria-label="Keybind for this page" autocomplete="off">
+    <button type="button" class="btn out sm" id="page-key-clear" hidden>Clear</button>
+   </div>
+   <p class="hint" id="page-key-hint">Hold Ctrl, Alt or Meta + a key. Backspace clears.</p>
+  </section>
+ </div>
+ <div id="vtabs"><div id="vt-scroll" role="tablist" aria-label="Page variants"></div><button type="button" class="ib sm vt-del" id="vt-del" title="Delete this variant" aria-label="Delete this variant" onclick="removeEditVariant()" hidden></button></div>
+ <div class="mf"><button class="btn out" onclick="closeModal('page-modal')">Cancel</button><button class="btn fill" onclick="savePage()">Save Page</button></div>
+</div></div>
+
+<div class="ov" id="imgw-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="imgw-title" style="max-width:460px">
+ <div class="mh"><span id="imgw-title">Add image</span></div>
+ <div class="mb">
+  <label class="imgw-drop" id="imgw-drop" tabindex="0">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+   <b>Paste, drag over, or select an image</b>
+   <span>Press Ctrl + V, drop a file here, or click to browse.</span>
+   <input type="file" id="imgw-file" accept="image/*" hidden>
+  </label>
+  <p class="hint" id="imgw-status" role="status" style="margin:0"></p>
+ </div>
+ <div class="mf"><button class="btn out" onclick="closeModal('imgw-modal')">Cancel</button></div>
+</div></div>
+
+<div class="ov" id="imgd-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="imgd-title" style="max-width:460px">
+ <div class="mh"><span id="imgd-title">Image description</span></div>
+ <div class="mb"><input type="hidden" id="imgd-id">
+  <div><label for="imgd-input">Description</label><input type="text" id="imgd-input" maxlength="200" placeholder="Shown below the image when it is enlarged"></div>
+ </div>
+ <div class="mf"><button class="btn out" onclick="closeModal('imgd-modal')">Cancel</button><button class="btn fill" onclick="saveImageDesc()">Save</button></div>
+</div></div>
+
+<div class="ov" id="container-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="container-modal-title">
+ <div class="mh"><span id="container-modal-title">Add Board</span></div>
+ <div class="mb"><input type="hidden" id="container-id-input" value="">
+  <div><label for="container-name-input">Board title</label><input type="text" id="container-name-input" maxlength="60" placeholder="e.g. Hold scripts, Refund flow..."></div>
+  <div><label>Border color</label><div class="cpick" id="cpick-border"><button class="csw def on" type="button" title="Default" aria-label="Default color"></button><button class="csw" type="button" style="background: rgb(229, 115, 115);" data-c="#e57373" title="#e57373" aria-label="Color #e57373"></button><button class="csw" type="button" style="background: rgb(240, 163, 94);" data-c="#f0a35e" title="#f0a35e" aria-label="Color #f0a35e"></button><button class="csw" type="button" style="background: rgb(230, 195, 74);" data-c="#e6c34a" title="#e6c34a" aria-label="Color #e6c34a"></button><button class="csw" type="button" style="background: rgb(127, 199, 127);" data-c="#7fc77f" title="#7fc77f" aria-label="Color #7fc77f"></button><button class="csw" type="button" style="background: rgb(77, 182, 172);" data-c="#4db6ac" title="#4db6ac" aria-label="Color #4db6ac"></button><button class="csw" type="button" style="background: rgb(100, 181, 246);" data-c="#64b5f6" title="#64b5f6" aria-label="Color #64b5f6"></button><button class="csw" type="button" style="background: rgb(149, 117, 205);" data-c="#9575cd" title="#9575cd" aria-label="Color #9575cd"></button><button class="csw" type="button" style="background: rgb(240, 98, 146);" data-c="#f06292" title="#f06292" aria-label="Color #f06292"></button><button class="csw" type="button" style="background: rgb(158, 158, 158);" data-c="#9e9e9e" title="#9e9e9e" aria-label="Color #9e9e9e"></button><button class="csw" type="button" style="background: rgb(43, 43, 43);" data-c="#2b2b2b" title="#2b2b2b" aria-label="Color #2b2b2b"></button><span class="csw custom" title="Custom color"><input type="color" aria-label="Custom color"></span></div></div>
+  <div><label>Background color</label><div class="cpick" id="cpick-bg"><button class="csw def on" type="button" title="Default" aria-label="Default color"></button><button class="csw" type="button" style="background: rgb(253, 236, 234);" data-c="#fdecea" title="#fdecea" aria-label="Color #fdecea"></button><button class="csw" type="button" style="background: rgb(255, 241, 224);" data-c="#fff1e0" title="#fff1e0" aria-label="Color #fff1e0"></button><button class="csw" type="button" style="background: rgb(255, 249, 219);" data-c="#fff9db" title="#fff9db" aria-label="Color #fff9db"></button><button class="csw" type="button" style="background: rgb(232, 245, 233);" data-c="#e8f5e9" title="#e8f5e9" aria-label="Color #e8f5e9"></button><button class="csw" type="button" style="background: rgb(224, 242, 241);" data-c="#e0f2f1" title="#e0f2f1" aria-label="Color #e0f2f1"></button><button class="csw" type="button" style="background: rgb(227, 242, 253);" data-c="#e3f2fd" title="#e3f2fd" aria-label="Color #e3f2fd"></button><button class="csw" type="button" style="background: rgb(237, 231, 246);" data-c="#ede7f6" title="#ede7f6" aria-label="Color #ede7f6"></button><button class="csw" type="button" style="background: rgb(252, 228, 236);" data-c="#fce4ec" title="#fce4ec" aria-label="Color #fce4ec"></button><button class="csw" type="button" style="background: rgb(238, 238, 238);" data-c="#eeeeee" title="#eeeeee" aria-label="Color #eeeeee"></button><button class="csw" type="button" style="background: rgb(37, 38, 43);" data-c="#25262b" title="#25262b" aria-label="Color #25262b"></button><span class="csw custom" title="Custom color"><input type="color" aria-label="Custom color"></span></div></div>
+  <div><label>Preview</label><div class="cprev" id="cprev" style=""><b id="cprev-name">test</b><i></i></div></div>
+ </div>
+ <div class="mf"><button class="btn out danger" id="container-del" onclick="deleteContainer($('container-id-input').value)" style="margin-right: auto; display: none;">Delete</button><button class="btn out" onclick="closeModal('container-modal')">Cancel</button><button class="btn fill" onclick="saveContainer()">Save</button></div>
+</div></div>
+
+<div class="ov" id="confirm-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="max-width:440px">
+ <div class="mh"><span id="confirm-title">Please confirm</span></div>
+ <div class="mb"><p id="confirm-msg" style="margin:0;line-height:1.5"></p></div>
+ <div class="mf"><button class="btn out" id="confirm-no" type="button">Cancel</button><button class="btn fill" id="confirm-yes" type="button">Delete</button></div>
+</div></div>
+
+<div class="ov" id="sum-arch-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sum-arch-title" style="max-width:520px">
+ <div class="mh"><span id="sum-arch-title">Archive</span></div>
+ <div class="mb" id="sum-arch-body" style="max-height:60vh;overflow-y:auto"></div>
+ <div class="mf"><button class="btn out" type="button" onclick="closeModal('sum-arch-modal')">Close</button></div>
+</div></div>
+
+<div class="ov" id="chatlog-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="chatlog-title" style="max-width:420px">
+ <div class="mh"><span id="chatlog-title">Edit handling time</span></div>
+ <div class="mb"><input type="hidden" id="cl-id">
+  <div><label for="cl-name">Chat</label><input type="text" id="cl-name" maxlength="60" autocomplete="off"></div>
+  <div><label for="cl-time">Handling time</label><input type="text" id="cl-time" placeholder="mm:ss or h:mm:ss" autocomplete="off" spellcheck="false"><p class="hint">Type 5:30 for 5 min 30 sec, or 1:05:30 for 1 h 5 min 30 s. A plain number counts as minutes.</p></div>
+ </div>
+ <div class="mf"><button class="btn out" type="button" onclick="closeModal('chatlog-modal')">Cancel</button><button class="btn fill" type="button" onclick="saveChatLog()">Save</button></div>
+</div></div>
+
+<div class="ov" id="paste-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
+ <div class="mh"><span id="paste-modal-title">Paste</span></div>
+ <div class="mb">
+  <p class="hint" id="paste-help" style="margin:0">Paste a copied page, board or chapter below. Use the copy icon (or double-click a page with no variables) to send its response to your chat.</p>
+  <p class="paste-destination" id="paste-destination"></p>
+  <textarea id="paste-input" placeholder="Paste the copied data here..."></textarea>
+ </div>
+ <div class="mf"><button class="btn out" onclick="closeModal('paste-modal')">Cancel</button><button class="btn fill" onclick="confirmPaste()">Paste</button></div>
+</div></div>
+
+<div class="ov" id="add-hub-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-hub-title">
+ <div class="mh"><span id="add-hub-title">Add to Workspace</span></div>
+ <div class="stabs" id="hub-tabs" role="tablist">
+   <button type="button" role="tab" aria-selected="true" aria-controls="hub-view-page" class="on" onclick="switchHubTab('page')">Add Page</button>
+   <button type="button" role="tab" aria-selected="false" aria-controls="hub-view-widget" onclick="switchHubTab('widget')">Add Widget</button>
+ </div>
+ <div class="mb" id="hub-view-page" role="tabpanel">
+  <div style="text-align: center; padding: 20px; color: var(--mut);">
+    <button type="button" class="btn fill" onclick="closeModal('add-hub-modal'); openAddPageModal()">Create Standard Page</button>
+  </div>
+ </div>
+ <div class="mb" id="hub-view-widget" role="tabpanel" style="display: none;">
+  <div class="widget-gallery">
+    <button type="button" class="feat-thumb" onclick="addWidget('calc')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <b>US/PH Calculator</b><p>Insurance 12:01 AM &amp; conversions</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('formatter')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+      <b>Quote Formatter</b><p>Auto-clean &amp; copy quotes</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('scheduleimport')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>
+      <b>Schedule Import</b><p>Paste the weekly schedule, get a clean PH view</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('image')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+      <b>Image</b><p>A borderless picture you can resize</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('csat')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"></path><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+      <b>Daily Summary</b><p>CSAT calculator, average handling time and a monthly archive</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('scratchpad')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+      <b>Scratch Pad</b><p>Quick notes you can clear in one click</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('kcalc')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"></path></svg>
+      <b>Calculator</b><p>Basic calculator with history</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('ahtgoal')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M9 2h6"></path></svg>
+      <b>AHT Goal</b><p>How many short chats you need to hit your AHT goal</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('checklist')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>
+      <b>Checklist</b><p>List things and tick them off</p>
+    </button>
+    <button type="button" class="feat-thumb" onclick="addWidget('timer')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6M5 5l2 2M19 5l-2 2"></path></svg>
+      <b>Timer / Alarm</b><p>Countdown timer and shift alarm with custom sounds</p>
+    </button>
+  </div>
+ </div>
+ <div class="mf"><button type="button" class="btn out" onclick="closeModal('add-hub-modal')">Cancel</button></div>
+</div></div>
+
+<!-- Smart Island: live clock + break tracker + schedule (bottom right). Content is filled in by SmartScheduleManager. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="isl-liq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".011 .02" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="isl-dm" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="isl-scrim"></div><div id="isl-root"><div id="isl-fx" aria-hidden="true"></div><div id="island" role="region" aria-label="Live clock and breaks" data-tone="">
+  
+  <div class="isl-bd"><div id="isl-body"></div></div>
+  <div class="isl-pill" id="isl-pill" role="button" tabindex="0" aria-expanded="false" aria-label="Open schedule">
+    <div class="isl-clk"><span id="isl-pre"></span><span id="isl-a">--</span><span class="isl-dots"><i></i><i></i><i></i></span><span id="isl-b">--</span><small id="isl-ap"></small></div>
+    <div class="isl-lbl" id="isl-lbl" aria-live="polite"></div>
+    <button type="button" class="isl-chk" id="isl-chk" aria-label="I'm back"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg></button>
+    <button type="button" class="isl-end" id="isl-end">End shift</button>
+  </div>
+  <div class="isl-sub" id="isl-sub"></div>
+  <div class="isl-chats" id="isl-chats"></div>
+  <div class="isl-s" id="isl-s" role="search"><div><div class="isl-s-in">
+  <label class="isl-s-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="isl-q" type="text" placeholder="Search pages, chapters and folders" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Global search"><kbd>esc</kbd></label>
+  <div class="isl-sr" id="isl-sr"><div><div class="isl-sr-in"><div class="isl-tabs" id="isl-tabs" role="tablist"></div><div class="isl-cap" id="isl-chcap" hidden></div><div class="isl-tabs" id="isl-chs"></div><div class="isl-hits" id="isl-hits"></div></div></div></div>
+</div></div></div>
+</div><button type="button" class="isl-plus" id="isl-plus" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><div id="isl-pv" hidden role="region" aria-label="Upcoming schedule"></div></div>

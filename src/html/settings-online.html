@@ -1,0 +1,25 @@
+  <div class="tp" data-t="account" role="tabpanel" id="tp-account">
+   <details class="sec acc" data-k="acct" open><summary><span class="acc-t">Account<small>Profile picture and log out</small></span></summary><div class="acc-b">
+    <div><div class="lk-row"><div class="lk-av sm" id="set-av"></div><div class="seg"><button class="btn tone sm" id="av-up" type="button">Upload</button><button class="btn out sm" id="av-rm" type="button">Remove</button></div><input type="file" id="av-file" accept="image/*" hidden></div><p class="hint" id="acct-st">Not signed in.</p><p class="hint">Your profile picture is saved to your account (shrunk to 256 px) and shows on the login screen of the device you last used.</p><div class="seg" style="margin-top:6px"><button class="btn out danger sm" id="logout" type="button" hidden>Log out</button></div><p class="hint">A forgotten password can only be reset with the master key.</p></div>
+   </div></details>
+   <details class="sec acc" data-k="lock"><summary><span class="acc-t">Lock<small>Cover the screen until you type your password again</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">You stay signed in and syncing keeps running.</p><div class="seg" style="margin-top:8px"><button class="btn tone sm" type="button" id="set-lock">Lock now</button></div></div>
+   </div></details>
+  </div>
+  <div class="tp" data-t="data" role="tabpanel" id="tp-data">
+   <details class="sec acc" data-k="backup" open><summary><span class="acc-t">Backup &amp; sync data<small>Import user data or restore a cloud backup</small></span></summary><div class="acc-b">
+    <div><div class="seg">
+      <button class="btn tone" type="button" onclick="document.getElementById('import-data-file').click()" title="Import a userdata .txt, .json, or legacy .html backup file">Import Data</button>
+      <button class="btn out" type="button" onclick="window.restoreBackup&&window.restoreBackup()" title="Restore one of your last 5 automatic backups">Restore from backup</button>
+      <button class="btn out" type="button" onclick="saveDirectToFile()" title="Download or overwrite this app as one HTML file">Save app file</button>
+     </div>
+     <input type="file" id="import-data-file" accept=".txt,.json,.html,.htm" style="display: none;" onchange="importAppData(event)">
+     <p class="hint">Import a userdata file (.txt, .json, or an older self-contained .html backup) from either the live site or the offline copy. Files without a password load automatically; password-protected files prompt once. Before anything is replaced, you can review and keep items that only exist here or were edited. The last 5 automatic cloud backups are kept on the server (one at most every 6 hours after edits).</p></div>
+   </div></details>
+   <details class="sec acc" data-k="localcopy" open><summary><span class="acc-t">Offline single-file copy<small>Encrypted userdata (.txt) and standalone offline HTML app</small></span></summary><div class="acc-b">
+    <div><p class="hint" style="margin-top:0">Download the standalone offline HTML app once for work, then export your userdata (.txt) to load into it. Pick an optional file password below, or leave both boxes blank for one-click loading with no password prompt (this is separate from your online account password).</p>
+    <div style="display:grid;gap:6px"><input type="password" id="bk-pw1" name="ataraxia-file-pw" placeholder="File password (optional, leave blank for none)" autocomplete="new-password" aria-label="File password"><input type="password" id="bk-pw2" name="ataraxia-file-pw2" placeholder="Confirm file password" autocomplete="new-password" aria-label="Confirm file password"><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;opacity:.85"><input type="checkbox" id="bk-show"> Show file password</label></div>
+    <div class="seg" style="margin-top:8px"><button class="btn tone" id="bk-save" type="button">Save user data (.txt)</button><button class="btn out" id="bk-base" type="button" title="Download the standalone single-file offline app with no user data">Download offline HTML</button></div>
+    <p class="hint">Cloud-hosted page images are not embedded in the .txt export.</p></div>
+   </div></details>
+  </div>

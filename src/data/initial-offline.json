@@ -1,0 +1,61 @@
+{
+  "activeBookId": "b_asc",
+  "activeChapterId": "c_asc_gen",
+  "books": [
+    {
+      "id": "b_asc",
+      "name": "ASC"
+    },
+    {
+      "id": "b_legacy",
+      "name": "Legacy"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "c_asc_gen",
+      "bookId": "b_asc",
+      "name": "General",
+      "description": "",
+      "referenceLink": ""
+    },
+    {
+      "id": "c_leg_gen",
+      "bookId": "b_legacy",
+      "name": "General",
+      "description": "",
+      "referenceLink": ""
+    }
+  ],
+  "pages": [
+    {
+      "id": "p_asc_gen_open",
+      "chapterId": "c_asc_gen",
+      "title": "Opening",
+      "content": "Type your opening spiel here.",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 18,
+      "containerId": ""
+    },
+    {
+      "id": "p_leg_gen_open",
+      "chapterId": "c_leg_gen",
+      "title": "Opening",
+      "content": "Type your opening spiel here.",
+      "containerId": "",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 18
+    }
+  ],
+  "settings": {
+    "mode": "light",
+    "accent": "Indigo",
+    "title": "Ataraxia"
+  },
+  "containers": [],
+  "layoutVer": 3
+}

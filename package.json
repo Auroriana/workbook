@@ -1,6 +1,16 @@
 {
   "name": "ataraxia-api",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/api.test.cjs tests/offline-storage.test.cjs",
+    "test:api": "node --test tests/api.test.cjs",
+    "test:ui": "node --test tests/ui.test.cjs tests/upgrades.test.cjs",
+    "test:ui:local": "WORKBOOK_HTML=local.html node --test tests/upgrades.test.cjs"
+  },
   "dependencies": {
     "firebase-admin": "^12.7.0"
   }

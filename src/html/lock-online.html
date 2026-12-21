@@ -1,0 +1,21 @@
+<div id="lock" role="dialog" aria-modal="true" aria-label="Login">
+ <div class="lk-time"><div class="lk-date" id="lk-date"></div><div class="lk-clock" id="lk-clock"></div></div>
+ <form class="lk-card" id="lk-card" data-m="login" autocomplete="on">
+  <div class="lk-av" id="lk-av"></div>
+  <div class="lk-pw2" data-for="key"><input class="lk-in" id="lk-key" type="password" placeholder="Master key" autocomplete="off" aria-label="Master key"><button class="lk-go" type="submit" aria-label="Continue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+  <input class="lk-in" id="lk-user" data-for="login signup reset" type="text" name="username" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Username">
+  <input class="lk-in" id="lk-rc" data-for="reset" type="password" placeholder="Master key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Master key">
+  <div class="lk-pw2" id="w-pass" data-for="login signup reset"><input class="lk-in" id="lk-pass" type="password" name="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button class="lk-go" type="submit" aria-label="Continue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+  <div class="lk-pw2" data-for="signup reset"><input class="lk-in" id="lk-pass2" type="password" placeholder="Confirm password" autocomplete="new-password" aria-label="Confirm password"><button class="lk-go" type="submit" aria-label="Continue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+  <label class="lk-keep" data-for="login signup reset"><input type="checkbox" id="lk-stay"> Stay signed in on this device</label>
+  <label class="lk-keep" data-for="signup"><input type="checkbox" id="lk-keep"> Start with the data already on this device</label>
+  <div class="lk-msg" id="lk-msg" role="alert"></div>
+  <div class="lk-links">
+   <button type="button" class="lk-lnk" data-for="login" data-go="key:signup">Create account</button>
+   <button type="button" class="lk-lnk" data-for="login" data-go="reset">Forgot password?</button>
+   <button type="button" class="lk-lnk" id="lk-switch" data-for="login">Switch accounts</button>
+   <button type="button" class="lk-lnk" data-for="key signup reset" data-go="login">Back to login</button>
+   <button type="button" class="lk-lnk" id="lk-off">Offline</button>
+  </div>
+ </form>
+</div>

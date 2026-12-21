@@ -1,0 +1,134 @@
+{
+  "activeBookId": "b_asc",
+  "activeChapterId": "c_asc_gen",
+  "books": [
+    {
+      "id": "b_asc",
+      "name": "ASC"
+    },
+    {
+      "id": "b_legacy",
+      "name": "Legacy"
+    },
+    {
+      "id": "b_notes",
+      "name": "Notes"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "c_asc_gen",
+      "bookId": "b_asc",
+      "name": "General",
+      "description": "General customer greetings and standard responses.",
+      "referenceLink": ""
+    },
+    {
+      "id": "c_leg_gen",
+      "bookId": "b_legacy",
+      "name": "General",
+      "description": "General customer greetings for Legacy accounts.",
+      "referenceLink": ""
+    },
+    {
+      "id": "c_1791896042747",
+      "bookId": "b_asc",
+      "name": "Billing",
+      "description": "asdasd",
+      "referenceLink": "youtube.com"
+    },
+    {
+      "id": "c_1791901306253_7dv2",
+      "bookId": "b_legacy",
+      "name": "Billing",
+      "description": "asdasd",
+      "referenceLink": "youtube.com"
+    }
+  ],
+  "pages": [
+    {
+      "id": "p_asc_1",
+      "chapterId": "c_asc_gen",
+      "title": "Opening",
+      "content": "Thank you for contacting Allstate where you're in good hands. This is Gabriel and I'll be assisting you for today.",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 18,
+      "containerId": ""
+    },
+    {
+      "id": "p_leg_1",
+      "chapterId": "c_leg_gen",
+      "title": "Opening",
+      "content": "Thank you for contacting Allstate where you're in good hands. This is Gabriel and I'll be assisting you for today.",
+      "containerId": "",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 18
+    },
+    {
+      "id": "p_1791896071640",
+      "chapterId": "c_1791896042747",
+      "title": "Recap",
+      "content": "Aside from your billing concern, is there anything else I can help you with?",
+      "containerId": "",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 15
+    },
+    {
+      "id": "p_1791901074458",
+      "chapterId": "c_asc_gen",
+      "title": "Removing vehicle",
+      "content": "I understand the importance of removing this vehicle on your policy, rest assured I will help you with this. May I have the name of the year make and model of the vehicle being removed?",
+      "variants": [
+        {
+          "title": "Removing vehicle",
+          "content": "I understand the importance of removing this vehicle on your policy, rest assured I will help you with this. May I have the name of the year make and model of the vehicle being removed?"
+        },
+        {
+          "title": "Replacing vehicle",
+          "content": "I understand the importance of replacing a vehicle on your policy, rest assured I will help you with this. May I have the name of the year make and model of the vehicle being replaced as well as the year make and model of the new one?"
+        }
+      ],
+      "activeVariant": 0,
+      "x": 44,
+      "y": 2,
+      "w": 37,
+      "h": 15,
+      "containerId": ""
+    },
+    {
+      "id": "p_1791901306253_9gc0",
+      "chapterId": "c_1791901306253_7dv2",
+      "title": "Recap",
+      "content": "Aside from your billing concern, is there anything else I can help you with?",
+      "containerId": "",
+      "x": 2,
+      "y": 2,
+      "w": 40,
+      "h": 15
+    },
+    {
+      "id": "p_1791983595234_5mxb",
+      "chapterId": "c_leg_gen",
+      "containerId": "",
+      "title": "Recap",
+      "content": "Aside from XXX is there anything else I can help you with for today?",
+      "w": 37,
+      "h": 15,
+      "y": 2,
+      "x": 44
+    }
+  ],
+  "settings": {
+    "mode": "light",
+    "accent": "Indigo",
+    "title": "Ataraxia"
+  },
+  "containers": [],
+  "layoutVer": 3
+}
