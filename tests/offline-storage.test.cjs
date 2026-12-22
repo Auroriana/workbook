@@ -159,7 +159,8 @@ test('built single-file index.html and local.html are clean, self-contained, and
   assert.ok(idx.includes('id="workbook-upgrades"') && loc.includes('id="workbook-upgrades"'));
   assert.ok(loc.includes('id="fs-save-as"'), 'local.html should include Save As folder button');
   assert.ok(idx.includes('id="bk-save-as"'), 'index.html should include Save As folder button');
-  assert.ok(idx.includes('openCellMenu') && loc.includes('openCellMenu'), 'Both bundles should include Excel cell context menu');
+  assert.ok(idx.includes('openFormatPopover') && loc.includes('openFormatPopover'), 'Both bundles should include edit-mode Excel formatting popovers');
+  assert.ok(idx.includes('syncCellView') && loc.includes('syncCellView'), 'Both bundles should include tab-persistent View full text popup');
   assert.ok(idx.includes('openFilesPopup') && loc.includes('openFilesPopup'), 'Both bundles should include floating Excel/TXT file switcher');
   assert.ok(idx.includes('id="doc-skip-open"') && loc.includes('id="doc-skip-open"'), 'Both bundles should include Documentation skip-opening-spiel toggle');
 
