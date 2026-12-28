@@ -482,7 +482,7 @@ window.SmartScheduleManager = {
   /* alarm bookkeeping: which alarms already rang or were acknowledged. Kept on this device, so a reload never repeats one */
   _seen() { if (!this._sn) { try { this._sn = JSON.parse(localStorage.getItem('ataraxia_alarm_seen') || '{}') || {}; } catch (e) { this._sn = {}; } } return this._sn; },
   alarmMark(k) { const s = this._seen(); s[k] = Date.now(); const ks = Object.keys(s); if (ks.length > 40) ks.sort((a, b) => s[a] - s[b]).slice(0, ks.length - 40).forEach(x => delete s[x]); try { localStorage.setItem('ataraxia_alarm_seen', JSON.stringify(s)); } catch (e) {} },
-  ackAlarm() { if (this._alarmKey) this.alarmMark(this._alarmKey); }, /* Got it, or a tap on the pill, while a break is coming up / about to end */
+  ackAlarm() { if (this._alarmKey) this.alarmMark(this._alarmKey); if (window.WorkbookSounds) window.WorkbookSounds.stop(); }, /* Got it, or a tap on the pill, while a break is coming up / about to end */
   pushState() { if (window.onBreakState) { try { window.onBreakState(this.state); } catch (e) {} } },
   applyRemote(r) { /* the newest tag / back / shift start made on another device. Last change wins (t = when it was made) */
     const cur = this.loadState(); if (!r || !(+r.t > (cur.t || 0))) return false;
@@ -527,13 +527,13 @@ window.SmartScheduleManager = {
   },
 
   /* ---- actions ---- */
-  tagBreak(b) { const s = this.loadState(), now = Date.now(), rt = this.returnFor(b, now); s.tagged = { id: b.id, iid: b.iid, name: b.name, type: b.type, at: now, end: rt.end, returnBy: rt.returnBy }; if (!s.done.includes(b.id)) s.done.push(b.id); this.saveState(); this.open = ''; this.flash = ''; this.evaluate(); },
+  tagBreak(b) { if (window.WorkbookSounds) window.WorkbookSounds.stop(); const s = this.loadState(), now = Date.now(), rt = this.returnFor(b, now); s.tagged = { id: b.id, iid: b.iid, name: b.name, type: b.type, at: now, end: rt.end, returnBy: rt.returnBy }; if (!s.done.includes(b.id)) s.done.push(b.id); this.saveState(); this.open = ''; this.flash = ''; this.evaluate(); },
   tagNow() { if (this.activeBreak) this.tagBreak(this.activeBreak); },
   takeEarly(id) { const b = this.breakList().find(x => x.id === id); if (!b) return; if (b.start - Date.now() > (+this.cfg().earlyLimit || 0) * 60000) { this.say(ISLAND_UI.tooEarlyMsg); return; } this.tagBreak(b); },
   customTag(name, min) { min = Math.round(+min || 0); if (min < 1) { showToast('Enter how many minutes.'); return; } min = Math.min(min, 480); const s = this.loadState(), now = Date.now(); s.tagged = { custom: true, id: 'custom|' + now, name: name || 'Tag', at: now, end: now + min * 60000, returnBy: now + min * 60000 }; this.saveState(); this.open = ''; this.evaluate(); }, // custom tags never touch the 3 dots
   /* \"I'm back\" (popup button or the check mark): ends the break right away, no questions, never an overbreak */
   back() { this.backNow(); },
-  backNow() { const s = this.loadState(); s.tagged = null; this.saveState(); this.open = ''; this.evaluate(); },
+  backNow() { if (window.WorkbookSounds) window.WorkbookSounds.stop(); const s = this.loadState(); s.tagged = null; this.saveState(); this.open = ''; this.evaluate(); },
   say(t) { this.flash = t; if (this.open !== 'edit') this.open = 'panel'; clearTimeout(this.flashT); this.flashT = setTimeout(() => { this.flash = ''; this.evaluate(); }, ISLAND_UI.flashMs); this.evaluate(); },
   startShift() {
     const s = this.loadState(), now = Date.now();
@@ -695,7 +695,7 @@ window.SmartScheduleManager = {
     if (e.target.closest('#isl-chk')) { e.stopPropagation(); if (M.loadState().tagged) M.backNow(); else if (M.activeBreak) M.tagNow(); return; } // check mark = "I tagged back" / tag-out when due
     const b = e.target.closest('[data-a]');
     if (b) { const a = b.dataset.a;
-      if (a === 'ack' && M.activeBreak) { M.acked = M.activeBreak.id; M.open = ''; M.evaluate(); }
+      if (a === 'ack' && M.activeBreak) { M.acked = M.activeBreak.id; M.ackAlarm(); M.open = ''; M.evaluate(); }
       else if (a === 'gotit') { M.ackAlarm(); M.open = ''; M.evaluate(); }
       else if (a === 'backed') M.backNow(); else if (a === 'tag') M.tagNow(); else if (a === 'early') M.takeEarly(b.dataset.id);
       else if (a === 'edit') M.openEdit(); else if (a === 'cancel') { M.draft = null; M.open = 'panel'; M.evaluate(); } else if (a === 'save') M.saveSchedule();

@@ -33,7 +33,8 @@ async function app(t,options={}){
 
 test('workbook upgrades integrate timer, board backgrounds, Excel search, and mixed ordering',async t=>{
  const p=await app(t);
- assert.equal(await p.evaluate(()=>WorkbookSounds.names.length),24);
+ assert.equal(await p.evaluate(()=>WorkbookSounds.names.length),25);
+ assert.equal(await p.evaluate(()=>WorkbookSounds.names.includes('Ako Ang Bagyo')),true);
  await p.evaluate(()=>{addWidget('timer')});
  assert.equal(await p.locator('.wb-timer').count(),1);
  await p.locator('.wb-timer').getByRole('button',{name:'Start countdown',exact:true}).click();

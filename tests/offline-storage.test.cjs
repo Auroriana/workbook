@@ -164,9 +164,13 @@ test('built single-file index.html and local.html are clean, self-contained, and
   assert.ok(idx.includes('openFilesPopup') && loc.includes('openFilesPopup'), 'Both bundles should include floating Excel/TXT file switcher');
   assert.ok(idx.includes('id="doc-skip-open"') && loc.includes('id="doc-skip-open"'), 'Both bundles should include Documentation skip-opening-spiel toggle');
 
+  // Embedded alarm sounds (including Ako Ang Bagyo) are inlined in BOTH online and offline bundles
+  assert.ok(idx.includes('"Ako Ang Bagyo":"data:audio/mpeg;base64,'), 'index.html should embed Ako Ang Bagyo alarm sound');
+  assert.ok(loc.includes('"Ako Ang Bagyo":"data:audio/mpeg;base64,'), 'local.html should embed Ako Ang Bagyo alarm sound');
+
   // No 1.9MB embedded BASE_HTML_EDIT_HERE duplicate inside index.html
   assert.equal(idx.includes('BASE_HTML_EDIT_HERE'), false);
-  assert.ok(Buffer.byteLength(idx, 'utf8') < 2.2 * 1024 * 1024, 'index.html should be ~1.9MB without duplicated BASE_HTML');
+  assert.ok(Buffer.byteLength(idx, 'utf8') < 3.6 * 1024 * 1024, 'index.html should stay compact without duplicated BASE_HTML');
 
   // local.html has strict offline CSP, zero external network tags, and zero website/cloud/server mentions
   assert.ok(loc.includes("connect-src 'none'"));
